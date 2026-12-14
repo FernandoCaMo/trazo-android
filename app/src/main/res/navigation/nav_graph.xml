@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/explorarFragment">
+
+    <fragment android:id="@+id/explorarFragment"
+        android:name="io.github.fernandocamo.trazo.ui.explorar.ExplorarFragment"
+        android:label="@string/pestana_explorar" />
+    <fragment android:id="@+id/grabarFragment"
+        android:name="io.github.fernandocamo.trazo.ui.grabar.GrabarFragment"
+        android:label="@string/pestana_grabar" />
+    <fragment android:id="@+id/misRutasFragment"
+        android:name="io.github.fernandocamo.trazo.ui.misrutas.MisRutasFragment"
+        android:label="@string/pestana_mis_rutas" />
+    <fragment android:id="@+id/perfilFragment"
+        android:name="io.github.fernandocamo.trazo.ui.perfil.PerfilFragment"
+        android:label="@string/pestana_perfil" />
+</navigation>

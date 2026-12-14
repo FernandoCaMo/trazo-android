@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Los id coinciden con los destinos de nav_graph.xml para que NavigationUI los enlace. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/explorarFragment" android:icon="@drawable/ic_explorar" android:title="@string/pestana_explorar" />
+    <item android:id="@+id/grabarFragment" android:icon="@drawable/ic_grabar" android:title="@string/pestana_grabar" />
+    <item android:id="@+id/misRutasFragment" android:icon="@drawable/ic_mis_rutas" android:title="@string/pestana_mis_rutas" />
+    <item android:id="@+id/perfilFragment" android:icon="@drawable/ic_perfil" android:title="@string/pestana_perfil" />
+</menu>

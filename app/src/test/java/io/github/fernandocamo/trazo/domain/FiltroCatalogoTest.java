@@ -112,4 +112,19 @@ public class FiltroCatalogoTest {
         assertFalse(original.equals(copia));
         assertTrue(original.getDificultades().isEmpty());
     }
+
+    @Test
+    public void soloFavoritasYTextoPorSeparado() {
+        RutaCatalogo favorita = new RutaCatalogo("f", "Cerrada de Utrero", "Jaén", "Cazorla", Dificultad.FACIL,
+                2.0, 80, 45, true, 37.9, -2.9, "", true);
+        FiltroCatalogo f = new FiltroCatalogo();
+        f.setSoloFavoritas(true);
+        assertEquals(List.of(favorita), f.filtrar(Arrays.asList(CAHORROS, favorita)));
+        assertEquals(1, f.numFiltrosActivos());
+
+        f.setTexto("utrero");
+        assertTrue(f.cumpleTexto(favorita));
+        assertFalse(f.cumpleTexto(CAHORROS));
+        assertEquals(List.of(favorita), f.filtrarTexto(Arrays.asList(CAHORROS, favorita)));
+    }
 }

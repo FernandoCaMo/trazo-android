@@ -34,6 +34,7 @@
     <string name="origen_catalogo">Catálogo</string>
 
     <!-- Descripciones para TalkBack -->
+    <string name="desc_favorita">En tus favoritas.</string>
     <string name="desc_tarjeta_ruta">%1$s. %2$s. Dificultad %3$s. %4$s, %5$s de desnivel, %6$s. %7$s.</string>
     <string name="desc_tarjeta_mi_ruta">%1$s. %2$s el %3$s. %4$s en %5$s, %6$s de desnivel positivo.</string>
     <string name="desc_prevision_hora">A las %1$s: %2$s, %3$s de probabilidad de lluvia, viento de %4$s.</string>
@@ -61,6 +62,7 @@
     <string name="filtros_distancia_sin_limite">%1$d o más</string>
     <string name="filtros_etiqueta_maximo">%1$d+</string>
     <string name="filtros_solo_circulares">Solo rutas circulares</string>
+    <string name="filtros_solo_favoritas">Solo mis favoritas</string>
     <string name="filtros_limpiar">Limpiar</string>
     <string name="filtros_aplicar">Aplicar</string>
     <string-array name="provincias_andalucia">
@@ -85,6 +87,10 @@
     <string name="ficha_prevision">Previsión para hoy</string>
     <string name="ficha_sol">Amanecer %1$s · Atardecer %2$s</string>
     <string name="ficha_seguir">Seguir esta ruta</string>
+    <string name="ficha_anadir_favorita">Añadir a favoritas</string>
+    <string name="ficha_quitar_favorita">Quitar de favoritas</string>
+    <string name="ficha_favorita_anadida">Añadida a tus favoritas</string>
+    <string name="ficha_favorita_quitada">Quitada de tus favoritas</string>
     <string name="ficha_no_encontrada">No hemos encontrado esta ruta.</string>
 
     <!-- Grabar -->
@@ -109,10 +115,34 @@
 
     <!-- Mis rutas -->
     <string name="mis_rutas_vacio">Todavía no tienes rutas. Graba una o importa un archivo GPX.</string>
+    <string name="mis_rutas_importar">Importar GPX</string>
+    <string name="mis_rutas_opciones">Opciones de %1$s</string>
+    <string name="mis_rutas_renombrar">Renombrar</string>
+    <string name="mis_rutas_notas">Notas</string>
+    <string name="mis_rutas_exportar">Exportar GPX</string>
+    <string name="mis_rutas_borrar">Borrar</string>
+    <string name="mis_rutas_renombrar_titulo">Renombrar la ruta</string>
+    <string name="mis_rutas_nombre">Nombre</string>
+    <string name="mis_rutas_nombre_vacio">Escribe un nombre.</string>
+    <string name="mis_rutas_notas_titulo">Notas de la ruta</string>
+    <string name="mis_rutas_borrar_titulo">¿Borrar «%1$s»?</string>
+    <string name="mis_rutas_borrar_mensaje">Se borrarán la ruta y todos sus puntos. No se puede deshacer.</string>
+    <string name="mis_rutas_borrada">Ruta borrada</string>
+    <string name="mis_rutas_renombrada">Nombre cambiado</string>
+    <string name="mis_rutas_notas_guardadas">Notas guardadas</string>
+    <string name="mis_rutas_importada">Ruta «%1$s» importada</string>
+    <string name="mis_rutas_gpx_no_valido">No se ha podido importar: el archivo no es un GPX válido o no tiene puntos.</string>
+    <string name="mis_rutas_exportada">Ruta exportada</string>
+    <string name="mis_rutas_error_exportar">No se ha podido exportar la ruta. Prueba a guardarla en otra carpeta.</string>
+    <string name="mis_rutas_nombre_importada">Ruta importada</string>
 
     <!-- Perfil -->
     <string name="perfil_tus_datos">Tus datos</string>
-    <string name="perfil_nombre">Nombre</string>
+    <string name="perfil_alias">Alias</string>
+    <string name="perfil_alias_ayuda">Así te verán quienes reciban tus rutas.</string>
+    <string name="perfil_peso">Peso (kg)</string>
+    <string name="perfil_peso_ayuda">Se usa para calcular las calorías.</string>
+    <string name="perfil_peso_no_valido">Escribe un peso entre %1$d y %2$d kg.</string>
     <string name="perfil_contacto_titulo">Contacto de emergencia</string>
     <string name="perfil_contacto_explicacion">El botón SOS le enviará tu ubicación a esta persona.</string>
     <string name="perfil_contacto_nombre">Nombre del contacto</string>
@@ -125,9 +155,12 @@
     <string name="perfil_privacidad_texto">Tu perfil y tus rutas se guardan solo en este móvil.</string>
     <string name="perfil_borrar_datos">Borrar mis datos</string>
     <string name="perfil_borrar_titulo">¿Borrar tus datos?</string>
-    <string name="perfil_borrar_mensaje">Se borrarán tu perfil y tu contacto de emergencia. No se puede deshacer.</string>
+    <string name="perfil_borrar_mensaje">Se borrarán tu perfil, tu contacto de emergencia, tus rutas, tus favoritas y el tiempo guardado. No se puede deshacer.</string>
     <string name="perfil_borrar_confirmar">Borrar</string>
     <string name="perfil_datos_borrados">Datos borrados</string>
 
     <string name="cancelar">Cancelar</string>
+    <string name="guardar">Guardar</string>
+    <string name="error_guardar">No se han podido guardar los cambios. Inténtalo de nuevo.</string>
+    <string name="error_cargar">No se han podido cargar los datos. Inténtalo de nuevo.</string>
 </resources>

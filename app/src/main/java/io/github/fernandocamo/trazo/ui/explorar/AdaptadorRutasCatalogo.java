@@ -2,6 +2,7 @@ package io.github.fernandocamo.trazo.ui.explorar;
 
 import android.content.Context;
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
@@ -78,8 +79,11 @@ public class AdaptadorRutasCatalogo extends ListAdapter<RutaCatalogo, AdaptadorR
             b.textoTipo.setCompoundDrawablesRelativeWithIntrinsicBounds(
                     r.isCircular() ? R.drawable.ic_circular : R.drawable.ic_lineal, 0, 0, 0);
 
-            b.getRoot().setContentDescription(c.getString(R.string.desc_tarjeta_ruta, r.getNombre(), ubicacion,
-                    Formatos.dificultad(c, r.getDificultad()), distancia, desnivel, duracion, tipo));
+            b.iconoFavorita.setVisibility(r.isFavorita() ? View.VISIBLE : View.GONE);
+            String descripcion = c.getString(R.string.desc_tarjeta_ruta, r.getNombre(), ubicacion,
+                    Formatos.dificultad(c, r.getDificultad()), distancia, desnivel, duracion, tipo);
+            b.getRoot().setContentDescription(r.isFavorita()
+                    ? descripcion + " " + c.getString(R.string.desc_favorita) : descripcion);
             b.getRoot().setOnClickListener(v -> alPulsar.alPulsar(r));
         }
     }

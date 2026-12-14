@@ -3,6 +3,8 @@
     <dimen name="separacion">8dp</dimen>
     <dimen name="tactil_minimo">48dp</dimen>
     <dimen name="boton_grande">64dp</dimen>
+    <!-- Hueco al final de una lista para que el botón flotante no tape la última tarjeta -->
+    <dimen name="espacio_boton_flotante">88dp</dimen>
     <!-- RNF-05: cifras legibles en exterior (≥ 28 sp) -->
     <dimen name="texto_cifra_grabacion">32sp</dimen>
 </resources>

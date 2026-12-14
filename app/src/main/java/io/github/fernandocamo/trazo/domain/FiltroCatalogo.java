@@ -10,8 +10,8 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Búsqueda y filtros del catálogo (RF-02, RF-03). En la fase 1 se aplican en memoria;
- * en la fase 2 se traducen a una consulta SQL con parámetros {@code ?}.
+ * Búsqueda y filtros del catálogo (RF-02, RF-03). Los filtros se traducen a SQL con parámetros
+ * {@code ?} en CatalogoDao; el texto se compara aquí, sin tildes ni mayúsculas ({@link #cumpleTexto}).
  */
 public final class FiltroCatalogo {
 
@@ -24,6 +24,7 @@ public final class FiltroCatalogo {
     private Double distanciaMinKm;
     private Double distanciaMaxKm;
     private boolean soloCirculares;
+    private boolean soloFavoritas;
 
     public FiltroCatalogo() { }
 
@@ -34,6 +35,7 @@ public final class FiltroCatalogo {
         distanciaMinKm = otro.distanciaMinKm;
         distanciaMaxKm = otro.distanciaMaxKm;
         soloCirculares = otro.soloCirculares;
+        soloFavoritas = otro.soloFavoritas;
     }
 
     public String getTexto() { return texto; }
@@ -58,6 +60,9 @@ public final class FiltroCatalogo {
     public boolean isSoloCirculares() { return soloCirculares; }
     public void setSoloCirculares(boolean soloCirculares) { this.soloCirculares = soloCirculares; }
 
+    public boolean isSoloFavoritas() { return soloFavoritas; }
+    public void setSoloFavoritas(boolean soloFavoritas) { this.soloFavoritas = soloFavoritas; }
+
     /** Quita los filtros y conserva el texto de búsqueda. */
     public void limpiarFiltros() {
         provincia = null;
@@ -65,6 +70,7 @@ public final class FiltroCatalogo {
         distanciaMinKm = null;
         distanciaMaxKm = null;
         soloCirculares = false;
+        soloFavoritas = false;
     }
 
     /** Número de filtros activos, sin contar la búsqueda por texto (para el botón «Filtros»). */
@@ -74,20 +80,26 @@ public final class FiltroCatalogo {
         if (!dificultades.isEmpty()) n++;
         if (distanciaMinKm != null || distanciaMaxKm != null) n++;
         if (soloCirculares) n++;
+        if (soloFavoritas) n++;
         return n;
     }
 
+    /** Búsqueda por nombre o municipio. SQLite no sabe ignorar tildes, por eso se hace en Java. */
+    public boolean cumpleTexto(RutaCatalogo r) {
+        if (texto.isEmpty()) return true;
+        String buscado = normalizar(texto);
+        return normalizar(r.getNombre()).contains(buscado)
+                || (r.getMunicipio() != null && normalizar(r.getMunicipio()).contains(buscado));
+    }
+
+    /** Todos los criterios en memoria. La app filtra en SQL; esto sirve de referencia en los tests. */
     public boolean cumple(RutaCatalogo r) {
-        if (!texto.isEmpty()) {
-            String buscado = normalizar(texto);
-            boolean coincide = normalizar(r.getNombre()).contains(buscado)
-                    || (r.getMunicipio() != null && normalizar(r.getMunicipio()).contains(buscado));
-            if (!coincide) return false;
-        }
+        if (!cumpleTexto(r)) return false;
         if (provincia != null && !provincia.equals(r.getProvincia())) return false;
         if (!dificultades.isEmpty() && !dificultades.contains(r.getDificultad())) return false;
         if (distanciaMinKm != null && r.getDistanciaKm() < distanciaMinKm) return false;
         if (distanciaMaxKm != null && r.getDistanciaKm() > distanciaMaxKm) return false;
+        if (soloFavoritas && !r.isFavorita()) return false;
         return !soloCirculares || r.isCircular();
     }
 
@@ -95,6 +107,16 @@ public final class FiltroCatalogo {
         List<RutaCatalogo> resultado = new ArrayList<>();
         for (RutaCatalogo r : rutas) {
             if (cumple(r)) resultado.add(r);
+        }
+        return resultado;
+    }
+
+    /** Solo la parte de texto: se aplica al resultado de la consulta SQL. */
+    public List<RutaCatalogo> filtrarTexto(List<RutaCatalogo> rutas) {
+        if (texto.isEmpty()) return rutas;
+        List<RutaCatalogo> resultado = new ArrayList<>();
+        for (RutaCatalogo r : rutas) {
+            if (cumpleTexto(r)) resultado.add(r);
         }
         return resultado;
     }
@@ -110,7 +132,7 @@ public final class FiltroCatalogo {
         if (this == o) return true;
         if (!(o instanceof FiltroCatalogo)) return false;
         FiltroCatalogo f = (FiltroCatalogo) o;
-        return soloCirculares == f.soloCirculares && texto.equals(f.texto)
+        return soloCirculares == f.soloCirculares && soloFavoritas == f.soloFavoritas && texto.equals(f.texto)
                 && Objects.equals(provincia, f.provincia) && dificultades.equals(f.dificultades)
                 && Objects.equals(distanciaMinKm, f.distanciaMinKm)
                 && Objects.equals(distanciaMaxKm, f.distanciaMaxKm);
@@ -118,6 +140,7 @@ public final class FiltroCatalogo {
 
     @Override
     public int hashCode() {
-        return Objects.hash(texto, provincia, dificultades, distanciaMinKm, distanciaMaxKm, soloCirculares);
+        return Objects.hash(texto, provincia, dificultades, distanciaMinKm, distanciaMaxKm, soloCirculares,
+                soloFavoritas);
     }
 }

@@ -17,10 +17,20 @@ public final class RutaCatalogo {
     private final double latInicio;
     private final double lonInicio;
     private final String descripcion;
+    /** Si el usuario la ha marcado como favorita (tabla {@code favoritos}). */
+    private final boolean favorita;
 
     public RutaCatalogo(String idRemoto, String nombre, String provincia, String municipio,
                         Dificultad dificultad, double distanciaKm, int desnivelM, int duracionMin,
                         boolean circular, double latInicio, double lonInicio, String descripcion) {
+        this(idRemoto, nombre, provincia, municipio, dificultad, distanciaKm, desnivelM, duracionMin, circular,
+                latInicio, lonInicio, descripcion, false);
+    }
+
+    public RutaCatalogo(String idRemoto, String nombre, String provincia, String municipio,
+                        Dificultad dificultad, double distanciaKm, int desnivelM, int duracionMin,
+                        boolean circular, double latInicio, double lonInicio, String descripcion,
+                        boolean favorita) {
         this.idRemoto = idRemoto;
         this.nombre = nombre;
         this.provincia = provincia;
@@ -33,6 +43,7 @@ public final class RutaCatalogo {
         this.latInicio = latInicio;
         this.lonInicio = lonInicio;
         this.descripcion = descripcion;
+        this.favorita = favorita;
     }
 
     public String getIdRemoto() { return idRemoto; }
@@ -47,6 +58,7 @@ public final class RutaCatalogo {
     public double getLatInicio() { return latInicio; }
     public double getLonInicio() { return lonInicio; }
     public String getDescripcion() { return descripcion; }
+    public boolean isFavorita() { return favorita; }
 
     @Override
     public boolean equals(Object o) {
@@ -58,12 +70,13 @@ public final class RutaCatalogo {
                 && Double.compare(latInicio, r.latInicio) == 0 && Double.compare(lonInicio, r.lonInicio) == 0
                 && Objects.equals(idRemoto, r.idRemoto) && Objects.equals(nombre, r.nombre)
                 && Objects.equals(provincia, r.provincia) && Objects.equals(municipio, r.municipio)
-                && dificultad == r.dificultad && Objects.equals(descripcion, r.descripcion);
+                && dificultad == r.dificultad && Objects.equals(descripcion, r.descripcion)
+                && favorita == r.favorita;
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(idRemoto, nombre, provincia, municipio, dificultad, distanciaKm, desnivelM,
-                duracionMin, circular, latInicio, lonInicio, descripcion);
+                duracionMin, circular, latInicio, lonInicio, descripcion, favorita);
     }
 }

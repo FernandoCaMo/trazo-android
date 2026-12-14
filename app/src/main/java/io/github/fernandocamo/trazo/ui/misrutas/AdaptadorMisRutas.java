@@ -17,6 +17,13 @@ import io.github.fernandocamo.trazo.ui.comun.Formatos;
 
 public class AdaptadorMisRutas extends ListAdapter<Ruta, AdaptadorMisRutas.TarjetaMiRuta> {
 
+    /** Se pulsa una tarjeta o su botón de opciones: el menú se ancla al botón. */
+    public interface AlPulsar {
+        void opciones(Ruta ruta, View ancla);
+    }
+
+    private final AlPulsar alPulsar;
+
     private static final DiffUtil.ItemCallback<Ruta> DIFERENCIAS = new DiffUtil.ItemCallback<>() {
         @Override
         public boolean areItemsTheSame(@NonNull Ruta a, @NonNull Ruta b) {
@@ -29,8 +36,9 @@ public class AdaptadorMisRutas extends ListAdapter<Ruta, AdaptadorMisRutas.Tarje
         }
     };
 
-    public AdaptadorMisRutas() {
+    public AdaptadorMisRutas(AlPulsar alPulsar) {
         super(DIFERENCIAS);
+        this.alPulsar = alPulsar;
     }
 
     @NonNull
@@ -41,12 +49,15 @@ public class AdaptadorMisRutas extends ListAdapter<Ruta, AdaptadorMisRutas.Tarje
 
     @Override
     public void onBindViewHolder(@NonNull TarjetaMiRuta tarjeta, int posicion) {
-        tarjeta.enlazar(getItem(posicion));
+        Ruta ruta = getItem(posicion);
+        tarjeta.enlazar(ruta);
+        tarjeta.b.getRoot().setOnClickListener(v -> alPulsar.opciones(ruta, tarjeta.b.botonOpciones));
+        tarjeta.b.botonOpciones.setOnClickListener(v -> alPulsar.opciones(ruta, tarjeta.b.botonOpciones));
     }
 
     static class TarjetaMiRuta extends RecyclerView.ViewHolder {
 
-        private final ItemMiRutaBinding b;
+        final ItemMiRutaBinding b;
 
         TarjetaMiRuta(ItemMiRutaBinding b) {
             super(b.getRoot());
@@ -70,9 +81,14 @@ public class AdaptadorMisRutas extends ListAdapter<Ruta, AdaptadorMisRutas.Tarje
             // Una ruta importada de un GPX no tiene pasos: se oculta el dato en vez de mostrar 0.
             b.textoPasos.setVisibility(r.getPasos() > 0 ? View.VISIBLE : View.GONE);
             b.textoPasos.setText(Formatos.pasos(c, r.getPasos()));
+            boolean conNotas = r.getNotas() != null && !r.getNotas().isEmpty();
+            b.textoNotas.setVisibility(conNotas ? View.VISIBLE : View.GONE);
+            b.textoNotas.setText(r.getNotas());
+            b.botonOpciones.setContentDescription(c.getString(R.string.mis_rutas_opciones, r.getNombre()));
 
-            b.getRoot().setContentDescription(c.getString(R.string.desc_tarjeta_mi_ruta,
-                    r.getNombre(), origen, fecha, distancia, duracion, desnivel));
+            String descripcion = c.getString(R.string.desc_tarjeta_mi_ruta,
+                    r.getNombre(), origen, fecha, distancia, duracion, desnivel);
+            b.getRoot().setContentDescription(conNotas ? descripcion + " " + r.getNotas() : descripcion);
         }
     }
 }

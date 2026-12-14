@@ -90,6 +90,7 @@ public class FiltrosBottomSheet extends BottomSheetDialogFragment {
         float max = f.getDistanciaMaxKm() == null ? DISTANCIA_MAXIMA_KM : f.getDistanciaMaxKm().floatValue();
         binding.deslizadorDistancia.setValues(min, max);
         binding.interruptorCirculares.setChecked(f.isSoloCirculares());
+        binding.interruptorFavoritas.setChecked(f.isSoloFavoritas());
     }
 
     private FiltroCatalogo leer() {
@@ -109,6 +110,7 @@ public class FiltrosBottomSheet extends BottomSheetDialogFragment {
         f.setDistancia(min <= 0 ? null : (double) min, max >= DISTANCIA_MAXIMA_KM ? null : (double) max);
 
         f.setSoloCirculares(binding.interruptorCirculares.isChecked());
+        f.setSoloFavoritas(binding.interruptorFavoritas.isChecked());
         return f;
     }
 

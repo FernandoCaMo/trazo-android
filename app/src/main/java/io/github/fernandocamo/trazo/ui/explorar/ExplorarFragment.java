@@ -72,12 +72,22 @@ public class ExplorarFragment extends Fragment {
             binding.textoResultados.setText(getResources().getQuantityString(
                     R.plurals.explorar_num_resultados, rutas.size(), rutas.size()));
         });
+        viewModel.getAviso().observe(getViewLifecycleOwner(), evento -> {
+            Integer texto = evento.consumir();
+            if (texto != null) Avisos.mostrar(this, texto);
+        });
         viewModel.getFiltro().observe(getViewLifecycleOwner(), filtro -> {
             int activos = filtro.numFiltrosActivos();
             binding.botonFiltros.setText(activos == 0
                     ? getString(R.string.explorar_filtros)
                     : getString(R.string.explorar_filtros_activos, activos));
         });
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        viewModel.recargar();
     }
 
     private void abrirFicha(RutaCatalogo ruta) {

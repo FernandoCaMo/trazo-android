@@ -102,6 +102,14 @@
             android:text="@string/filtros_solo_circulares"
             android:textAppearance="?attr/textAppearanceBodyLarge" />
 
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/interruptor_favoritas"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/tactil_minimo"
+            android:text="@string/filtros_solo_favoritas"
+            android:textAppearance="?attr/textAppearanceBodyLarge" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

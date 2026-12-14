@@ -46,6 +46,10 @@ public final class MeteoCacheDao {
         }
     }
 
+    public int borrarTodas() {
+        return helper.getWritableDatabase().delete(MeteoCache.TABLA, null, null);
+    }
+
     public int borrarCaducadas(long ahora) {
         return helper.getWritableDatabase().delete(MeteoCache.TABLA, MeteoCache.DESCARGADO + " <= ?",
                 new String[]{String.valueOf(ahora - VALIDEZ_MS)});

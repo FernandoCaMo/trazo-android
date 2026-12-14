@@ -55,4 +55,12 @@ public class MeteoCacheDaoTest {
         assertEquals(1, dao.borrarCaducadas(100 + MeteoCacheDao.VALIDEZ_MS - 1));
         assertEquals("nueva", dao.obtenerVigente(clave, 100));
     }
+
+    @Test
+    public void borrarTodasVaciaLaCache() {
+        dao.guardar("37.13,-3.54", "a", 1);
+        dao.guardar("36.95,-4.54", "b", 1);
+        assertEquals(2, dao.borrarTodas());
+        assertNull(dao.obtenerVigente("37.13,-3.54", 1));
+    }
 }

@@ -155,7 +155,7 @@
     <string name="perfil_privacidad_texto">Tu perfil y tus rutas se guardan solo en este móvil.</string>
     <string name="perfil_borrar_datos">Borrar mis datos</string>
     <string name="perfil_borrar_titulo">¿Borrar tus datos?</string>
-    <string name="perfil_borrar_mensaje">Se borrarán tu perfil, tu contacto de emergencia, tus rutas y tus favoritas. No se puede deshacer.</string>
+    <string name="perfil_borrar_mensaje">Se borrarán tu perfil, tu contacto de emergencia, tus rutas, tus favoritas y el tiempo guardado. No se puede deshacer.</string>
     <string name="perfil_borrar_confirmar">Borrar</string>
     <string name="perfil_datos_borrados">Datos borrados</string>
 

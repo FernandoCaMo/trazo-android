@@ -4,11 +4,8 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-import android.database.sqlite.SQLiteDatabase;
-
+import io.github.fernandocamo.trazo.data.local.DatosUsuarioDao;
 import io.github.fernandocamo.trazo.data.local.EjecutorBD;
-import io.github.fernandocamo.trazo.data.local.FavoritoDao;
-import io.github.fernandocamo.trazo.data.local.RutaDao;
 import io.github.fernandocamo.trazo.data.local.TrazoDBHelper;
 import io.github.fernandocamo.trazo.domain.Perfil;
 
@@ -27,15 +24,11 @@ public final class PerfilRepositorio {
     private static volatile PerfilRepositorio instancia;
 
     private final SharedPreferences preferencias;
-    private final TrazoDBHelper helper;
-    private final RutaDao rutaDao;
-    private final FavoritoDao favoritoDao;
+    private final DatosUsuarioDao datosUsuarioDao;
 
     private PerfilRepositorio(Context app) {
         preferencias = app.getSharedPreferences(ARCHIVO, Context.MODE_PRIVATE);
-        helper = TrazoDBHelper.getInstancia(app);
-        rutaDao = new RutaDao(helper);
-        favoritoDao = new FavoritoDao(helper);
+        datosUsuarioDao = new DatosUsuarioDao(TrazoDBHelper.getInstancia(app));
     }
 
     public static PerfilRepositorio getInstancia(Context context) {
@@ -74,22 +67,14 @@ public final class PerfilRepositorio {
 
     /**
      * «Borrar mis datos» (RF-19, RP-13, RL-02): perfil, rutas propias (con sus puntos, en
-     * cascada) y favoritos. Las tablas se vacían en una transacción: o todo o nada. El catálogo y
-     * la caché del tiempo no son datos personales y se conservan.
+     * cascada), favoritos y caché del tiempo (guarda las coordenadas de las rutas consultadas).
+     * Las tablas se vacían en una transacción: o todo o nada. El catálogo es público y se conserva.
      */
     @SuppressLint("ApplySharedPref") // commit() a propósito: ya estamos fuera del hilo principal
     public void borrarTodo(Resultado<Void> resultado) {
         EjecutorBD.ejecutar(() -> {
             try {
-                SQLiteDatabase db = helper.getWritableDatabase();
-                db.beginTransaction();
-                try {
-                    rutaDao.borrarTodas();
-                    favoritoDao.borrarTodos();
-                    db.setTransactionSuccessful();
-                } finally {
-                    db.endTransaction();
-                }
+                datosUsuarioDao.borrarTodo();
                 preferencias.edit().clear().commit(); // ya estamos en segundo plano: commit confirma la escritura
                 resultado.exito(null);
             } catch (RuntimeException e) {

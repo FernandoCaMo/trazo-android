@@ -1,0 +1,36 @@
+<resources>
+    <!-- Paleta Material 3 verde montaña (claro) -->
+    <color name="primario">#386A20</color>
+    <color name="sobre_primario">#FFFFFF</color>
+    <color name="contenedor_primario">#B8F397</color>
+    <color name="sobre_contenedor_primario">#042100</color>
+    <color name="secundario">#55624C</color>
+    <color name="sobre_secundario">#FFFFFF</color>
+    <color name="contenedor_secundario">#D9E7CB</color>
+    <color name="sobre_contenedor_secundario">#131F0D</color>
+    <color name="terciario">#19686A</color>
+    <color name="sobre_terciario">#FFFFFF</color>
+    <color name="contenedor_terciario">#A8EFF0</color>
+    <color name="sobre_contenedor_terciario">#002020</color>
+    <color name="error">#BA1A1A</color>
+    <color name="sobre_error">#FFFFFF</color>
+    <color name="contenedor_error">#FFDAD6</color>
+    <color name="sobre_contenedor_error">#410002</color>
+    <color name="superficie">#F8FAF0</color>
+    <color name="sobre_superficie">#1A1C18</color>
+    <color name="variante_superficie">#E0E4D6</color>
+    <color name="sobre_variante_superficie">#43483E</color>
+    <color name="superficie_tenue">#D8DBD0</color>
+    <color name="superficie_brillante">#F8FAF0</color>
+    <color name="contenedor_superficie_minimo">#FFFFFF</color>
+    <color name="contenedor_superficie_bajo">#F2F5EA</color>
+    <color name="contenedor_superficie">#ECEFE4</color>
+    <color name="contenedor_superficie_alto">#E7E9DF</color>
+    <color name="contenedor_superficie_maximo">#E1E4D9</color>
+    <color name="contorno">#74796D</color>
+    <color name="variante_contorno">#C3C8BB</color>
+    <color name="superficie_inversa">#2F312D</color>
+    <color name="sobre_superficie_inversa">#F1F1EA</color>
+    <color name="primario_inverso">#9DD67D</color>
+    <color name="fondo_icono">#386A20</color>
+</resources>

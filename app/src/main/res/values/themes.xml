@@ -1,0 +1,39 @@
+<resources>
+    <!-- Tema Material 3 claro/oscuro (DayNight). Los colores cambian según values/ y values-night/. -->
+    <style name="Theme.Trazo" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/primario</item>
+        <item name="colorOnPrimary">@color/sobre_primario</item>
+        <item name="colorPrimaryContainer">@color/contenedor_primario</item>
+        <item name="colorOnPrimaryContainer">@color/sobre_contenedor_primario</item>
+        <item name="colorSecondary">@color/secundario</item>
+        <item name="colorOnSecondary">@color/sobre_secundario</item>
+        <item name="colorSecondaryContainer">@color/contenedor_secundario</item>
+        <item name="colorOnSecondaryContainer">@color/sobre_contenedor_secundario</item>
+        <item name="colorTertiary">@color/terciario</item>
+        <item name="colorOnTertiary">@color/sobre_terciario</item>
+        <item name="colorTertiaryContainer">@color/contenedor_terciario</item>
+        <item name="colorOnTertiaryContainer">@color/sobre_contenedor_terciario</item>
+        <item name="colorError">@color/error</item>
+        <item name="colorOnError">@color/sobre_error</item>
+        <item name="colorErrorContainer">@color/contenedor_error</item>
+        <item name="colorOnErrorContainer">@color/sobre_contenedor_error</item>
+        <item name="android:colorBackground">@color/superficie</item>
+        <item name="colorOnBackground">@color/sobre_superficie</item>
+        <item name="colorSurface">@color/superficie</item>
+        <item name="colorOnSurface">@color/sobre_superficie</item>
+        <item name="colorSurfaceVariant">@color/variante_superficie</item>
+        <item name="colorOnSurfaceVariant">@color/sobre_variante_superficie</item>
+        <item name="colorSurfaceDim">@color/superficie_tenue</item>
+        <item name="colorSurfaceBright">@color/superficie_brillante</item>
+        <item name="colorSurfaceContainerLowest">@color/contenedor_superficie_minimo</item>
+        <item name="colorSurfaceContainerLow">@color/contenedor_superficie_bajo</item>
+        <item name="colorSurfaceContainer">@color/contenedor_superficie</item>
+        <item name="colorSurfaceContainerHigh">@color/contenedor_superficie_alto</item>
+        <item name="colorSurfaceContainerHighest">@color/contenedor_superficie_maximo</item>
+        <item name="colorOutline">@color/contorno</item>
+        <item name="colorOutlineVariant">@color/variante_contorno</item>
+        <item name="colorSurfaceInverse">@color/superficie_inversa</item>
+        <item name="colorOnSurfaceInverse">@color/sobre_superficie_inversa</item>
+        <item name="colorPrimaryInverse">@color/primario_inverso</item>
+    </style>
+</resources>

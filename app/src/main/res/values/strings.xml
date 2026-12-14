@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Trazo</string>
+
+    <!-- Pestañas de la barra inferior (también son los títulos de la barra superior) -->
+    <string name="pestana_explorar">Explorar</string>
+    <string name="pestana_grabar">Grabar</string>
+    <string name="pestana_mis_rutas">Mis rutas</string>
+    <string name="pestana_perfil">Perfil</string>
+
+    <!-- Textos provisionales de la fase 0 -->
+    <string name="provisional_explorar">Aquí verás el catálogo de rutas destacadas.</string>
+    <string name="provisional_grabar">Aquí podrás grabar tu ruta con el GPS.</string>
+    <string name="provisional_mis_rutas">Aquí aparecerán las rutas que grabes, importes o recibas.</string>
+    <string name="provisional_perfil">Aquí configurarás tu perfil y el contacto de emergencia.</string>
+</resources>

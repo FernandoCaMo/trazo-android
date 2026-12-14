@@ -6,10 +6,27 @@
 
     <fragment android:id="@+id/explorarFragment"
         android:name="io.github.fernandocamo.trazo.ui.explorar.ExplorarFragment"
-        android:label="@string/pestana_explorar" />
+        android:label="@string/pestana_explorar">
+        <action
+            android:id="@+id/action_explorar_a_ficha"
+            app:destination="@id/fichaRutaFragment" />
+    </fragment>
+
+    <!-- El título de la barra superior es el nombre de la ruta («{nombreRuta}»). -->
+    <fragment android:id="@+id/fichaRutaFragment"
+        android:name="io.github.fernandocamo.trazo.ui.ficha.FichaRutaFragment"
+        android:label="{nombreRuta}">
+        <argument android:name="idRemoto" app:argType="string" />
+        <argument android:name="nombreRuta" app:argType="string" />
+    </fragment>
+
+    <!-- Desde la ficha se llega con la ruta que se quiere seguir; desde la barra inferior, sin ella. -->
     <fragment android:id="@+id/grabarFragment"
         android:name="io.github.fernandocamo.trazo.ui.grabar.GrabarFragment"
-        android:label="@string/pestana_grabar" />
+        android:label="@string/pestana_grabar">
+        <argument android:name="idRutaSeguida" app:argType="string" app:nullable="true" android:defaultValue="@null" />
+    </fragment>
+
     <fragment android:id="@+id/misRutasFragment"
         android:name="io.github.fernandocamo.trazo.ui.misrutas.MisRutasFragment"
         android:label="@string/pestana_mis_rutas" />

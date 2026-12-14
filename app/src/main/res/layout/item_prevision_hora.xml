@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:focusable="true"
+    android:gravity="center_horizontal"
+    android:minWidth="76dp"
+    android:orientation="vertical"
+    android:padding="@dimen/separacion">
+
+    <TextView
+        android:id="@+id/texto_hora"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="no"
+        android:textAppearance="?attr/textAppearanceLabelMedium"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="10:00" />
+
+    <TextView
+        android:id="@+id/texto_temperatura"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginVertical="2dp"
+        android:importantForAccessibility="no"
+        android:textAppearance="?attr/textAppearanceTitleMedium"
+        tools:text="12 °C" />
+
+    <TextView
+        android:id="@+id/texto_lluvia"
+        style="@style/Trazo.DatoConIcono"
+        android:importantForAccessibility="no"
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        app:drawableStartCompat="@drawable/ic_lluvia"
+        tools:text="10 %" />
+
+    <TextView
+        android:id="@+id/texto_viento"
+        style="@style/Trazo.DatoConIcono"
+        android:importantForAccessibility="no"
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        app:drawableStartCompat="@drawable/ic_viento"
+        tools:text="12 km/h" />
+</LinearLayout>

@@ -1,0 +1,6 @@
+<resources>
+    <!-- API 28+: TalkBack anuncia los títulos de sección como encabezados y permite saltar entre ellos. -->
+    <style name="Trazo.TituloSeccion" parent="Base.Trazo.TituloSeccion">
+        <item name="android:accessibilityHeading">true</item>
+    </style>
+</resources>

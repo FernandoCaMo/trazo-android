@@ -7,9 +7,127 @@
     <string name="pestana_mis_rutas">Mis rutas</string>
     <string name="pestana_perfil">Perfil</string>
 
-    <!-- Textos provisionales de la fase 0 -->
-    <string name="provisional_explorar">Aquí verás el catálogo de rutas destacadas.</string>
-    <string name="provisional_grabar">Aquí podrás grabar tu ruta con el GPS.</string>
-    <string name="provisional_mis_rutas">Aquí aparecerán las rutas que grabes, importes o recibas.</string>
-    <string name="provisional_perfil">Aquí configurarás tu perfil y el contacto de emergencia.</string>
+    <!-- Formatos comunes -->
+    <string name="formato_km">%1$.1f km</string>
+    <string name="formato_km_grabacion">%1$.2f km</string>
+    <string name="formato_metros">%1$d m</string>
+    <string name="formato_desnivel_positivo">+%1$d m</string>
+    <string name="formato_horas_minutos">%1$d h %2$02d min</string>
+    <string name="formato_minutos">%1$d min</string>
+    <string name="formato_ritmo">%1$d:%2$02d</string>
+    <string name="ritmo_sin_dato">--:--</string>
+    <string name="formato_pasos">%1$,d</string>
+    <string name="formato_ubicacion">%1$s, %2$s</string>
+    <string name="formato_temperatura">%1$.0f °C</string>
+    <string name="formato_porcentaje">%1$d %%</string>
+    <string name="formato_viento">%1$.0f km/h</string>
+    <string name="formato_coordenadas">%1$.4f, %2$.4f</string>
+
+    <string name="dificultad_facil">Fácil</string>
+    <string name="dificultad_moderada">Moderada</string>
+    <string name="dificultad_dificil">Difícil</string>
+    <string name="tipo_circular">Circular</string>
+    <string name="tipo_lineal">Lineal</string>
+    <string name="origen_grabada">Grabada</string>
+    <string name="origen_importada">Importada</string>
+    <string name="origen_recibida">Recibida</string>
+    <string name="origen_catalogo">Catálogo</string>
+
+    <!-- Descripciones para TalkBack -->
+    <string name="desc_tarjeta_ruta">%1$s. %2$s. Dificultad %3$s. %4$s, %5$s de desnivel, %6$s. %7$s.</string>
+    <string name="desc_tarjeta_mi_ruta">%1$s. %2$s el %3$s. %4$s en %5$s, %6$s de desnivel positivo.</string>
+    <string name="desc_prevision_hora">A las %1$s: %2$s, %3$s de probabilidad de lluvia, viento de %4$s.</string>
+    <string name="desc_mapa">Mapa de la ruta. Inicio en %1$s.</string>
+    <string name="desc_mapa_grabacion">Mapa de la grabación</string>
+
+    <!-- Explorar -->
+    <string name="explorar_buscar_hint">Buscar por nombre o municipio</string>
+    <string name="explorar_filtros">Filtros</string>
+    <string name="explorar_filtros_activos">Filtros (%1$d)</string>
+    <plurals name="explorar_num_resultados">
+        <item quantity="one">%1$d ruta</item>
+        <item quantity="other">%1$d rutas</item>
+    </plurals>
+    <string name="explorar_sin_resultados">No hay rutas que coincidan con la búsqueda y los filtros.</string>
+    <string name="explorar_ver_todas">Ver todas las rutas</string>
+
+    <!-- Hoja de filtros -->
+    <string name="filtros_titulo">Filtrar rutas</string>
+    <string name="filtros_provincia">Provincia</string>
+    <string name="filtros_todas_provincias">Todas</string>
+    <string name="filtros_dificultad">Dificultad</string>
+    <string name="filtros_distancia">Distancia</string>
+    <string name="filtros_distancia_rango">De %1$d a %2$s km</string>
+    <string name="filtros_distancia_sin_limite">%1$d o más</string>
+    <string name="filtros_etiqueta_maximo">%1$d+</string>
+    <string name="filtros_solo_circulares">Solo rutas circulares</string>
+    <string name="filtros_limpiar">Limpiar</string>
+    <string name="filtros_aplicar">Aplicar</string>
+    <string-array name="provincias_andalucia">
+        <item>Almería</item>
+        <item>Cádiz</item>
+        <item>Córdoba</item>
+        <item>Granada</item>
+        <item>Huelva</item>
+        <item>Jaén</item>
+        <item>Málaga</item>
+        <item>Sevilla</item>
+    </string-array>
+
+    <!-- Ficha -->
+    <string name="ficha_mapa">Mapa de la ruta</string>
+    <string name="ficha_inicio">Inicio: %1$s</string>
+    <string name="ficha_distancia">Distancia</string>
+    <string name="ficha_desnivel">Desnivel</string>
+    <string name="ficha_duracion">Duración</string>
+    <string name="ficha_tipo">Tipo</string>
+    <string name="ficha_descripcion">Descripción</string>
+    <string name="ficha_prevision">Previsión para hoy</string>
+    <string name="ficha_sol">Amanecer %1$s · Atardecer %2$s</string>
+    <string name="ficha_seguir">Seguir esta ruta</string>
+    <string name="ficha_no_encontrada">No hemos encontrado esta ruta.</string>
+
+    <!-- Grabar -->
+    <string name="grabar_estado_parada">Listo para grabar</string>
+    <string name="grabar_estado_grabando">Grabando</string>
+    <string name="grabar_estado_pausada">En pausa</string>
+    <string name="grabar_siguiendo">Siguiendo: %1$s</string>
+    <string name="grabar_dejar_de_seguir">Dejar de seguir la ruta</string>
+    <string name="grabar_distancia">Distancia</string>
+    <string name="grabar_tiempo">Tiempo</string>
+    <string name="grabar_ritmo">Ritmo (min/km)</string>
+    <string name="grabar_desnivel">Desnivel +</string>
+    <string name="grabar_pasos">Pasos</string>
+    <string name="grabar_iniciar">Iniciar</string>
+    <string name="grabar_pausar">Pausar</string>
+    <string name="grabar_reanudar">Reanudar</string>
+    <string name="grabar_finalizar">Finalizar</string>
+    <string name="grabar_finalizar_titulo">¿Terminar la grabación?</string>
+    <string name="grabar_finalizar_mensaje">La ruta se guardará en Mis rutas.</string>
+    <string name="grabar_seguir_grabando">Seguir grabando</string>
+    <string name="grabar_finalizada">Grabación terminada</string>
+
+    <!-- Mis rutas -->
+    <string name="mis_rutas_vacio">Todavía no tienes rutas. Graba una o importa un archivo GPX.</string>
+
+    <!-- Perfil -->
+    <string name="perfil_tus_datos">Tus datos</string>
+    <string name="perfil_nombre">Nombre</string>
+    <string name="perfil_contacto_titulo">Contacto de emergencia</string>
+    <string name="perfil_contacto_explicacion">El botón SOS le enviará tu ubicación a esta persona.</string>
+    <string name="perfil_contacto_nombre">Nombre del contacto</string>
+    <string name="perfil_contacto_telefono">Teléfono</string>
+    <string name="perfil_telefono_no_valido">Escribe un número de teléfono válido.</string>
+    <string name="perfil_telefono_obligatorio">Falta el teléfono del contacto.</string>
+    <string name="perfil_guardar">Guardar</string>
+    <string name="perfil_guardado">Perfil guardado</string>
+    <string name="perfil_privacidad_titulo">Privacidad</string>
+    <string name="perfil_privacidad_texto">Tu perfil y tus rutas se guardan solo en este móvil.</string>
+    <string name="perfil_borrar_datos">Borrar mis datos</string>
+    <string name="perfil_borrar_titulo">¿Borrar tus datos?</string>
+    <string name="perfil_borrar_mensaje">Se borrarán tu perfil y tu contacto de emergencia. No se puede deshacer.</string>
+    <string name="perfil_borrar_confirmar">Borrar</string>
+    <string name="perfil_datos_borrados">Datos borrados</string>
+
+    <string name="cancelar">Cancelar</string>
 </resources>

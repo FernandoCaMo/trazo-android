@@ -1,0 +1,8 @@
+<resources>
+    <dimen name="margen_pantalla">16dp</dimen>
+    <dimen name="separacion">8dp</dimen>
+    <dimen name="tactil_minimo">48dp</dimen>
+    <dimen name="boton_grande">64dp</dimen>
+    <!-- RNF-05: cifras legibles en exterior (≥ 28 sp) -->
+    <dimen name="texto_cifra_grabacion">32sp</dimen>
+</resources>

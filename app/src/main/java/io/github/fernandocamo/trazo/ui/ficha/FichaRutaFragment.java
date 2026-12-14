@@ -1,0 +1,103 @@
+package io.github.fernandocamo.trazo.ui.ficha;
+
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavController;
+import androidx.navigation.NavOptions;
+import androidx.navigation.fragment.NavHostFragment;
+
+import java.util.Locale;
+
+import io.github.fernandocamo.trazo.R;
+import io.github.fernandocamo.trazo.databinding.FragmentFichaRutaBinding;
+import io.github.fernandocamo.trazo.domain.RutaCatalogo;
+import io.github.fernandocamo.trazo.ui.comun.Formatos;
+import io.github.fernandocamo.trazo.ui.grabar.GrabarFragment;
+
+/** Ficha de una ruta del catálogo (RF-04): mapa, datos, descripción y previsión. */
+public class FichaRutaFragment extends Fragment {
+
+    /** Nombres de los argumentos declarados en nav_graph.xml. */
+    public static final String ARG_ID_REMOTO = "idRemoto";
+    public static final String ARG_NOMBRE_RUTA = "nombreRuta";
+
+    private FragmentFichaRutaBinding binding;
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        binding = FragmentFichaRutaBinding.inflate(inflater, container, false);
+        return binding.getRoot();
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        FichaViewModel viewModel = new ViewModelProvider(this).get(FichaViewModel.class);
+        viewModel.cargar(requireArguments().getString(ARG_ID_REMOTO));
+
+        binding.datoDistancia.etiqueta.setText(R.string.ficha_distancia);
+        binding.datoDesnivel.etiqueta.setText(R.string.ficha_desnivel);
+        binding.datoDuracion.etiqueta.setText(R.string.ficha_duracion);
+        binding.datoTipo.etiqueta.setText(R.string.ficha_tipo);
+
+        AdaptadorPrevision adaptadorPrevision = new AdaptadorPrevision();
+        binding.listaPrevision.setAdapter(adaptadorPrevision);
+
+        viewModel.getRuta().observe(getViewLifecycleOwner(), this::mostrarRuta);
+        viewModel.getPrevision().observe(getViewLifecycleOwner(), prevision -> {
+            adaptadorPrevision.submitList(prevision.getHoras());
+            binding.textoSol.setText(getString(R.string.ficha_sol, prevision.getAmanecer(), prevision.getAtardecer()));
+        });
+
+        binding.botonSeguir.setOnClickListener(v -> seguirRuta());
+    }
+
+    private void mostrarRuta(@Nullable RutaCatalogo r) {
+        if (r == null) {
+            binding.textoDescripcion.setText(R.string.ficha_no_encontrada);
+            binding.botonSeguir.setEnabled(false);
+            return;
+        }
+        String coordenadas = String.format(Locale.ROOT, getString(R.string.formato_coordenadas),
+                r.getLatInicio(), r.getLonInicio());
+        binding.mapa.textoMapa.setText(getString(R.string.ficha_inicio, coordenadas));
+        binding.mapa.getRoot().setContentDescription(getString(R.string.desc_mapa, coordenadas));
+
+        binding.textoUbicacion.setText(Formatos.ubicacion(requireContext(), r));
+        Formatos.pintarEtiquetaDificultad(binding.etiquetaDificultad, r.getDificultad());
+        binding.datoDistancia.valor.setText(Formatos.distanciaKm(requireContext(), r.getDistanciaKm()));
+        binding.datoDesnivel.valor.setText(Formatos.metros(requireContext(), r.getDesnivelM()));
+        binding.datoDuracion.valor.setText(Formatos.duracionMin(requireContext(), r.getDuracionMin()));
+        binding.datoTipo.valor.setText(Formatos.tipo(requireContext(), r.isCircular()));
+        binding.textoDescripcion.setText(r.getDescripcion());
+    }
+
+    /**
+     * Explorar → Ficha → Grabar. Se navega como al pulsar la pestaña Grabar (guardando la pila
+     * de Explorar), pero pasando la ruta que se quiere seguir.
+     */
+    private void seguirRuta() {
+        NavController nav = NavHostFragment.findNavController(this);
+        Bundle args = new Bundle();
+        args.putString(GrabarFragment.ARG_ID_RUTA_SEGUIDA, requireArguments().getString(ARG_ID_REMOTO));
+        NavOptions opciones = new NavOptions.Builder()
+                .setLaunchSingleTop(true)
+                .setPopUpTo(nav.getGraph().getStartDestinationId(), false, true)
+                .build();
+        nav.navigate(R.id.grabarFragment, args, opciones);
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+}

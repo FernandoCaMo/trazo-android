@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Los id coinciden con los destinos de nav_graph.xml para que NavigationUI los enlace. -->
+<!-- Barra inferior (vertical) o lateral (horizontal). Los id coinciden con los destinos de nav_graph.xml para que NavigationUI los enlace. -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@+id/explorarFragment" android:icon="@drawable/ic_explorar" android:title="@string/pestana_explorar" />
     <item android:id="@+id/grabarFragment" android:icon="@drawable/ic_grabar" android:title="@string/pestana_grabar" />

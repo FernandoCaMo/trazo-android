@@ -12,11 +12,14 @@ import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
 
+import com.google.android.material.navigation.NavigationBarView;
+import com.google.android.material.navigationrail.NavigationRailView;
+
 import io.github.fernandocamo.trazo.databinding.ActivityMainBinding;
 
 /**
- * Única Activity de la app. Aloja el NavHostFragment y la barra inferior
- * (Explorar · Grabar · Mis rutas · Perfil).
+ * Única Activity de la app. Aloja el NavHostFragment y la navegación principal
+ * (Explorar · Grabar · Mis rutas · Perfil): barra inferior en vertical y lateral en horizontal.
  */
 public class MainActivity extends AppCompatActivity {
 
@@ -31,11 +34,23 @@ public class MainActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
         setSupportActionBar(binding.barraSuperior);
 
-        // La barra superior se separa de la barra de estado; la inferior gestiona sola el margen de navegación.
+        // En vertical la navegación es una barra inferior; en horizontal, una barra lateral (layout-land).
+        NavigationBarView navegacion = (NavigationBarView) binding.navegacionPrincipal;
+        boolean conBarraLateral = navegacion instanceof NavigationRailView;
+
+        // Márgenes de borde a borde. Las barras de navegación de Material gestionan solas los suyos;
+        // la barra superior se separa de la barra de estado y el contenido, de los laterales
+        // (en horizontal, la barra de navegación del sistema o el recorte de la cámara quedan a un lado).
         ViewCompat.setOnApplyWindowInsetsListener(binding.contenedorBarraSuperior, (v, insets) -> {
             Insets barras = insets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.displayCutout());
-            v.setPadding(barras.left, barras.top, barras.right, 0);
+            v.setPadding(conBarraLateral ? 0 : barras.left, barras.top, barras.right, 0);
+            return insets;
+        });
+        ViewCompat.setOnApplyWindowInsetsListener(binding.navHostFragment, (v, insets) -> {
+            Insets barras = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout());
+            v.setPadding(conBarraLateral ? 0 : barras.left, 0, barras.right, conBarraLateral ? barras.bottom : 0);
             return insets;
         });
 
@@ -48,7 +63,7 @@ public class MainActivity extends AppCompatActivity {
                 R.id.explorarFragment, R.id.grabarFragment,
                 R.id.misRutasFragment, R.id.perfilFragment).build();
         NavigationUI.setupActionBarWithNavController(this, navController, configuracionBarra);
-        NavigationUI.setupWithNavController(binding.navegacionInferior, navController);
+        NavigationUI.setupWithNavController(navegacion, navController);
     }
 
     @Override

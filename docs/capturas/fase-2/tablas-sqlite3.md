@@ -39,10 +39,10 @@ ruta_id  puntos
 ```
 id_remoto          fecha_alta     nombre                         
 -----------------  -------------  -------------------------------
-cahorros-monachil  1797289763691  Los Cahorros de Monachil       
-genoveses-monsul   1797289778275  Playa de los Genoveses a Mónsul
-torcal-verde       1797289800840  Torcal de Antequera: ruta verde
-rio-chillar        1797289837390  Río Chíllar                    
+cahorros-monachil  1797290805466  Los Cahorros de Monachil       
+genoveses-monsul   1797290817798  Playa de los Genoveses a Mónsul
+torcal-verde       1797290831032  Torcal de Antequera: ruta verde
+rio-chillar        1797290844399  Río Chíllar                    
 ```
 
 ## Claves foráneas y esquema

@@ -8,10 +8,8 @@ import java.util.Arrays;
 import java.util.List;
 
 import io.github.fernandocamo.trazo.domain.EstadisticasGrabacion;
-import io.github.fernandocamo.trazo.domain.Origen;
 import io.github.fernandocamo.trazo.domain.Prevision;
 import io.github.fernandocamo.trazo.domain.PrevisionHora;
-import io.github.fernandocamo.trazo.domain.Ruta;
 import io.github.fernandocamo.trazo.domain.RutaCatalogo;
 
 /**
@@ -72,19 +70,6 @@ public final class DatosEjemplo {
                         FACIL, 2.0, 80, 45, true, 37.8890, -2.9710,
                         "Paseo corto junto al nacimiento del Guadalquivir: pasarela a media pared y "
                                 + "el salto de Linarejos.")
-        );
-    }
-
-    public static List<Ruta> misRutas() {
-        long dia = 24L * 60 * 60 * 1000;
-        long hoy = 1797206400000L; // 14/12/2026, fecha fija para que las capturas no cambien
-        return Arrays.asList(
-                new Ruta(3, "Vuelta al Torcal con la clase", Origen.GRABADA, hoy - 2 * dia,
-                        (long) (1.6 * 3_600_000), 3_240, 112, 4_480),
-                new Ruta(2, "Cahorros con Lucía", Origen.RECIBIDA, hoy - 9 * dia,
-                        (long) (3.2 * 3_600_000), 7_610, 361, 10_950),
-                new Ruta(1, "Integral del Chíllar", Origen.IMPORTADA, hoy - 23 * dia,
-                        (long) (5.4 * 3_600_000), 14_200, 318, 0)
         );
     }
 

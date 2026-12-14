@@ -19,6 +19,10 @@ public final class Avisos {
 
     /** Snackbar encima de la barra inferior (si no, la taparía). En horizontal la barra es lateral y no estorba. */
     public static void mostrar(Fragment fragment, @StringRes int texto) {
+        mostrar(fragment, fragment.getString(texto));
+    }
+
+    public static void mostrar(Fragment fragment, CharSequence texto) {
         Snackbar aviso = Snackbar.make(fragment.requireView(), texto, Snackbar.LENGTH_SHORT);
         View navegacion = fragment.requireActivity().findViewById(R.id.navegacion_principal);
         if (navegacion instanceof BottomNavigationView) aviso.setAnchorView(navegacion);

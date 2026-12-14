@@ -18,6 +18,7 @@ import java.util.Locale;
 import io.github.fernandocamo.trazo.R;
 import io.github.fernandocamo.trazo.databinding.FragmentFichaRutaBinding;
 import io.github.fernandocamo.trazo.domain.RutaCatalogo;
+import io.github.fernandocamo.trazo.ui.comun.Avisos;
 import io.github.fernandocamo.trazo.ui.comun.Formatos;
 import io.github.fernandocamo.trazo.ui.grabar.GrabarFragment;
 
@@ -51,19 +52,33 @@ public class FichaRutaFragment extends Fragment {
         AdaptadorPrevision adaptadorPrevision = new AdaptadorPrevision();
         binding.listaPrevision.setAdapter(adaptadorPrevision);
 
-        viewModel.getRuta().observe(getViewLifecycleOwner(), this::mostrarRuta);
+        viewModel.getRuta().observe(getViewLifecycleOwner(), carga -> mostrarRuta(carga.ruta));
+        viewModel.getFavorita().observe(getViewLifecycleOwner(), this::mostrarFavorita);
+        viewModel.getAviso().observe(getViewLifecycleOwner(), evento -> {
+            Integer texto = evento.consumir();
+            if (texto != null) Avisos.mostrar(this, texto);
+        });
         viewModel.getPrevision().observe(getViewLifecycleOwner(), prevision -> {
             adaptadorPrevision.submitList(prevision.getHoras());
             binding.textoSol.setText(getString(R.string.ficha_sol, prevision.getAmanecer(), prevision.getAtardecer()));
         });
 
         binding.botonSeguir.setOnClickListener(v -> seguirRuta());
+        binding.botonFavorita.setEnabled(false); // hasta saber si ya es favorita
+        binding.botonFavorita.setOnClickListener(v -> viewModel.cambiarFavorita());
+    }
+
+    private void mostrarFavorita(boolean favorita) {
+        binding.botonFavorita.setEnabled(true);
+        binding.botonFavorita.setText(favorita ? R.string.ficha_quitar_favorita : R.string.ficha_anadir_favorita);
+        binding.botonFavorita.setIconResource(favorita ? R.drawable.ic_favorita : R.drawable.ic_favorita_no);
     }
 
     private void mostrarRuta(@Nullable RutaCatalogo r) {
         if (r == null) {
             binding.textoDescripcion.setText(R.string.ficha_no_encontrada);
             binding.botonSeguir.setEnabled(false);
+            binding.botonFavorita.setEnabled(false);
             return;
         }
         String coordenadas = String.format(Locale.ROOT, getString(R.string.formato_coordenadas),

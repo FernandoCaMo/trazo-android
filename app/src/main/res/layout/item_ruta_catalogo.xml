@@ -24,10 +24,25 @@
             android:layout_marginEnd="@dimen/separacion"
             android:importantForAccessibility="no"
             android:textAppearance="?attr/textAppearanceTitleMedium"
-            app:layout_constraintEnd_toStartOf="@id/etiqueta_dificultad"
+            app:layout_constraintEnd_toStartOf="@id/icono_favorita"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             tools:text="Los Cahorros de Monachil" />
+
+        <!-- Decorativo: «favorita» ya va en la descripción de la tarjeta. -->
+        <ImageView
+            android:id="@+id/icono_favorita"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="@dimen/separacion"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_favorita"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="@id/etiqueta_dificultad"
+            app:layout_constraintEnd_toStartOf="@id/etiqueta_dificultad"
+            app:layout_constraintTop_toTopOf="@id/etiqueta_dificultad"
+            app:tint="?attr/colorPrimary"
+            tools:visibility="visible" />
 
         <TextView
             android:id="@+id/etiqueta_dificultad"

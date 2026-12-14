@@ -11,3 +11,17 @@
 - `network_security_config` sin tráfico en claro desde la fase 0 (regla 8).
 - Iconos de las pestañas como vectores de Material Icons (licencia Apache 2.0); la etiqueta de cada pestaña sirve de descripción para TalkBack.
 - Los permisos del manifiesto se añaden en la fase que los usa, no en la fase 0.
+- Fase 1: los datos de ejemplo viven en `data/ejemplo/DatosEjemplo.java` y solo los usan los repositorios; así los ViewModels y Fragments no cambian cuando lleguen SQLite (fase 2) y la red (fase 3). Son contenido, no textos de la interfaz: por eso no están en strings.xml.
+- Repositorios Singleton con `getInstancia()` sin `Context` por ahora; en la fase 2 recibirán el `Context` de aplicación para crear `TrazoDBHelper`.
+- `FiltroCatalogo` en `domain/` (Java puro, sin Android): se puede probar con JUnit y en la fase 2 se traducirá a un `WHERE` con parámetros `?`. La búsqueda ignora tildes y mayúsculas (`Normalizer`).
+- La hoja de filtros (`BottomSheetDialogFragment`) comparte el ViewModel de Explorar (`requireParentFragment()`) y edita una copia del filtro: los cambios solo se aplican al pulsar «Aplicar».
+- Rango de distancia de 0 a 25 km; el extremo 25 significa «sin límite» para no dejar fuera las rutas más largas.
+- Explorar → Ficha → Grabar: desde la ficha se navega a Grabar con las mismas `NavOptions` que la barra inferior (`popUpTo` inicio guardando estado), pasando `idRutaSeguida`. Así la barra marca Grabar y al volver a Explorar se recupera la ficha.
+- Argumentos de navegación con `Bundle` y constantes (`ARG_…`) en vez de Safe Args: Safe Args es un plugin de Gradle que no está en el stack.
+- En horizontal la navegación pasa a `NavigationRailView` (`layout-land/activity_main.xml`, pauta de Material 3): con barra inferior no cabían las 5 cifras de Grabar. El id común es `navegacion_principal` y el código usa `NavigationBarView`, la clase padre de las dos barras.
+- Cifras de Grabar a 32 sp y botones de 64 dp (RNF-05: uso en exterior, con guantes o al sol). En horizontal, la tarjeta de la ruta seguida va en la columna del mapa para que cifras y botones quepan sin desplazar.
+- Etiquetas de dificultad con colores del tema (Fácil = primario, Moderada = terciario, Difícil = error, en sus versiones «container»): buen contraste en claro y oscuro sin definir colores nuevos.
+- Cada tarjeta lleva una `contentDescription` completa («Los Cahorros… Dificultad moderada. 7,5 km…») y sus textos internos se ocultan a TalkBack: una tarjeta se lee de una vez. Los títulos de sección son encabezados de accesibilidad en API 28+ (`values-v28/styles.xml`).
+- Perfil: los campos solo se rellenan desde el ViewModel la primera vez (`savedInstanceState == null`); al girar, cada campo recupera lo que se estaba escribiendo.
+- Los diálogos de confirmación (finalizar grabación, borrar datos) son `MaterialAlertDialogBuilder` simples: si se gira la pantalla con el diálogo abierto, se cierra sin hacer nada (no hay pérdida de datos).
+- Explorar: el contenedor toma el foco inicial (sin resaltado) para que el buscador no abra el teclado al entrar.

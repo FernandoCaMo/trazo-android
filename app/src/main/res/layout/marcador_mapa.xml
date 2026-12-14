@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hueco del mapa hasta la fase 4 (OSMDroid). La descripción para TalkBack se pone en la tarjeta. -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.Material3.CardView.Filled"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:focusable="true"
+    app:cardBackgroundColor="?attr/colorSurfaceContainerHigh">
+
+    <TextView
+        android:id="@+id/texto_mapa"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:drawablePadding="4dp"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:padding="@dimen/margen_pantalla"
+        android:text="@string/ficha_mapa"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        app:drawableTint="?attr/colorOnSurfaceVariant"
+        app:drawableTopCompat="@drawable/ic_mapa" />
+</com.google.android.material.card.MaterialCardView>

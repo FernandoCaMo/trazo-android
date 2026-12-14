@@ -1,15 +1,149 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Grabar en vertical: mapa arriba, cifras y botones abajo. Los botones nunca se desplazan fuera de la pantalla. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="24dp">
+    android:orientation="vertical"
+    android:padding="@dimen/margen_pantalla">
 
-    <TextView
-        android:id="@+id/texto_provisional"
-        android:layout_width="wrap_content"
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:minHeight="120dp">
+
+        <include
+            android:id="@+id/mapa"
+            layout="@layout/marcador_mapa" />
+    </FrameLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:gravity="center"
-        android:text="@string/provisional_grabar"
-        android:textAppearance="?attr/textAppearanceBodyLarge" />
-</FrameLayout>
+        android:layout_marginTop="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/tarjeta_siguiendo"
+                style="@style/Widget.Material3.CardView.Filled"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/separacion"
+                android:visibility="gone"
+                app:cardBackgroundColor="?attr/colorSecondaryContainer"
+                tools:visibility="visible">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="@dimen/margen_pantalla"
+                    android:paddingEnd="4dp">
+
+                    <TextView
+                        android:id="@+id/texto_siguiendo"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:textAppearance="?attr/textAppearanceTitleSmall"
+                        android:textColor="?attr/colorOnSecondaryContainer"
+                        tools:text="Siguiendo: Los Cahorros de Monachil" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/boton_dejar_seguir"
+                        style="@style/Widget.Material3.Button.IconButton"
+                        android:layout_width="@dimen/tactil_minimo"
+                        android:layout_height="@dimen/tactil_minimo"
+                        android:contentDescription="@string/grabar_dejar_de_seguir"
+                        app:icon="@drawable/ic_cerrar"
+                        app:iconTint="?attr/colorOnSecondaryContainer" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:id="@+id/texto_estado"
+                style="@style/Trazo.Etiqueta"
+                android:layout_gravity="center_horizontal"
+                android:accessibilityLiveRegion="polite"
+                android:backgroundTint="?attr/colorSurfaceContainerHighest"
+                tools:text="Listo para grabar" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/separacion"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <include android:id="@+id/dato_distancia" layout="@layout/item_dato_grabacion" />
+                <include android:id="@+id/dato_tiempo" layout="@layout/item_dato_grabacion" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <include android:id="@+id/dato_ritmo" layout="@layout/item_dato_grabacion" />
+                <include android:id="@+id/dato_desnivel" layout="@layout/item_dato_grabacion" />
+                <include android:id="@+id/dato_pasos" layout="@layout/item_dato_grabacion" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/boton_iniciar"
+                style="@style/Widget.Material3.Button.Icon"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/boton_grande"
+                android:text="@string/grabar_iniciar"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                app:icon="@drawable/ic_iniciar" />
+
+            <LinearLayout
+                android:id="@+id/grupo_en_curso"
+                android:baselineAligned="false"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/boton_pausar"
+                    style="@style/Widget.Material3.Button.TonalButton.Icon"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/boton_grande"
+                    android:layout_marginEnd="@dimen/separacion"
+                    android:layout_weight="1"
+                    android:text="@string/grabar_pausar"
+                    android:textAppearance="?attr/textAppearanceTitleMedium"
+                    app:icon="@drawable/ic_pausar" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/boton_finalizar"
+                    style="@style/Widget.Material3.Button.Icon"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/boton_grande"
+                    android:layout_weight="1"
+                    android:backgroundTint="?attr/colorError"
+                    android:text="@string/grabar_finalizar"
+                    android:textAppearance="?attr/textAppearanceTitleMedium"
+                    android:textColor="?attr/colorOnError"
+                    app:icon="@drawable/ic_finalizar"
+                    app:iconTint="?attr/colorOnError" />
+            </LinearLayout>
+        </FrameLayout>
+</LinearLayout>

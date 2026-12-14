@@ -1,0 +1,7 @@
+<resources>
+    <!-- Valores iniciales del deslizador de distancia: sin límite (0 a máximo) -->
+    <array name="distancia_inicial">
+        <item>0</item>
+        <item>25</item>
+    </array>
+</resources>

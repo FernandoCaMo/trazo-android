@@ -8,10 +8,11 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 
 import io.github.fernandocamo.trazo.databinding.FragmentMisRutasBinding;
 
-/** Pestaña «Mis rutas». Fase 0: pantalla vacía con texto provisional. */
+/** Pestaña Mis rutas (RF-09). Fase 1: solo la lista; renombrar, notas y borrar llegan en la fase 2. */
 public class MisRutasFragment extends Fragment {
 
     private FragmentMisRutasBinding binding;
@@ -22,6 +23,17 @@ public class MisRutasFragment extends Fragment {
                              @Nullable Bundle savedInstanceState) {
         binding = FragmentMisRutasBinding.inflate(inflater, container, false);
         return binding.getRoot();
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        MisRutasViewModel viewModel = new ViewModelProvider(this).get(MisRutasViewModel.class);
+        AdaptadorMisRutas adaptador = new AdaptadorMisRutas();
+        binding.listaMisRutas.setAdapter(adaptador);
+        viewModel.getRutas().observe(getViewLifecycleOwner(), rutas -> {
+            adaptador.submitList(rutas);
+            binding.textoVacio.setVisibility(rutas.isEmpty() ? View.VISIBLE : View.GONE);
+        });
     }
 
     @Override

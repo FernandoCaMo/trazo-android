@@ -34,6 +34,7 @@ import io.github.fernandocamo.trazo.domain.RutaCatalogo;
 import io.github.fernandocamo.trazo.permisos.GestorPermisos;
 import io.github.fernandocamo.trazo.ui.comun.Avisos;
 import io.github.fernandocamo.trazo.ui.comun.BotonMiPosicion;
+import io.github.fernandocamo.trazo.ui.comun.MapaNocturno;
 import io.github.fernandocamo.trazo.ui.comun.Formatos;
 import io.github.fernandocamo.trazo.ui.comun.Mapas;
 import io.github.fernandocamo.trazo.ui.grabar.GrabarFragment;
@@ -48,6 +49,7 @@ public class FichaRutaFragment extends Fragment {
     private FragmentFichaRutaBinding binding;
     private GestorPermisos permisos;
     private BotonMiPosicion miPosicion;
+    private MapaNocturno mapaNocturno;
     private Polyline lineaTrazado;
     @Nullable private Marker marcadorInicio;
     @Nullable private RutaCatalogo rutaMostrada;
@@ -82,6 +84,7 @@ public class FichaRutaFragment extends Fragment {
                 Mapas.dp(requireContext(), 5));
         binding.mapa.mapaOsm.getOverlays().add(lineaTrazado);
         miPosicion = new BotonMiPosicion(this, permisos, binding.mapa);
+        mapaNocturno = new MapaNocturno(requireContext(), binding.mapa.mapaOsm, lineaTrazado);
 
         AdaptadorPrevision adaptadorPrevision = new AdaptadorPrevision();
         binding.listaPrevision.setAdapter(adaptadorPrevision);
@@ -212,10 +215,12 @@ public class FichaRutaFragment extends Fragment {
     public void onResume() {
         super.onResume();
         binding.mapa.mapaOsm.onResume();
+        mapaNocturno.reanudar();
     }
 
     @Override
     public void onPause() {
+        mapaNocturno.pausar();
         binding.mapa.mapaOsm.onPause();
         super.onPause();
     }

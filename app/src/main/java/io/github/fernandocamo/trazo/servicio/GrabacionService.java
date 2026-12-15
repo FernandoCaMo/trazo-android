@@ -42,6 +42,7 @@ import io.github.fernandocamo.trazo.domain.EstadisticasGrabacion;
 import io.github.fernandocamo.trazo.domain.EstadoGrabacion;
 import io.github.fernandocamo.trazo.domain.Punto;
 import io.github.fernandocamo.trazo.permisos.GestorPermisos;
+import io.github.fernandocamo.trazo.sensores.Podometro;
 import io.github.fernandocamo.trazo.ui.comun.Evento;
 
 /**
@@ -51,6 +52,8 @@ import io.github.fernandocamo.trazo.ui.comun.Evento;
  *   <li>Un punto cada 5 s o 5 m; se descartan los de precisión peor que 30 m (RS-04).</li>
  *   <li>Al pausar se llama a {@code removeLocationUpdates} (RS-05, regla 6).</li>
  *   <li>Los puntos se guardan de 10 en 10, con los totales, mientras se graba (RP-03, RP-04).</li>
+ *   <li>Pasos con el {@link Podometro} (RF-13): se registra al grabar y se libera al pausar, al
+ *       finalizar y en {@code onDestroy} (regla 6: es el sensor que vive en el servicio).</li>
  * </ul>
  * Se controla con intents ({@link #iniciar}, {@link #enviar}); el estado se publica en
  * {@link GrabacionEnCurso}. Todo corre en el hilo principal salvo la BD (repositorio).
@@ -77,6 +80,8 @@ public class GrabacionService extends Service {
 
     private FusedLocationProviderClient ubicacion;
     private RutasRepositorio repositorio;
+    private Podometro podometro;
+    private int pasos;
     @Nullable private RutasRepositorio.GrabacionAbierta grabacion;
     private AcumuladorRuta acumulador = new AcumuladorRuta();
     private EstadoGrabacion estado = EstadoGrabacion.PARADA;
@@ -116,6 +121,11 @@ public class GrabacionService extends Service {
         super.onCreate();
         ubicacion = LocationServices.getFusedLocationProviderClient(this);
         repositorio = RutasRepositorio.getInstancia(this);
+        podometro = new Podometro(this, nuevos -> {
+            if (estado != EstadoGrabacion.GRABANDO) return;
+            pasos += nuevos;
+            publicar();
+        });
         Notificaciones.crearCanales(this);
     }
 
@@ -138,6 +148,7 @@ public class GrabacionService extends Service {
         track.clear();
         lote.clear();
         acumuladoMs = 0;
+        pasos = 0;
         inicioTramo = SystemClock.elapsedRealtime();
         fueraDeRuta = false;
         estado = EstadoGrabacion.GRABANDO;
@@ -152,6 +163,7 @@ public class GrabacionService extends Service {
         compartido.track.setValue(new ArrayList<>(track));
         compartido.fueraDeRuta.setValue(false);
         pedirUbicaciones();
+        compartido.fuentePasos.setValue(podometro.registrar());
         hiloPrincipal.post(reloj);
     }
 
@@ -173,6 +185,7 @@ public class GrabacionService extends Service {
         acumuladoMs += SystemClock.elapsedRealtime() - inicioTramo;
         estado = EstadoGrabacion.PAUSADA;
         quitarUbicaciones();
+        podometro.liberar();
         acumulador.cortarTramo();
         publicar();
         actualizarNotificacion(true);
@@ -183,6 +196,7 @@ public class GrabacionService extends Service {
         inicioTramo = SystemClock.elapsedRealtime();
         estado = EstadoGrabacion.GRABANDO;
         pedirUbicaciones();
+        compartido.fuentePasos.setValue(podometro.registrar());
         publicar();
         actualizarNotificacion(true);
     }
@@ -192,6 +206,7 @@ public class GrabacionService extends Service {
         EstadisticasGrabacion totales = totales();
         estado = EstadoGrabacion.PARADA;
         quitarUbicaciones();
+        podometro.liberar();
         hiloPrincipal.removeCallbacks(reloj);
         repositorio.cerrarGrabacion(grabacion, lote, totales, new Resultado<>() {
             @Override
@@ -265,10 +280,9 @@ public class GrabacionService extends Service {
         return acumuladoMs + (estado == EstadoGrabacion.GRABANDO ? SystemClock.elapsedRealtime() - inicioTramo : 0);
     }
 
-    /** Los pasos llegan en la fase 5 (podómetro). */
     private EstadisticasGrabacion totales() {
         return new EstadisticasGrabacion(acumulador.getDistanciaM(), duracionMs(), acumulador.getSubidaM(),
-                acumulador.getBajadaM(), 0);
+                acumulador.getBajadaM(), pasos);
     }
 
     private void publicar() {
@@ -306,6 +320,7 @@ public class GrabacionService extends Service {
     @Override
     public void onDestroy() {
         quitarUbicaciones();
+        podometro.liberar();
         hiloPrincipal.removeCallbacks(reloj);
         if (grabacion != null) {
             repositorio.guardarLote(grabacion, lote, totales());

@@ -16,6 +16,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.fragment.NavHostFragment;
 
 import com.google.android.gms.tasks.CancellationTokenSource;
 import com.google.android.material.color.MaterialColors;
@@ -38,6 +39,8 @@ import io.github.fernandocamo.trazo.domain.Perfil;
 import io.github.fernandocamo.trazo.domain.Punto;
 import io.github.fernandocamo.trazo.domain.Ruta;
 import io.github.fernandocamo.trazo.permisos.GestorPermisos;
+import io.github.fernandocamo.trazo.sensores.Podometro;
+import io.github.fernandocamo.trazo.ui.comun.MapaNocturno;
 import io.github.fernandocamo.trazo.servicio.GrabacionEnCurso;
 import io.github.fernandocamo.trazo.servicio.UbicacionActual;
 import io.github.fernandocamo.trazo.ui.comun.Avisos;
@@ -59,6 +62,7 @@ public class GrabarFragment extends Fragment {
     private GrabarViewModel viewModel;
     private GestorPermisos permisos;
     private BotonMiPosicion miPosicion;
+    private MapaNocturno mapaNocturno;
     private Polyline lineaTrack;
     private Polyline lineaSeguida;
     @Nullable private CancellationTokenSource cancelarSos;
@@ -100,6 +104,9 @@ public class GrabarFragment extends Fragment {
         binding.botonDejarSeguir.setOnClickListener(v -> viewModel.dejarDeSeguir());
         binding.botonPermiso.setOnClickListener(v -> pedirPermisosEIniciar());
         binding.botonSos.setOnClickListener(v -> confirmarSos());
+        binding.botonVolverInicio.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.action_grabar_a_brujula));
+        viewModel.getFuentePasos().observe(getViewLifecycleOwner(), f -> mostrarEstadisticas());
 
         viewModel.getEstado().observe(getViewLifecycleOwner(), this::mostrarEstado);
         viewModel.getEstadisticas().observe(getViewLifecycleOwner(), e -> {
@@ -139,12 +146,14 @@ public class GrabarFragment extends Fragment {
         mapa.getOverlays().add(lineaSeguida);
         mapa.getOverlays().add(lineaTrack);
         miPosicion = new BotonMiPosicion(this, permisos, binding.mapa);
+        mapaNocturno = new MapaNocturno(c, mapa, lineaTrack, lineaSeguida);
     }
 
     private void mostrarTrack(List<Punto> track) {
         List<GeoPoint> puntos = Mapas.aGeoPoints(track);
         lineaTrack.setPoints(puntos);
         actualizarTextoMapa();
+        actualizarVolverInicio();
         if (!puntos.isEmpty()) {
             if (puntos.size() == 1) binding.mapa.mapaOsm.getController().setZoom(Mapas.ZOOM_POSICION);
             binding.mapa.mapaOsm.getController().animateTo(puntos.get(puntos.size() - 1));
@@ -203,6 +212,14 @@ public class GrabarFragment extends Fragment {
         Formatos.pintarEtiqueta(binding.textoEstado, fondo, colorTexto);
         actualizarTarjetaPermiso();
         actualizarTextoMapa();
+        actualizarVolverInicio();
+        mostrarEstadisticas();
+    }
+
+    private void actualizarVolverInicio() {
+        List<Punto> track = viewModel.getTrack().getValue();
+        boolean enCurso = viewModel.getEstado().getValue() != EstadoGrabacion.PARADA;
+        binding.botonVolverInicio.setVisibility(enCurso && track != null && !track.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
     private void mostrarEstadisticas() {
@@ -213,8 +230,14 @@ public class GrabarFragment extends Fragment {
         binding.datoTiempo.valor.setText(Formatos.cronometro(e.getDuracionMs()));
         binding.datoRitmo.valor.setText(Formatos.ritmo(c, e.getDistanciaM(), e.getDuracionMs()));
         binding.datoDesnivel.valor.setText(Formatos.desnivelPositivo(c, e.getDesnivelPosM()));
-        // Pasos: llegan en la fase 5 con el podómetro.
-        binding.datoPasos.valor.setText(e.getPasos() > 0 ? Formatos.pasos(c, e.getPasos()) : getString(R.string.sin_dato));
+        // RS-08: con el acelerómetro los pasos son estimados; sin ningún sensor, «—».
+        Podometro.Fuente fuente = viewModel.getFuentePasos().getValue();
+        boolean parada = viewModel.getEstado().getValue() == EstadoGrabacion.PARADA;
+        if (parada) fuente = Podometro.fuenteDisponible(c);
+        binding.datoPasos.etiqueta.setText(fuente == Podometro.Fuente.ACELEROMETRO
+                ? R.string.grabar_pasos_estimados : R.string.grabar_pasos);
+        binding.datoPasos.valor.setText(fuente == Podometro.Fuente.NINGUNA
+                ? getString(R.string.sin_dato) : Formatos.pasos(c, e.getPasos()));
         Perfil p = viewModel.getPerfil().getValue();
         long kcal = p == null || p.getPesoKg() == null ? -1
                 : CalculosRuta.caloriasKcal(p.getPesoKg(), e.getDistanciaM(), e.getDesnivelPosM());
@@ -267,16 +290,30 @@ public class GrabarFragment extends Fragment {
     }
 
     private void pedirNotificacionesEIniciar() {
-        permisos.pedirNotificaciones(R.string.permiso_notificaciones_grabar, r -> {
+        permisos.pedirNotificaciones(R.string.permiso_notificaciones_grabar, notificaciones -> {
             if (binding == null) return;
-            viewModel.iniciar(); // con o sin notificaciones se graba
-            Perfil p = viewModel.getPerfil().getValue();
-            if (r != GestorPermisos.Respuesta.CONCEDIDO) {
-                Avisos.mostrar(this, R.string.permiso_notificaciones_denegado);
-            } else if (p == null || p.getPesoKg() == null) {
-                Avisos.mostrar(this, R.string.grabar_sin_peso);
+            if (Podometro.tieneContador(requireContext())) {
+                permisos.pedirActividadFisica(R.string.permiso_actividad_grabar,
+                        actividad -> iniciar(notificaciones, actividad));
+            } else {
+                // Sin podómetro no hace falta el permiso: los pasos se estiman con el acelerómetro.
+                iniciar(notificaciones, GestorPermisos.Respuesta.CONCEDIDO);
             }
         });
+    }
+
+    /** Se graba con o sin notificaciones y con o sin podómetro; se avisa de lo más importante. */
+    private void iniciar(GestorPermisos.Respuesta notificaciones, GestorPermisos.Respuesta actividad) {
+        if (binding == null) return;
+        viewModel.iniciar();
+        Perfil p = viewModel.getPerfil().getValue();
+        if (notificaciones != GestorPermisos.Respuesta.CONCEDIDO) {
+            Avisos.mostrar(this, R.string.permiso_notificaciones_denegado);
+        } else if (actividad != GestorPermisos.Respuesta.CONCEDIDO) {
+            Avisos.mostrar(this, R.string.permiso_actividad_denegado);
+        } else if (p == null || p.getPesoKg() == null) {
+            Avisos.mostrar(this, R.string.grabar_sin_peso);
+        }
     }
 
     private void confirmarFinalizar() {
@@ -393,12 +430,14 @@ public class GrabarFragment extends Fragment {
     public void onResume() {
         super.onResume();
         binding.mapa.mapaOsm.onResume();
+        mapaNocturno.reanudar();
         actualizarTarjetaPermiso();
         viewModel.recargarPerfil();
     }
 
     @Override
     public void onPause() {
+        mapaNocturno.pausar();
         binding.mapa.mapaOsm.onPause();
         super.onPause();
     }

@@ -140,6 +140,19 @@
                     android:layout_height="0dp"
                     android:layout_weight="1" />
 
+                <!-- RF-14: «Volver al inicio» (brújula), visible mientras se graba y hay algún punto. -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/boton_volver_inicio"
+                    style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+                    android:layout_width="@dimen/tactil_minimo"
+                    android:layout_height="@dimen/tactil_minimo"
+                    android:layout_marginEnd="@dimen/separacion"
+                    android:contentDescription="@string/grabar_volver_inicio"
+                    android:tooltipText="@string/grabar_volver_inicio"
+                    android:visibility="gone"
+                    app:icon="@drawable/ic_navegacion"
+                    tools:visibility="visible" />
+
                 <!-- RF-20: SOS siempre a mano en Grabar, con o sin grabación en curso. -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/boton_sos"

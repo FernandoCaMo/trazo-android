@@ -16,10 +16,18 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <!-- Notificación del servicio y aviso de «fuera de la ruta» (peligroso en API 33+; si se deniega se graba igual). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Podómetro (TYPE_STEP_COUNTER) desde Android 10; sin él, pasos estimados con el acelerómetro. -->
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
 
     <!-- La app se instala y funciona en móviles sin GPS (RS-15): sin él no se puede grabar, pero sí consultar rutas. -->
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-feature android:name="android.hardware.location.network" android:required="false" />
+    <!-- Sensores opcionales: la app se instala y funciona sin ellos (fase 5). -->
+    <uses-feature android:name="android.hardware.sensor.stepcounter" android:required="false" />
+    <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="false" />
+    <uses-feature android:name="android.hardware.sensor.compass" android:required="false" />
+    <uses-feature android:name="android.hardware.sensor.light" android:required="false" />
+    <uses-feature android:name="android.hardware.sensor.barometer" android:required="false" />
 
     <application
         android:allowBackup="true"

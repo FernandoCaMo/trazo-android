@@ -1,5 +1,37 @@
 # Progreso de Trazo
 
+## 2026-12-15 · Fase 5 · Sensores: podómetro, brújula «Volver al inicio», mapa nocturno y barómetro
+- Hecho:
+  - **Podómetro** en `GrabacionService`:
+    - Usa TYPE_STEP_COUNTER si el móvil lo tiene y hay permiso de actividad física. Si no, estima los pasos con el acelerómetro y la etiqueta dice «Pasos (estimados)». Sin ninguno de los dos, «—».
+    - Se registra al iniciar o reanudar y se libera al pausar, al finalizar y en `onDestroy`. Los pasos de las pausas no cuentan y se guardan con la ruta.
+  - **Permiso ACTIVITY_RECOGNITION**: se pide al pulsar Iniciar, después del de notificaciones y solo si hay podómetro, con explicación previa y alternativa si se deniega. `GestorPermisos` unifica notificaciones y actividad física en `pedirSimple`.
+  - **«Volver al inicio»** (`ui/brujula/`): botón de flecha junto a SOS mientras se graba.
+    - Muestra una flecha hacia el punto de partida, la distancia, el giro («Gira 30° a la derecha», «Sigue recto», «Date la vuelta») y el rumbo con su punto cardinal.
+    - Usa el vector de rotación (o acelerómetro + magnetómetro), con filtro, corrección por el giro de pantalla y declinación magnética.
+    - Avisa cuando hay que calibrar. Sin brújula, da la dirección en texto. Tiene layout propio en horizontal.
+  - **Mapa nocturno** (`MapaNocturno` + `SensorLuz`) en Grabar y en la ficha. Con poca luz oscurece las teselas, conservando el tono y apagando los colores, y aclara el trazado. Tiene histéresis de 10/50 lx; sin sensor de luz, sigue al tema.
+  - **Barómetro**: `Barometro` y `AltimetroBarometrico` (desnivel por presión, con suavizado y umbral de 3 m) están listos y probados, pero **sin conectar** a la grabación (ver dudas).
+  - Lógica pura con 18 tests nuevos: `ContadorPasos`, `DetectorPasos`, `FiltroAngulo`, `Orientacion`, `ModoNocturno` y `AltimetroBarometrico`.
+  - Cada sensor deja en Logcat (solo en debug) `Sensor … registrado / liberado`.
+  - `docs/pruebas-movil-real.md`: cómo instalar por USB y las 9 pruebas que necesitan un móvil real.
+- Archivos clave: `sensores/` (Podometro, Brujula, SensorLuz, Barometro), `domain/` (ContadorPasos, DetectorPasos, FiltroAngulo, Orientacion, ModoNocturno, AltimetroBarometrico), `servicio/GrabacionService.java`, `servicio/GrabacionEnCurso.java`, `ui/brujula/` (BrujulaFragment, BrujulaViewModel), `ui/comun/MapaNocturno.java`, `permisos/GestorPermisos.java`, `ui/grabar/GrabarFragment.java`, `layout/fragment_brujula.xml` (+ `layout-land`), `nav_graph.xml`, `AndroidManifest.xml`, `docs/pruebas-movil-real.md`, `docs/capturas/fase-5/`.
+- Cómo probarlo:
+  - `./gradlew testDebugUnitTest` (75 tests, 0 fallos), `connectedDebugAndroidTest` (32/32) y `lintDebug` (0 errores; solo las 6 advertencias aceptadas).
+  - **Emulador** (sin podómetro):
+    - Iniciar una grabación y simular pasos con `adb emu sensor set acceleration 0:13:0` / `0:6.5:0` alternando: 20 golpes dan 20 «Pasos (estimados)», y se guardan 20 en `rutas.pasos`.
+    - Pausar y reanudar: el log muestra el podómetro liberado y registrado.
+    - Botón de flecha → brújula. Con `sensor set acceleration 0:0:9.81` (móvil plano) y `magnetic-field -22:0:-40` (móvil mirando al este), con el inicio a 218°, sale «Gira 130° a la derecha». En horizontal sale «Gira 30° a la derecha», como se espera.
+    - `sensor set light 3` → mapa nocturno; `light 400` → vuelve a claro.
+  - **Móvil real**: ver `docs/pruebas-movil-real.md`.
+- Pendiente / dudas:
+  - **Barómetro y regla 6**: para medir el desnivel durante la grabación, el barómetro tendría que vivir en el servicio, como el podómetro. La regla 6 solo exime al podómetro, así que lo he dejado preparado sin conectar. ¿Lo conecto al servicio (registrado y liberado igual que el podómetro, y con su desnivel en vez del del GPS cuando haya barómetro)?
+  - El acelerómetro de los pasos estimados también vive en el servicio. Lo trato como parte de la excepción del podómetro (es su alternativa, RS-08); confírmalo.
+  - El emulador no tiene podómetro ni permite simular la precisión del magnetómetro: el podómetro real, el permiso de actividad física y el aviso de calibración solo se pueden probar en un móvil real.
+  - La brújula necesita el móvil plano. En vertical el azimut no vale (se ve en el emulador), y la pantalla lo indica con «Sujeta el móvil plano…».
+  - Sigue pendiente lo de la fase 4: la descripción y la dificultad de Borosa (el trazado no llega a Valdeazores) y que Pinsapar es de bajada (+300/−910 m).
+- Requisitos cubiertos: RF-13, RF-14, RF-21, RF-22 (parcial: lógica lista, sin conectar), RS-07, RS-08, RS-09, RS-10, RS-11, RS-12 (parcial), RS-13, RS-14, RS-15, RPM-01 a RPM-05 y RPM-07 (ACTIVITY_RECOGNITION).
+
 ## 2026-12-15 · Fase 4 · Ajustes tras la revisión: cifras desde el trazado, Garganta Verde, RC-03
 - Hecho:
   - **trazo-data**:

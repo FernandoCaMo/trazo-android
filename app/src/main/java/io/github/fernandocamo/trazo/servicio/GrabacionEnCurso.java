@@ -10,6 +10,7 @@ import java.util.List;
 import io.github.fernandocamo.trazo.domain.EstadisticasGrabacion;
 import io.github.fernandocamo.trazo.domain.EstadoGrabacion;
 import io.github.fernandocamo.trazo.domain.Punto;
+import io.github.fernandocamo.trazo.sensores.Podometro;
 import io.github.fernandocamo.trazo.ui.comun.Evento;
 
 /**
@@ -29,6 +30,8 @@ public final class GrabacionEnCurso {
     final MutableLiveData<List<Punto>> track = new MutableLiveData<>(Collections.emptyList());
     final MutableLiveData<Boolean> fueraDeRuta = new MutableLiveData<>(false);
     final MutableLiveData<Evento<Long>> terminada = new MutableLiveData<>();
+    /** De dónde salen los pasos: podómetro, estimados con el acelerómetro o ninguno («—»). */
+    final MutableLiveData<Podometro.Fuente> fuentePasos = new MutableLiveData<>(Podometro.Fuente.NINGUNA);
 
     /** Ruta que se sigue (RF-08): la fija la pantalla antes de iniciar y la lee el servicio. */
     private volatile List<Punto> trazadoSeguido = Collections.emptyList();
@@ -43,6 +46,7 @@ public final class GrabacionEnCurso {
     public LiveData<List<Punto>> getTrack() { return track; }
     public LiveData<Boolean> getFueraDeRuta() { return fueraDeRuta; }
     public LiveData<Evento<Long>> getTerminada() { return terminada; }
+    public LiveData<Podometro.Fuente> getFuentePasos() { return fuentePasos; }
 
     public boolean enCurso() {
         return estado.getValue() != EstadoGrabacion.PARADA;

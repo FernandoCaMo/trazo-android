@@ -114,3 +114,80 @@ como antes.
 Si tienes un móvil barato sin brújula o sin podómetro, instala también ahí. Comprueba: la app se
 instala; sin brújula la pantalla «Volver al inicio» da la dirección en texto («El inicio está hacia
 el suroeste…»); sin podómetro se usan los pasos estimados.
+
+## 10. Enviar una ruta entre dos móviles por Bluetooth (RF-15, RC-14 a RC-19) — criterio de la fase 6
+
+El emulador tiene Bluetooth, pero no hay un segundo móvil con el que conectar: la transferencia
+solo se puede probar con dos móviles reales con Trazo instalado (A envía, B recibe).
+
+1. En B: **Mis rutas** → icono de Bluetooth (arriba) → **Esperar una ruta**. Acepta el permiso de
+   «Dispositivos cercanos» y la petición de hacerse visible 120 s.
+2. En A: **Mis rutas** → ⋮ de una ruta grabada → **Enviar por Bluetooth** → **Buscar móviles**.
+   Acepta el permiso. B tiene que aparecer en la lista (como «Encontrado», o «Vinculado» si ya lo estaba).
+3. Pulsa B. Si no estaban vinculados, Android muestra en los dos el código de vinculación:
+   acéptalo en ambos.
+
+Comprueba:
+- A pasa por «Conectando…» y «Enviando…» y termina en «Ruta enviada a …».
+- B pasa por «Recibiendo…» y termina en «Ruta "…" guardada en Mis rutas».
+- En B, la ruta aparece en Mis rutas con la etiqueta **Recibida**, con la misma distancia, desnivel y
+  trazado que en A.
+- Repite el envío ya vinculados: B sale arriba como «Vinculado» sin buscar y no se pide código.
+
+## 11. Bluetooth: fallos y cancelación (RC-18, RC-19)
+
+Con los dos móviles de la prueba 10:
+- **Cancelar**: en B pulsa Cancelar mientras espera; en A, intenta enviar → «No se pudo conectar…».
+- **Nadie envía**: deja B esperando 2 minutos → «Nadie ha enviado una ruta. Puedes volver a esperar.»
+  (Esto se ha probado también en el emulador.)
+- **Fuera de alcance**: con A enviando una ruta larga (importa un GPX grande), aléjate con B unos 30 m
+  o detrás de varias paredes → los dos muestran «Se ha cortado la conexión…» y B no guarda
+  nada a medias.
+- **Bluetooth apagado a mitad**: apaga el Bluetooth de A mientras conecta → «Se ha apagado el
+  Bluetooth y se ha cortado la conexión» y el botón «Activar Bluetooth».
+- **Salir de la pantalla**: pulsa atrás mientras espera o envía. Logcat muestra `Bluetooth: liberado`
+  y en el otro móvil la conexión termina con error, sin colgarse.
+
+## 12. Bluetooth sin permiso y en Android 11 o anterior (RPM-02 a RPM-05, RPM-07)
+
+- Deniega «Dispositivos cercanos» dos veces: la segunda vez Trazo ofrece abrir Ajustes, y siempre
+  queda el botón **Enviar el GPX con otra app** (correo, mensajería, Quick Share…).
+- **Android 8 a 11** (si tienes uno): ahí no existe el permiso de «Dispositivos cercanos». Al buscar,
+  Trazo pide la **ubicación** (el sistema la exige para descubrir dispositivos Bluetooth); para
+  recibir no pide nada. Comprueba que la búsqueda encuentra el otro móvil tras concederla.
+
+## 13. Abrir una ruta con una etiqueta NFC (RF-16, RC-20)
+
+El emulador no tiene NFC. Se ha probado con `adb shell am start -a android.nfc.action.NDEF_DISCOVERED
+-d trazo://ruta/…`, que es el intent que genera Android al leer la etiqueta, pero falta la lectura
+física. Necesitas una etiqueta NFC regrabable (NTAG213/215/216: llaveros o pegatinas baratas).
+
+1. Escríbela antes con la prueba 14 (o con la app «NFC Tools», registro URI `trazo://ruta/rio-chillar`).
+2. Con Trazo **cerrado** (quítalo de recientes) y la pantalla desbloqueada, acerca la etiqueta a la
+   parte trasera del móvil.
+
+Comprueba: se abre Trazo directamente en la ficha de Río Chíllar, con su nombre en la barra. Repite
+con Trazo abierto en otra pestaña: salta a la ficha. Con una etiqueta de otra cosa (una tarjeta de
+transporte, un enlace web) Trazo no se abre.
+
+## 14. Escribir una etiqueta NFC (RF-16, RC-21, RC-22)
+
+1. Explorar → una ruta → icono de NFC de la barra superior → «Escribir etiqueta NFC».
+2. Acerca una etiqueta regrabable y mantenla quieta 1 s.
+
+Comprueba:
+- «Etiqueta escrita…». Lee la etiqueta (prueba 13) y abre esa ruta.
+- Acerca otra etiqueta sin salir de la pantalla: también se escribe (varios paneles seguidos).
+- Retira la etiqueta demasiado pronto: «No se pudo escribir. Mantén el móvil quieto…».
+- Acerca una tarjeta bancaria o de transporte: «Esta tarjeta no admite NDEF…».
+- Apaga el NFC en Ajustes y vuelve: «El NFC está desactivado…» y el botón **Abrir ajustes de NFC**.
+  Al activarlo y volver, la pantalla vuelve a esperar la etiqueta.
+- Logcat muestra `NFC: modo lector activado` al entrar y `desactivado` al salir o ir a Inicio.
+- En un móvil sin NFC, el icono de NFC no aparece en la ficha (comprobado en el emulador).
+
+## 15. Bloquear una etiqueta (opcional, no se puede deshacer)
+
+Usa una etiqueta que no te importe perder. Activa «Bloquear la etiqueta al escribirla», confirma y
+escríbela. Comprueba: «Etiqueta escrita…»; al intentar escribirla otra vez, «Esta etiqueta está
+bloqueada y no se puede escribir»; sigue abriendo la ruta al leerla. Si la etiqueta no admite
+bloqueo, sale «Etiqueta escrita, pero esta etiqueta no se puede bloquear».

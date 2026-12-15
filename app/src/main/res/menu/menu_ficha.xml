@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Barra superior de la ficha (solo si el móvil tiene NFC). -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/accion_escribir_nfc"
+        android:icon="@drawable/ic_nfc"
+        android:title="@string/ficha_escribir_nfc"
+        app:showAsAction="ifRoom" />
+</menu>

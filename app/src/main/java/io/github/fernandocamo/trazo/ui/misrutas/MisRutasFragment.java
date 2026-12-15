@@ -4,6 +4,9 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.PopupMenu;
@@ -14,8 +17,11 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -27,6 +33,7 @@ import io.github.fernandocamo.trazo.databinding.DialogoTextoBinding;
 import io.github.fernandocamo.trazo.databinding.FragmentMisRutasBinding;
 import io.github.fernandocamo.trazo.domain.Ruta;
 import io.github.fernandocamo.trazo.ui.comun.Avisos;
+import io.github.fernandocamo.trazo.ui.compartir.CompartirFragment;
 
 /**
  * Pestaña Mis rutas (RF-09): lista, renombrar, notas, borrar, exportar e importar GPX. Los
@@ -76,6 +83,20 @@ public class MisRutasFragment extends Fragment {
             if (texto != null) Avisos.mostrar(this, texto, binding.botonImportar);
         });
         binding.botonImportar.setOnClickListener(v -> elegirGpx.launch(TIPOS_GPX));
+        // RF-15: recibir una ruta por Bluetooth, en la barra superior.
+        requireActivity().addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+                inflater.inflate(R.menu.menu_mis_rutas, menu);
+            }
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem item) {
+                if (item.getItemId() != R.id.accion_recibir_bluetooth) return false;
+                abrirCompartir(Ruta.SIN_ID, true);
+                return true;
+            }
+        }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
         // El botón flotante se encoge al bajar por la lista para no tapar la última tarjeta.
         binding.listaMisRutas.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
@@ -116,6 +137,8 @@ public class MisRutasFragment extends Fragment {
             } else if (id == R.id.accion_exportar) {
                 idExportar = ruta.getId();
                 crearGpx.launch(nombreArchivo(ruta.getNombre()));
+            } else if (id == R.id.accion_enviar_bluetooth) {
+                abrirCompartir(ruta.getId(), false);
             } else if (id == R.id.accion_borrar) {
                 confirmarBorrado(ruta);
             } else {
@@ -124,6 +147,13 @@ public class MisRutasFragment extends Fragment {
             return true;
         });
         menu.show();
+    }
+
+    private void abrirCompartir(long idRuta, boolean recibir) {
+        Bundle args = new Bundle();
+        args.putLong(CompartirFragment.ARG_ID_RUTA, idRuta);
+        args.putBoolean(CompartirFragment.ARG_RECIBIR, recibir);
+        NavHostFragment.findNavController(this).navigate(R.id.action_mis_rutas_a_compartir, args);
     }
 
     private void exportarA(@Nullable Uri destino) {

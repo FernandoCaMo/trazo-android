@@ -287,4 +287,83 @@
         <item>oeste</item>
         <item>noroeste</item>
     </string-array>
+
+    <!-- Fase 6: compartir por Bluetooth (RF-15) -->
+    <string name="mis_rutas_enviar_bluetooth">Enviar por Bluetooth</string>
+    <string name="mis_rutas_recibir_bluetooth">Recibir por Bluetooth</string>
+    <string name="compartir_titulo_enviar">Enviar por Bluetooth</string>
+    <string name="compartir_titulo_recibir">Recibir por Bluetooth</string>
+    <string name="compartir_nombre_recibida">Ruta recibida</string>
+    <string name="compartir_listo_enviar">Elige el móvil que va a recibir la ruta. En ese móvil, abre Mis rutas y pulsa «Recibir por Bluetooth».</string>
+    <string name="compartir_listo_recibir">Pulsa «Esperar una ruta» y, en el otro móvil, elige este.</string>
+    <string name="compartir_ayuda_recibir">En el otro móvil: Mis rutas → ⋮ de la ruta → Enviar por Bluetooth, y elige «%1$s».</string>
+    <string name="compartir_ayuda_recibir_sin_nombre">En el otro móvil: Mis rutas → ⋮ de la ruta → Enviar por Bluetooth, y elige este móvil.</string>
+    <string name="compartir_activar">Activar Bluetooth</string>
+    <string name="compartir_buscar">Buscar móviles</string>
+    <string name="compartir_esperar">Esperar una ruta</string>
+    <string name="compartir_esperar_otra">Esperar otra ruta</string>
+    <string name="compartir_otro_movil">el otro móvil</string>
+    <string name="compartir_sin_bluetooth_enviar">Este móvil no tiene Bluetooth. Puedes enviar la ruta como archivo GPX con otra app.</string>
+    <string name="compartir_sin_bluetooth_recibir">Este móvil no tiene Bluetooth. Pide que te envíen la ruta como archivo GPX e impórtala en Mis rutas.</string>
+    <string name="compartir_apagado">El Bluetooth está apagado.</string>
+    <string name="compartir_se_apago">Se ha apagado el Bluetooth y se ha cortado la conexión.</string>
+    <string name="compartir_buscando">Buscando móviles cercanos…</string>
+    <plurals name="compartir_esperando">
+        <item quantity="one">Esperando una ruta (hasta %1$d minuto)…</item>
+        <item quantity="other">Esperando una ruta (hasta %1$d minutos)…</item>
+    </plurals>
+    <string name="compartir_conectando">Conectando con %1$s… Si es la primera vez, acepta la vinculación en los dos móviles.</string>
+    <string name="compartir_enviando">Enviando la ruta a %1$s…</string>
+    <string name="compartir_recibiendo">Recibiendo una ruta de %1$s…</string>
+    <string name="compartir_enviada">Ruta enviada a %1$s.</string>
+    <string name="compartir_recibida">Ruta «%1$s» guardada en Mis rutas.</string>
+    <string name="compartir_error_no_conecta">No se pudo conectar. Comprueba que el otro móvil está cerca y esperando en «Recibir por Bluetooth».</string>
+    <string name="compartir_error_conexion">Se ha cortado la conexión. Acerca los móviles y vuelve a intentarlo.</string>
+    <string name="compartir_error_datos">Lo recibido no es una ruta válida.</string>
+    <string name="compartir_error_rechazada">El otro móvil no pudo guardar la ruta.</string>
+    <string name="compartir_error_tiempo">Nadie ha enviado una ruta. Puedes volver a esperar.</string>
+    <string name="compartir_error_sistema">No se pudo abrir el ajuste de Bluetooth.</string>
+    <string name="compartir_sin_activar_enviar">Sin Bluetooth no se puede enviar. Puedes enviar el GPX con otra app.</string>
+    <string name="compartir_sin_activar_recibir">Sin Bluetooth no se puede recibir.</string>
+    <string name="compartir_sin_visibilidad">Este móvil no es visible: solo podrán enviarte rutas los móviles ya vinculados.</string>
+    <string name="compartir_dispositivos">Móviles</string>
+    <string name="compartir_sin_dispositivos">Ninguno todavía. Pulsa «Buscar móviles».</string>
+    <string name="compartir_sin_dispositivos_buscando">Aún ninguno. El otro móvil tiene que estar cerca y en «Recibir por Bluetooth».</string>
+    <string name="compartir_sin_nombre">Móvil sin nombre</string>
+    <string name="compartir_vinculado">Vinculado</string>
+    <string name="compartir_encontrado">Encontrado</string>
+    <string name="compartir_detalle_dispositivo">%1$s · %2$s</string>
+    <string name="desc_dispositivo">%1$s, %2$s. Pulsa para enviarle la ruta.</string>
+    <string name="compartir_otra_app_explicacion">¿Sin Bluetooth o el otro móvil no tiene Trazo? Envía la ruta como archivo GPX por correo o mensajería.</string>
+    <string name="compartir_otra_app">Enviar el GPX con otra app</string>
+    <string name="compartir_elegir_app">Enviar la ruta con…</string>
+    <string name="compartir_sin_apps">No hay ninguna app para enviar archivos.</string>
+    <string name="permiso_bluetooth_titulo">Permiso de Bluetooth</string>
+    <string name="permiso_bluetooth_enviar">Para enviar la ruta, Trazo necesita conectarse por Bluetooth con el otro móvil.</string>
+    <string name="permiso_bluetooth_buscar">Para encontrar el otro móvil, Trazo necesita buscar dispositivos Bluetooth cercanos. No se usa para saber dónde estás.</string>
+    <string name="permiso_bluetooth_recibir">Para recibir la ruta, Trazo necesita que este móvil se haga visible por Bluetooth y acepte la conexión.</string>
+    <string name="permiso_bluetooth_denegado_enviar">Sin el permiso no se puede usar el Bluetooth. Puedes enviar el GPX con otra app.</string>
+    <string name="permiso_bluetooth_denegado_recibir">Sin el permiso no se puede recibir por Bluetooth. Pide que te envíen el GPX e impórtalo en Mis rutas.</string>
+    <string name="permiso_bluetooth_permanente_enviar">El permiso de Bluetooth está denegado. Puedes activarlo en Ajustes o enviar el GPX con otra app.</string>
+    <string name="permiso_bluetooth_permanente_recibir">El permiso de Bluetooth está denegado. Puedes activarlo en Ajustes o importar un GPX en Mis rutas.</string>
+
+    <!-- Fase 6: etiquetas NFC (RF-16) -->
+    <string name="ficha_escribir_nfc">Escribir etiqueta NFC</string>
+    <string name="nfc_titulo">Escribir etiqueta NFC</string>
+    <string name="nfc_ruta">%1$s\n%2$s</string>
+    <string name="nfc_acerca">Acerca una etiqueta NFC a la parte trasera del móvil.</string>
+    <string name="nfc_sin_nfc">Este móvil no tiene NFC: no puede escribir etiquetas.</string>
+    <string name="nfc_apagado">El NFC está desactivado. Actívalo en Ajustes para escribir la etiqueta.</string>
+    <string name="nfc_abrir_ajustes">Abrir ajustes de NFC</string>
+    <string name="nfc_escrita">Etiqueta escrita. Al acercar un móvil con Trazo se abrirá esta ruta. Puedes escribir otra.</string>
+    <string name="nfc_escrita_sin_bloquear">Etiqueta escrita, pero esta etiqueta no se puede bloquear.</string>
+    <string name="nfc_solo_lectura">Esta etiqueta está bloqueada y no se puede escribir.</string>
+    <string name="nfc_sin_espacio">No cabe el enlace en esta etiqueta. Usa una NTAG213 o mayor.</string>
+    <string name="nfc_no_compatible">Esta tarjeta no admite NDEF (por ejemplo, una tarjeta de transporte).</string>
+    <string name="nfc_error">No se pudo escribir. Mantén el móvil quieto sobre la etiqueta y vuelve a intentarlo.</string>
+    <string name="nfc_bloquear">Bloquear la etiqueta al escribirla</string>
+    <string name="nfc_bloquear_titulo">¿Bloquear la etiqueta?</string>
+    <string name="nfc_bloquear_mensaje">Nadie podrá cambiarla, tampoco tú. Útil para un panel en la montaña. No se puede deshacer.</string>
+    <string name="nfc_bloquear_si">Bloquear</string>
+    <string name="enlace_no_valido">Esa etiqueta o enlace no es de una ruta de Trazo.</string>
 </resources>

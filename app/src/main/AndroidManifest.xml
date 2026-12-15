@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Los permisos se añaden en la fase en la que se usan (ver CLAUDE.md, apartado 5). -->
 
@@ -19,6 +20,20 @@
     <!-- Podómetro (TYPE_STEP_COUNTER) desde Android 10; sin él, pasos estimados con el acelerómetro. -->
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
 
+    <!-- Fase 6. Bluetooth para compartir rutas sin Internet (RF-15, RC-14 a RC-19).
+         Android 11 o anterior: permisos normales (y la ubicación para buscar, que ya está declarada). -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <!-- Android 12+ (peligrosos, se piden al usarlos). SCAN no se usa para la ubicación. -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="s" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+    <!-- Etiquetas NFC de los paneles de inicio de sendero (normal). -->
+    <uses-permission android:name="android.permission.NFC" />
+
     <!-- La app se instala y funciona en móviles sin GPS (RS-15): sin él no se puede grabar, pero sí consultar rutas. -->
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-feature android:name="android.hardware.location.network" android:required="false" />
@@ -28,6 +43,9 @@
     <uses-feature android:name="android.hardware.sensor.compass" android:required="false" />
     <uses-feature android:name="android.hardware.sensor.light" android:required="false" />
     <uses-feature android:name="android.hardware.sensor.barometer" android:required="false" />
+    <!-- Comunicaciones opcionales (fase 6): sin ellas se comparte el GPX con otra app. -->
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <uses-feature android:name="android.hardware.nfc" android:required="false" />
 
     <application
         android:allowBackup="true"
@@ -46,11 +64,35 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- RF-16, RC-20: etiqueta NFC con trazo://ruta/{id}. Abre la app aunque no esté en marcha. -->
+            <intent-filter>
+                <action android:name="android.nfc.action.NDEF_DISCOVERED" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="trazo" android:host="ruta" />
+            </intent-filter>
+            <!-- El mismo enlace desde otra app (p. ej. un mensaje con trazo://ruta/rio-chillar). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="trazo" android:host="ruta" />
+            </intent-filter>
         </activity>
 
         <service
             android:name=".servicio.GrabacionService"
             android:exported="false"
             android:foregroundServiceType="location" />
+
+        <!-- GPX que se comparte con otra app cuando no hay Bluetooth (solo la carpeta de la caché). -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.archivos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/archivos_compartidos" />
+        </provider>
     </application>
 </manifest>

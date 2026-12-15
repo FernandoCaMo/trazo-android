@@ -3,13 +3,18 @@ package io.github.fernandocamo.trazo.ui.ficha;
 import android.os.Bundle;
 import android.text.format.DateFormat;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.content.res.AppCompatResources;
+import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.NavOptions;
@@ -33,7 +38,10 @@ import io.github.fernandocamo.trazo.domain.Prevision;
 import io.github.fernandocamo.trazo.domain.RutaCatalogo;
 import io.github.fernandocamo.trazo.permisos.GestorPermisos;
 import io.github.fernandocamo.trazo.ui.comun.Avisos;
+import io.github.fernandocamo.trazo.inalambrico.NfcEtiquetas;
 import io.github.fernandocamo.trazo.ui.comun.BotonMiPosicion;
+import io.github.fernandocamo.trazo.ui.comun.Titulo;
+import io.github.fernandocamo.trazo.ui.compartir.EscribirEtiquetaFragment;
 import io.github.fernandocamo.trazo.ui.comun.MapaNocturno;
 import io.github.fernandocamo.trazo.ui.comun.Formatos;
 import io.github.fernandocamo.trazo.ui.comun.Mapas;
@@ -101,6 +109,27 @@ public class FichaRutaFragment extends Fragment {
         binding.botonSeguir.setOnClickListener(v -> seguirRuta());
         binding.botonFavorita.setEnabled(false); // hasta saber si ya es favorita
         binding.botonFavorita.setOnClickListener(v -> viewModel.cambiarFavorita());
+
+        // RF-16, RC-21: escribir la etiqueta NFC del panel (solo en móviles con NFC).
+        if (NfcEtiquetas.disponible(requireContext())) {
+            requireActivity().addMenuProvider(new MenuProvider() {
+                @Override
+                public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+                    inflater.inflate(R.menu.menu_ficha, menu);
+                }
+
+                @Override
+                public boolean onMenuItemSelected(@NonNull MenuItem item) {
+                    if (item.getItemId() != R.id.accion_escribir_nfc || rutaMostrada == null) return false;
+                    Bundle args = new Bundle();
+                    args.putString(EscribirEtiquetaFragment.ARG_ID_REMOTO, rutaMostrada.getIdRemoto());
+                    args.putString(EscribirEtiquetaFragment.ARG_NOMBRE_RUTA, rutaMostrada.getNombre());
+                    NavHostFragment.findNavController(FichaRutaFragment.this)
+                            .navigate(R.id.action_ficha_a_escribir_nfc, args);
+                    return true;
+                }
+            }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
+        }
     }
 
     private void mostrarPrevision(FichaViewModel.CargaPrevision carga, AdaptadorPrevision adaptador) {
@@ -161,6 +190,8 @@ public class FichaRutaFragment extends Fragment {
                 r.getLatInicio(), r.getLonInicio());
         binding.mapa.getRoot().setContentDescription(getString(R.string.desc_mapa, coordenadas));
         rutaMostrada = r;
+        // Abierta desde una etiqueta NFC o un enlace, la ficha llega sin nombre: se pone al cargar.
+        if (requireArguments().getString(ARG_NOMBRE_RUTA, "").isEmpty()) Titulo.poner(this, r.getNombre());
         GeoPoint inicio = new GeoPoint(r.getLatInicio(), r.getLonInicio());
         if (marcadorInicio == null) {
             marcadorInicio = new Marker(binding.mapa.mapaOsm);

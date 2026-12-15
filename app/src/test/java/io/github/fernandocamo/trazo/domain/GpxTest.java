@@ -93,4 +93,14 @@ public class GpxTest {
         assertEquals(puntos.get(1).getTiempo(), leido.getPuntos().get(1).getTiempo());
         assertEquals(37.1340, leido.getPuntos().get(1).getLat(), 1e-7);
     }
+
+    @Test
+    public void nombreDeArchivoSeguro() {
+        assertEquals("Los_Cahorros_de_Monachil.gpx", Gpx.nombreDeArchivo("Los Cahorros de Monachil"));
+        assertEquals("Ruta_del_151226_1526.gpx", Gpx.nombreDeArchivo("Ruta del 15/12/26 15:26"));
+        assertEquals("etcpasswd.gpx", Gpx.nombreDeArchivo("../../etc/passwd"));
+        assertEquals("ruta.gpx", Gpx.nombreDeArchivo("..."));
+        assertEquals("ruta.gpx", Gpx.nombreDeArchivo(null));
+        assertEquals(64, Gpx.nombreDeArchivo("a".repeat(200)).length());
+    }
 }

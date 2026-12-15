@@ -18,6 +18,17 @@
         android:label="{nombreRuta}">
         <argument android:name="idRemoto" app:argType="string" />
         <argument android:name="nombreRuta" app:argType="string" />
+        <action
+            android:id="@+id/action_ficha_a_escribir_nfc"
+            app:destination="@id/escribirEtiquetaFragment" />
+    </fragment>
+
+    <!-- RF-16, RC-21: escribir la etiqueta NFC del panel de inicio de una ruta del catálogo. -->
+    <fragment android:id="@+id/escribirEtiquetaFragment"
+        android:name="io.github.fernandocamo.trazo.ui.compartir.EscribirEtiquetaFragment"
+        android:label="@string/nfc_titulo">
+        <argument android:name="idRemoto" app:argType="string" />
+        <argument android:name="nombreRuta" app:argType="string" />
     </fragment>
 
     <!-- Desde la ficha se llega con la ruta que se quiere seguir; desde la barra inferior, sin ella. -->
@@ -37,7 +48,19 @@
 
     <fragment android:id="@+id/misRutasFragment"
         android:name="io.github.fernandocamo.trazo.ui.misrutas.MisRutasFragment"
-        android:label="@string/pestana_mis_rutas" />
+        android:label="@string/pestana_mis_rutas">
+        <action
+            android:id="@+id/action_mis_rutas_a_compartir"
+            app:destination="@id/compartirFragment" />
+    </fragment>
+
+    <!-- RF-15: enviar (con idRuta) o recibir (recibir = true) una ruta por Bluetooth. -->
+    <fragment android:id="@+id/compartirFragment"
+        android:name="io.github.fernandocamo.trazo.ui.compartir.CompartirFragment"
+        android:label="@string/compartir_titulo_enviar">
+        <argument android:name="idRuta" app:argType="long" android:defaultValue="-1L" />
+        <argument android:name="recibir" app:argType="boolean" android:defaultValue="false" />
+    </fragment>
     <fragment android:id="@+id/perfilFragment"
         android:name="io.github.fernandocamo.trazo.ui.perfil.PerfilFragment"
         android:label="@string/pestana_perfil" />

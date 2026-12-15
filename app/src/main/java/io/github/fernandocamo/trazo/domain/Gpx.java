@@ -56,6 +56,17 @@ public final class Gpx {
 
     private Gpx() { }
 
+    /**
+     * Nombre de archivo seguro para el GPX de una ruta: sin barras ni caracteres raros (el nombre lo
+     * escribe el usuario o llega de otro móvil) y con la extensión .gpx.
+     */
+    public static String nombreDeArchivo(@Nullable String nombreRuta) {
+        String limpio = nombreRuta == null ? "" : nombreRuta.replaceAll("[^\\p{L}\\p{N} ._-]", "").trim().replace(' ', '_');
+        if (limpio.length() > 60) limpio = limpio.substring(0, 60);
+        while (limpio.startsWith(".")) limpio = limpio.substring(1);
+        return (limpio.isEmpty() ? "ruta" : limpio) + ".gpx";
+    }
+
     public static Leido leer(InputStream entrada) throws IOException, GpxNoValidoException {
         Lector lector = new Lector();
         try {

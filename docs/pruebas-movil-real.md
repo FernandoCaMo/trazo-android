@@ -95,12 +95,19 @@ Comprueba: con poca luz el mapa se oscurece (agua azulada, trazado verde claro b
 volver a la luz el mapa se aclara, pero no parpadea en una sombra pasajera. Haz lo mismo en
 **Grabar**. Al ir a Inicio, Logcat muestra `Sensor de luz: liberado`.
 
-## 8. Barómetro (RF-22, RS-12) — pendiente de decidir
+## 8. Desnivel con el barómetro (RF-22, RS-12)
 
-La lógica (`AltimetroBarometrico`) y el sensor (`Barometro`) están listos y probados, pero **no
-están conectados** a la grabación (ver dudas en `progreso.md`). Si el móvil tiene barómetro
-(Ajustes no lo dice; la app «Sensor Test» o «CPU-Z» sí), anótalo para probarlo cuando se conecte:
-subir y bajar 3 pisos por la escalera debería dar unos +9 m / −9 m.
+Solo si el móvil tiene barómetro. Ajustes no lo dice, pero sí la app «Sensor Test» o «CPU-Z»; y si
+al iniciar una grabación Logcat muestra `Sensor barómetro: registrado`, lo tiene.
+
+1. Inicia una grabación en la planta baja de un edificio. Espera 20 s quieto.
+2. Sube 3 pisos por la escalera (unos 9 m), espera 20 s y vuelve a bajar.
+3. Pausa, sube en ascensor 3 pisos, reanuda y finaliza.
+
+Comprueba: el «Desnivel +» queda entre +6 y +12 m (el GPS daría una cifra mucho peor); el ascensor
+durante la pausa no suma; la ruta guardada en Mis rutas tiene ese desnivel; Logcat muestra el
+barómetro `liberado` al pausar y al finalizar. En un móvil sin barómetro el desnivel sale del GPS,
+como antes.
 
 ## 9. Móvil sin sensores (RS-15)
 

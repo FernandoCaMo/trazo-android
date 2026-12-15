@@ -42,6 +42,8 @@ import io.github.fernandocamo.trazo.domain.EstadisticasGrabacion;
 import io.github.fernandocamo.trazo.domain.EstadoGrabacion;
 import io.github.fernandocamo.trazo.domain.Punto;
 import io.github.fernandocamo.trazo.permisos.GestorPermisos;
+import io.github.fernandocamo.trazo.domain.AltimetroBarometrico;
+import io.github.fernandocamo.trazo.sensores.Barometro;
 import io.github.fernandocamo.trazo.sensores.Podometro;
 import io.github.fernandocamo.trazo.ui.comun.Evento;
 
@@ -53,7 +55,9 @@ import io.github.fernandocamo.trazo.ui.comun.Evento;
  *   <li>Al pausar se llama a {@code removeLocationUpdates} (RS-05, regla 6).</li>
  *   <li>Los puntos se guardan de 10 en 10, con los totales, mientras se graba (RP-03, RP-04).</li>
  *   <li>Pasos con el {@link Podometro} (RF-13): se registra al grabar y se libera al pausar, al
- *       finalizar y en {@code onDestroy} (regla 6: es el sensor que vive en el servicio).</li>
+ *       finalizar y en {@code onDestroy} (regla 6: sensores de la grabación).</li>
+ *   <li>Desnivel con el {@link Barometro} si el móvil lo tiene (RF-22); si no, con la altitud del
+ *       GPS. Mismo ciclo de vida que el podómetro.</li>
  * </ul>
  * Se controla con intents ({@link #iniciar}, {@link #enviar}); el estado se publica en
  * {@link GrabacionEnCurso}. Todo corre en el hilo principal salvo la BD (repositorio).
@@ -81,6 +85,10 @@ public class GrabacionService extends Service {
     private FusedLocationProviderClient ubicacion;
     private RutasRepositorio repositorio;
     private Podometro podometro;
+    private Barometro barometro;
+    private AltimetroBarometrico altimetro = new AltimetroBarometrico();
+    /** ¿Se mide el desnivel con el barómetro en esta grabación? */
+    private boolean conBarometro;
     private int pasos;
     @Nullable private RutasRepositorio.GrabacionAbierta grabacion;
     private AcumuladorRuta acumulador = new AcumuladorRuta();
@@ -126,6 +134,9 @@ public class GrabacionService extends Service {
             pasos += nuevos;
             publicar();
         });
+        barometro = new Barometro(this, hPa -> {
+            if (estado == EstadoGrabacion.GRABANDO) altimetro.anadir(hPa); // se publica con el reloj
+        });
         Notificaciones.crearCanales(this);
     }
 
@@ -145,6 +156,9 @@ public class GrabacionService extends Service {
         if (estado != EstadoGrabacion.PARADA) return;
         if (!GestorPermisos.tieneUbicacionPrecisa(this)) return; // sin permiso no se puede iniciar un FGS de ubicación
         acumulador = new AcumuladorRuta();
+        altimetro = new AltimetroBarometrico();
+        // La fuente del desnivel se elige al iniciar: no se mezclan las dos en una misma ruta.
+        conBarometro = Barometro.disponible(this);
         track.clear();
         lote.clear();
         acumuladoMs = 0;
@@ -163,7 +177,7 @@ public class GrabacionService extends Service {
         compartido.track.setValue(new ArrayList<>(track));
         compartido.fueraDeRuta.setValue(false);
         pedirUbicaciones();
-        compartido.fuentePasos.setValue(podometro.registrar());
+        registrarSensores();
         hiloPrincipal.post(reloj);
     }
 
@@ -185,8 +199,9 @@ public class GrabacionService extends Service {
         acumuladoMs += SystemClock.elapsedRealtime() - inicioTramo;
         estado = EstadoGrabacion.PAUSADA;
         quitarUbicaciones();
-        podometro.liberar();
+        liberarSensores();
         acumulador.cortarTramo();
+        altimetro.cortarTramo();
         publicar();
         actualizarNotificacion(true);
     }
@@ -196,7 +211,7 @@ public class GrabacionService extends Service {
         inicioTramo = SystemClock.elapsedRealtime();
         estado = EstadoGrabacion.GRABANDO;
         pedirUbicaciones();
-        compartido.fuentePasos.setValue(podometro.registrar());
+        registrarSensores();
         publicar();
         actualizarNotificacion(true);
     }
@@ -206,7 +221,7 @@ public class GrabacionService extends Service {
         EstadisticasGrabacion totales = totales();
         estado = EstadoGrabacion.PARADA;
         quitarUbicaciones();
-        podometro.liberar();
+        liberarSensores();
         hiloPrincipal.removeCallbacks(reloj);
         repositorio.cerrarGrabacion(grabacion, lote, totales, new Resultado<>() {
             @Override
@@ -280,9 +295,22 @@ public class GrabacionService extends Service {
         return acumuladoMs + (estado == EstadoGrabacion.GRABANDO ? SystemClock.elapsedRealtime() - inicioTramo : 0);
     }
 
+    /** Sensores de la grabación (regla 6): se registran al iniciar o reanudar. */
+    private void registrarSensores() {
+        compartido.fuentePasos.setValue(podometro.registrar());
+        if (conBarometro && !barometro.registrar()) conBarometro = false;
+    }
+
+    /** Se liberan al pausar, al finalizar y en onDestroy. */
+    private void liberarSensores() {
+        podometro.liberar();
+        barometro.liberar();
+    }
+
     private EstadisticasGrabacion totales() {
-        return new EstadisticasGrabacion(acumulador.getDistanciaM(), duracionMs(), acumulador.getSubidaM(),
-                acumulador.getBajadaM(), pasos);
+        double subida = conBarometro ? altimetro.getSubidaM() : acumulador.getSubidaM();
+        double bajada = conBarometro ? altimetro.getBajadaM() : acumulador.getBajadaM();
+        return new EstadisticasGrabacion(acumulador.getDistanciaM(), duracionMs(), subida, bajada, pasos);
     }
 
     private void publicar() {
@@ -320,7 +348,7 @@ public class GrabacionService extends Service {
     @Override
     public void onDestroy() {
         quitarUbicaciones();
-        podometro.liberar();
+        liberarSensores();
         hiloPrincipal.removeCallbacks(reloj);
         if (grabacion != null) {
             repositorio.guardarLote(grabacion, lote, totales());

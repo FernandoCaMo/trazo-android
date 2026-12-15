@@ -1,5 +1,21 @@
 # Progreso de Trazo
 
+## 2026-12-15 · Fase 5 · Barómetro conectado, regla 6 y rutas de Borosa y Pinsapar
+- Hecho:
+  - **Barómetro conectado a la grabación**: si el móvil lo tiene, el desnivel sale del barómetro y, si no, del GPS. La fuente se elige al iniciar. Se registra y se libera igual que el podómetro, y los cambios de presión durante una pausa no cuentan.
+  - **CLAUDE.md**: regla 6 con el texto de Fernando (sensores de pantalla con onResume/onPause; podómetro, acelerómetro de pasos estimados y barómetro en `GrabacionService`).
+  - **trazo-data** (commit 9e83882, publicado):
+    - Borosa: la descripción dice hasta dónde llega el trazado (Cerrada de Elías y central de los Órganos; Valdeazores no) y pasa de DIFICIL a MODERADA.
+    - Pinsapar: se describe como lineal de bajada desde la CA-9104 hasta Benamahoma (+300/−910 m).
+- Archivos clave: `servicio/GrabacionService.java`, `CLAUDE.md`, `docs/decisiones.md`, `docs/pruebas-movil-real.md` (prueba 8 nueva), `trazo-data/rutas.json`.
+- Cómo probarlo:
+  - En el emulador, que tiene barómetro: iniciar una grabación y bajar la presión de 1000 a 996,4 hPa en pasos de 0,12 (`adb emu sensor set pressure …`). Desnivel = +31 m.
+  - Pausar, poner 990 hPa (unos +85 m) y reanudar: no suma. Al finalizar se guardan +30,5 m en `rutas.desnivel_pos_m`.
+  - En el log, el barómetro se registra y se libera con el podómetro.
+  - En el móvil real: prueba 8 de `docs/pruebas-movil-real.md`.
+- Pendiente / dudas: ninguna nueva.
+- Requisitos cubiertos: RF-22 y RS-12 (completos), RS-13.
+
 ## 2026-12-15 · Fase 5 · Sensores: podómetro, brújula «Volver al inicio», mapa nocturno y barómetro
 - Hecho:
   - **Podómetro** en `GrabacionService`:

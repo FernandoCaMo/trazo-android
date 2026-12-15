@@ -10,3 +10,6 @@
 /app/build/
 *.keystore
 *.jks
+
+# APK de depuración para instalar en móviles de prueba (se genera, no se sube)
+/docs/apk/

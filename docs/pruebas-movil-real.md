@@ -2,7 +2,33 @@
 
 El emulador no tiene podómetro, no se puede llevar de paseo y sus sensores se mueven a mano
 (`adb emu sensor set …`). Estas pruebas quedan para un móvil Android 8 o superior. Anota en cada una
-el resultado (✔ / ✘ y qué pasó) y el modelo del móvil.
+el resultado en la tabla de abajo.
+
+## Resultados
+
+Rellena una fila por prueba y móvil (si haces una prueba en dos móviles, duplica la fila). En
+«Observaciones» apunta lo que falle o sorprenda, con la hora para buscarlo en Logcat si estaba
+conectado. Los fallos se arreglan en la rama `fix-pruebas-reales`.
+
+| Prueba | Móvil y versión de Android | Resultado (✔/✘) | Observaciones |
+| --- | --- | --- | --- |
+| 1 · Grabar 1 km real | | | |
+| 2 · Podómetro del sistema | | | |
+| 3 · Pasos estimados con el acelerómetro | | | |
+| 4 · Pasos con la pantalla apagada | | | |
+| 5 · Brújula «Volver al inicio» | | | |
+| 6 · Aviso de calibración | | | |
+| 7 · Mapa nocturno | | | |
+| 8 · Desnivel con el barómetro | | | |
+| 9 · Móvil sin sensores | | | |
+| 10 · Enviar una ruta por Bluetooth (A → B) | | | |
+| 11 · Bluetooth: fallos y cancelación | | | |
+| 12 · Bluetooth sin permiso / Android ≤ 11 | | | |
+| 13 · Abrir una ruta con una etiqueta NFC | | | |
+| 14 · Escribir una etiqueta NFC | | | |
+| 15 · Bloquear una etiqueta | | | |
+
+Ejemplo: `| 10 · Enviar una ruta por Bluetooth (A → B) | A: Pixel 6, Android 15 · B: Redmi Note 11, Android 13 | ✔ | Pidió vincular la primera vez |`
 
 ## 0. Instalar la app desde Android Studio por USB
 
@@ -20,6 +46,29 @@ el resultado (✔ / ✘ y qué pasó) y el modelo del móvil.
 
 Si el móvil no aparece: cambia el modo USB a «Transferencia de archivos», prueba otro cable y,
 en Windows, instala el controlador USB del fabricante.
+
+## 0b. Instalar el APK en un segundo móvil (sin cable)
+
+Para las pruebas 10 a 12 hacen falta dos móviles con Trazo. El segundo no necesita Android Studio:
+
+1. **Generar el APK** (en el PC, desde la carpeta del proyecto): `./gradlew assembleDebug` y copiar
+   `app/build/outputs/apk/debug/app-debug.apk` a `docs/apk/trazo-debug.apk`. Ese archivo no se sube
+   a git (está en `.gitignore`): genéralo de nuevo cada vez que cambie la app.
+2. **Pasar el archivo** al móvil: por cable USB (modo «Transferencia de archivos», a la carpeta
+   Descargas), por Google Drive o enviándotelo por correo o mensajería a ti mismo.
+3. **Abrirlo** en el móvil: app **Archivos** (o «Mis archivos» en Samsung) → Descargas →
+   `trazo-debug.apk`, o tócalo en el correo o el chat.
+4. **Permitir «instalar apps desconocidas»**: la primera vez Android dice que no puede instalar
+   apps de ese origen y ofrece **Ajustes**. Activa **Permitir de esta fuente** para la app desde la
+   que lo abriste (Archivos, Chrome, Gmail…) y vuelve atrás. La ruta manual es **Ajustes → Apps →
+   Acceso especial → Instalar apps desconocidas**.
+5. Pulsa **Instalar**. Si Google Play Protect avisa de una app desconocida, elige **Más detalles →
+   Instalar de todos modos** (es tu propia app, firmada con la clave de depuración).
+
+Si ya tenías Trazo instalado desde otro PC, Android dice «La app no se ha instalado» porque la firma
+de depuración es distinta: desinstálala antes (se borran sus rutas). Cuando acabes las pruebas puedes
+volver a desactivar el permiso de instalar apps desconocidas. Sin cable no hay Logcat: si algo falla
+en este móvil, apunta la hora y repítelo con el cable puesto.
 
 ## 1. Grabar 1 km real (criterio de la fase 4)
 

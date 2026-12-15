@@ -1,6 +1,7 @@
 package io.github.fernandocamo.trazo;
 
 import android.os.Bundle;
+import android.view.View;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -16,6 +17,7 @@ import com.google.android.material.navigation.NavigationBarView;
 import com.google.android.material.navigationrail.NavigationRailView;
 
 import io.github.fernandocamo.trazo.databinding.ActivityMainBinding;
+import io.github.fernandocamo.trazo.inalambrico.Conectividad;
 
 /**
  * Única Activity de la app. Aloja el NavHostFragment y la navegación principal
@@ -64,6 +66,11 @@ public class MainActivity extends AppCompatActivity {
                 R.id.misRutasFragment, R.id.perfilFragment).build();
         NavigationUI.setupActionBarWithNavController(this, navController, configuracionBarra);
         NavigationUI.setupWithNavController(navegacion, navController);
+
+        // Aviso sin red en todas las pantallas. Conectividad solo escucha a la red mientras la
+        // Activity está visible (LiveData activo) y libera el NetworkCallback al salir.
+        Conectividad.getInstancia(this).observe(this, hayRed ->
+                binding.avisoSinRed.setVisibility(Boolean.FALSE.equals(hayRed) ? View.VISIBLE : View.GONE));
     }
 
     @Override

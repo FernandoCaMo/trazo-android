@@ -3,6 +3,10 @@
 
     <!-- Los permisos se añaden en la fase en la que se usan (ver CLAUDE.md, apartado 5). -->
 
+    <!-- Fase 3 (normales, no se piden al usuario): catálogo, previsión y aviso de conectividad. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"

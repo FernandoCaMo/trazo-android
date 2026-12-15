@@ -43,3 +43,16 @@
 - `Evento<T>` (`ui/comun`) para avisos de un solo uso por LiveData (Snackbar): al girar la pantalla no se repite el mensaje.
 - `MeteoCacheDao` se crea ya en la fase 2 (la tabla está en el esquema v1) con su test, aunque no se use hasta la fase 3.
 - El esquema es exactamente el v1 de CLAUDE.md (DB_VERSION = 1); `onUpgrade` queda vacío y documenta la migración prevista a v2 sin aplicarla.
+- Fase 3: `trazo-data` es un repositorio público aparte con `rutas.json` (formato v1, campos en `snake_case` como las columnas) servido por GitHub Pages. Empieza con las 12 rutas de la fase 1 y `gpx_url: null`: no se publican tracks inventados de rutas reales, porque alguien podría seguirlos en el monte.
+- Catálogo «primero local»: la interfaz siempre lee de SQLite; la descarga solo actualiza la tabla si hay red y la copia tiene más de 24 horas (RC-13) (o al pulsar «Reintentar»). Se intenta al abrir Explorar y en cada cambio de conectividad.
+- Una descarga vacía, rota o con error HTTP nunca borra el catálogo guardado. Si es válida, `CatalogoDao.sincronizar` hace upsert y borra las rutas que ya no se publican, salvo las favoritas, en una transacción.
+- `Mapeador` (Java puro, con tests JUnit) valida todo lo que llega de la red: descarta rutas sin id, nombre, provincia o coordenadas, con dificultad desconocida, coordenadas imposibles o cifras negativas. El id debe ser `[a-z0-9-]` porque irá en la URI NFC `trazo://ruta/{id}`.
+- Previsión: caché vigente (< 60 min) → red → última previsión guardada aunque haya caducado → «no disponible». Sin cobertura en el monte, una previsión de hace unas horas con su hora de descarga es más útil que nada. Se guarda el JSON de Open-Meteo y las horas se recalculan al mostrarla (las próximas 8 desde la hora actual de Madrid), así que la caché nunca enseña horas pasadas.
+- Se piden 2 días a Open-Meteo (`forecast_days=2`) para tener 8 horas por delante también de noche; el título pasa a «Previsión de las próximas horas».
+- Atribución de Open-Meteo (CC BY 4.0, RL-04) bajo la previsión, con la hora de descarga.
+- `Conectividad` es un `LiveData<Boolean>` Singleton que registra `registerDefaultNetworkCallback` en `onActive` y lo libera en `onInactive`. Hay red si tiene `INTERNET` y está `VALIDATED`. `MainActivity` lo observa para el aviso «Sin conexión», visible en todas las pantallas y anunciado por TalkBack (`accessibilityLiveRegion`).
+- Un único `OkHttpClient` (timeouts 10 s de conexión, 15 s de lectura, 30 s en total; User-Agent con el id de la app) compartido por las dos APIs de Retrofit. El registro HTTP solo en debug y a nivel `BASIC`: ni cuerpos ni cabeceras en el Log. Todas las llamadas con `enqueue`.
+- `INTERNET` y `ACCESS_NETWORK_STATE` se añaden en la fase 3; son permisos normales y no se piden al usuario.
+- Los datos de ejemplo de catálogo y previsión salen de `main`: el catálogo de la fase 1 pasa a `androidTest` (`CatalogoDePrueba`) para que los tests de DAO no dependan de la red. `DatosEjemplo` solo conserva las cifras de Grabar hasta la fase 4.
+- Regla de R8 para los DTO (`-keep ...dto.**`): Gson los rellena por reflexión y la versión release de la fase 7 los necesita intactos.
+- Errores de red tipificados en `ErrorRed` (RC-11), a partir de la excepción de OkHttp/Gson o del código HTTP. Cada tipo tiene un mensaje claro para el usuario; el detalle técnico solo va al Log en debug.

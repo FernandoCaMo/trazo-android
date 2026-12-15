@@ -56,6 +56,33 @@ public final class CatalogoDao {
     }
 
     /**
+     * Deja el catálogo igual que la descarga (fase 3): inserta o actualiza cada ruta y borra las
+     * que ya no se publican, salvo las favoritas (su clave foránea las protege y el usuario no
+     * las pierde). Todo en una transacción.
+     */
+    public void sincronizar(List<RutaCatalogo> rutas, long ahora) {
+        SQLiteDatabase db = helper.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            guardarTodas(rutas, ahora);
+            db.delete(Catalogo.TABLA, Catalogo.ACTUALIZADO + " < ? AND " + Catalogo.ID_REMOTO
+                            + " NOT IN (SELECT " + Favoritos.ID_REMOTO + " FROM " + Favoritos.TABLA + ")",
+                    new String[]{String.valueOf(ahora)});
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    /** Fecha de la última descarga (ms), o 0 si el catálogo está vacío. */
+    public long ultimaActualizacion() {
+        try (Cursor c = helper.getReadableDatabase().rawQuery(
+                "SELECT MAX(" + Catalogo.ACTUALIZADO + ") FROM " + Catalogo.TABLA, null)) {
+            return c.moveToFirst() && !c.isNull(0) ? c.getLong(0) : 0;
+        }
+    }
+
+    /**
      * Rutas que cumplen el filtro, por nombre. Provincia, dificultad, distancia, circular y
      * favoritas se filtran en SQL con {@code ?}; el texto, en Java (SQLite no ignora tildes).
      */

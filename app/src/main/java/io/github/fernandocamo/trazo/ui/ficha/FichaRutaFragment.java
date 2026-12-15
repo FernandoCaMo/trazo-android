@@ -1,6 +1,7 @@
 package io.github.fernandocamo.trazo.ui.ficha;
 
 import android.os.Bundle;
+import android.text.format.DateFormat;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,10 +14,12 @@ import androidx.navigation.NavController;
 import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 
+import java.util.Date;
 import java.util.Locale;
 
 import io.github.fernandocamo.trazo.R;
 import io.github.fernandocamo.trazo.databinding.FragmentFichaRutaBinding;
+import io.github.fernandocamo.trazo.domain.Prevision;
 import io.github.fernandocamo.trazo.domain.RutaCatalogo;
 import io.github.fernandocamo.trazo.ui.comun.Avisos;
 import io.github.fernandocamo.trazo.ui.comun.Formatos;
@@ -58,14 +61,32 @@ public class FichaRutaFragment extends Fragment {
             Integer texto = evento.consumir();
             if (texto != null) Avisos.mostrar(this, texto);
         });
-        viewModel.getPrevision().observe(getViewLifecycleOwner(), prevision -> {
-            adaptadorPrevision.submitList(prevision.getHoras());
-            binding.textoSol.setText(getString(R.string.ficha_sol, prevision.getAmanecer(), prevision.getAtardecer()));
-        });
+        viewModel.getPrevision().observe(getViewLifecycleOwner(), carga -> mostrarPrevision(carga, adaptadorPrevision));
 
         binding.botonSeguir.setOnClickListener(v -> seguirRuta());
         binding.botonFavorita.setEnabled(false); // hasta saber si ya es favorita
         binding.botonFavorita.setOnClickListener(v -> viewModel.cambiarFavorita());
+    }
+
+    private void mostrarPrevision(FichaViewModel.CargaPrevision carga, AdaptadorPrevision adaptador) {
+        Prevision p = carga.prevision;
+        boolean hay = p != null;
+        binding.listaPrevision.setVisibility(hay ? View.VISIBLE : View.GONE);
+        binding.textoFuentePrevision.setVisibility(hay ? View.VISIBLE : View.GONE);
+        binding.textoEstadoPrevision.setVisibility(hay ? View.GONE : View.VISIBLE);
+        binding.textoEstadoPrevision.setText(carga.cargando
+                ? R.string.ficha_prevision_cargando : R.string.ficha_prevision_no_disponible);
+        if (!hay) {
+            adaptador.submitList(null);
+            binding.textoSol.setVisibility(View.GONE);
+            return;
+        }
+        adaptador.submitList(p.getHoras());
+        boolean conSol = p.getAmanecer() != null && p.getAtardecer() != null;
+        binding.textoSol.setVisibility(conSol ? View.VISIBLE : View.GONE);
+        if (conSol) binding.textoSol.setText(getString(R.string.ficha_sol, p.getAmanecer(), p.getAtardecer()));
+        String hora = DateFormat.getTimeFormat(requireContext()).format(new Date(p.getDescargado()));
+        binding.textoFuentePrevision.setText(getString(R.string.ficha_prevision_fuente, hora));
     }
 
     private void mostrarFavorita(boolean favorita) {

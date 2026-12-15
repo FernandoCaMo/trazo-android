@@ -36,10 +36,21 @@ public class FichaViewModel extends AndroidViewModel {
     private final MutableLiveData<Carga> ruta = new MutableLiveData<>();
     private final MutableLiveData<Boolean> favorita = new MutableLiveData<>();
     private final MutableLiveData<Evento<Integer>> aviso = new MutableLiveData<>();
-    private final LiveData<Prevision> prevision = Transformations.switchMap(ruta,
+    private final LiveData<CargaPrevision> prevision = Transformations.switchMap(ruta,
             c -> c.ruta == null
-                    ? new MutableLiveData<>()
-                    : MeteoRepositorio.getInstancia().obtenerPrevision(c.ruta.getLatInicio(), c.ruta.getLonInicio()));
+                    ? new MutableLiveData<>(new CargaPrevision(false, null))
+                    : cargarPrevision(c.ruta.getLatInicio(), c.ruta.getLonInicio()));
+
+    /** Estado de la previsión: cargando, disponible o no disponible ({@code prevision == null}). */
+    public static final class CargaPrevision {
+        public final boolean cargando;
+        @Nullable public final Prevision prevision;
+
+        CargaPrevision(boolean cargando, @Nullable Prevision prevision) {
+            this.cargando = cargando;
+            this.prevision = prevision;
+        }
+    }
 
     public FichaViewModel(@NonNull Application app) {
         super(app);
@@ -66,7 +77,23 @@ public class FichaViewModel extends AndroidViewModel {
 
     public LiveData<Carga> getRuta() { return ruta; }
 
-    public LiveData<Prevision> getPrevision() { return prevision; }
+    public LiveData<CargaPrevision> getPrevision() { return prevision; }
+
+    private LiveData<CargaPrevision> cargarPrevision(double lat, double lon) {
+        MutableLiveData<CargaPrevision> carga = new MutableLiveData<>(new CargaPrevision(true, null));
+        MeteoRepositorio.getInstancia(getApplication()).obtenerPrevision(lat, lon, new Resultado<>() {
+            @Override
+            public void exito(@Nullable Prevision p) {
+                carga.postValue(new CargaPrevision(false, p));
+            }
+
+            @Override
+            public void error() {
+                carga.postValue(new CargaPrevision(false, null));
+            }
+        });
+        return carga;
+    }
 
     public LiveData<Boolean> getFavorita() { return favorita; }
 

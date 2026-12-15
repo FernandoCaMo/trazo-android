@@ -32,6 +32,25 @@
                 android:layout_height="?attr/actionBarSize" />
         </com.google.android.material.appbar.AppBarLayout>
 
+        <!-- Aviso de conectividad (NetworkCallback): aparece al perder Internet y desaparece al volver. -->
+        <TextView
+            android:id="@+id/aviso_sin_red"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:background="?attr/colorErrorContainer"
+            android:drawablePadding="12dp"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/tactil_minimo"
+            android:paddingHorizontal="@dimen/margen_pantalla"
+            android:paddingVertical="@dimen/separacion"
+            android:text="@string/aviso_sin_red"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnErrorContainer"
+            android:visibility="gone"
+            app:drawableStartCompat="@drawable/ic_sin_red"
+            app:drawableTint="?attr/colorOnErrorContainer" />
+
         <androidx.fragment.app.FragmentContainerView
             android:id="@+id/nav_host_fragment"
             android:name="androidx.navigation.fragment.NavHostFragment"

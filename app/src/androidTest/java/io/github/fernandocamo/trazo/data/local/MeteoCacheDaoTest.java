@@ -63,4 +63,15 @@ public class MeteoCacheDaoTest {
         assertEquals(2, dao.borrarTodas());
         assertNull(dao.obtenerVigente("37.13,-3.54", 1));
     }
+
+    /** Sin red se muestra la última previsión aunque haya caducado (con su hora de descarga). */
+    @Test
+    public void laUltimaPrevisionSeObtieneAunqueHayaCaducado() {
+        dao.guardar("37.13,-3.54", "vieja", 5);
+        MeteoCacheDao.Entrada e = dao.obtenerUltima("37.13,-3.54");
+        assertEquals("vieja", e.json);
+        assertEquals(5, e.descargado);
+        assertNull(dao.obtenerVigente("37.13,-3.54", 5 + MeteoCacheDao.VALIDEZ_MS));
+        assertNull(dao.obtenerUltima("0.00,0.00"));
+    }
 }

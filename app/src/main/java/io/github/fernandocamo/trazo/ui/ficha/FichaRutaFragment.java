@@ -8,21 +8,34 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.content.res.AppCompatResources;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.google.android.material.color.MaterialColors;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+import org.osmdroid.util.GeoPoint;
+import org.osmdroid.views.overlay.Marker;
+import org.osmdroid.views.overlay.Polyline;
+
+import java.util.Collections;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 
 import io.github.fernandocamo.trazo.R;
 import io.github.fernandocamo.trazo.databinding.FragmentFichaRutaBinding;
 import io.github.fernandocamo.trazo.domain.Prevision;
 import io.github.fernandocamo.trazo.domain.RutaCatalogo;
+import io.github.fernandocamo.trazo.permisos.GestorPermisos;
 import io.github.fernandocamo.trazo.ui.comun.Avisos;
+import io.github.fernandocamo.trazo.ui.comun.BotonMiPosicion;
 import io.github.fernandocamo.trazo.ui.comun.Formatos;
+import io.github.fernandocamo.trazo.ui.comun.Mapas;
 import io.github.fernandocamo.trazo.ui.grabar.GrabarFragment;
 
 /** Ficha de una ruta del catálogo (RF-04): mapa, datos, descripción y previsión. */
@@ -33,6 +46,18 @@ public class FichaRutaFragment extends Fragment {
     public static final String ARG_NOMBRE_RUTA = "nombreRuta";
 
     private FragmentFichaRutaBinding binding;
+    private GestorPermisos permisos;
+    private BotonMiPosicion miPosicion;
+    private Polyline lineaTrazado;
+    @Nullable private Marker marcadorInicio;
+    @Nullable private RutaCatalogo rutaMostrada;
+    private List<GeoPoint> puntosTrazado = Collections.emptyList();
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        permisos = new GestorPermisos(this);
+    }
 
     @Nullable
     @Override
@@ -52,6 +77,12 @@ public class FichaRutaFragment extends Fragment {
         binding.datoDuracion.etiqueta.setText(R.string.ficha_duracion);
         binding.datoTipo.etiqueta.setText(R.string.ficha_tipo);
 
+        Mapas.preparar(binding.mapa.mapaOsm, true);
+        lineaTrazado = Mapas.linea(MaterialColors.getColor(binding.mapa.mapaOsm, androidx.appcompat.R.attr.colorPrimary),
+                Mapas.dp(requireContext(), 5));
+        binding.mapa.mapaOsm.getOverlays().add(lineaTrazado);
+        miPosicion = new BotonMiPosicion(this, permisos, binding.mapa);
+
         AdaptadorPrevision adaptadorPrevision = new AdaptadorPrevision();
         binding.listaPrevision.setAdapter(adaptadorPrevision);
 
@@ -62,6 +93,7 @@ public class FichaRutaFragment extends Fragment {
             if (texto != null) Avisos.mostrar(this, texto);
         });
         viewModel.getPrevision().observe(getViewLifecycleOwner(), carga -> mostrarPrevision(carga, adaptadorPrevision));
+        viewModel.getTrazado().observe(getViewLifecycleOwner(), this::mostrarTrazado);
 
         binding.botonSeguir.setOnClickListener(v -> seguirRuta());
         binding.botonFavorita.setEnabled(false); // hasta saber si ya es favorita
@@ -89,6 +121,26 @@ public class FichaRutaFragment extends Fragment {
         binding.textoFuentePrevision.setText(getString(R.string.ficha_prevision_fuente, hora));
     }
 
+    /** Trazado de OSM sobre el mapa; si no hay, solo el inicio (y se dice por qué). */
+    private void mostrarTrazado(FichaViewModel.CargaTrazado carga) {
+        puntosTrazado = carga.puntos == null ? Collections.emptyList() : Mapas.aGeoPoints(carga.puntos);
+        lineaTrazado.setPoints(puntosTrazado);
+        boolean conTrazado = !puntosTrazado.isEmpty();
+        binding.textoLicencias.setText(conTrazado ? R.string.ficha_licencias_con_trazado : R.string.ficha_licencias);
+        boolean sinGpx = rutaMostrada != null && rutaMostrada.getGpxUrl() == null;
+        if (!carga.cargando && (carga.puntos == null || sinGpx)) {
+            binding.mapa.textoMapa.setText(carga.puntos == null
+                    ? R.string.mapa_trazado_no_disponible : R.string.mapa_sin_trazado);
+            binding.mapa.textoMapa.setVisibility(View.VISIBLE);
+        } else {
+            binding.mapa.textoMapa.setVisibility(View.GONE);
+        }
+        GeoPoint inicio = rutaMostrada == null ? null
+                : new GeoPoint(rutaMostrada.getLatInicio(), rutaMostrada.getLonInicio());
+        Mapas.encuadrar(binding.mapa.mapaOsm, puntosTrazado, inicio);
+        binding.mapa.mapaOsm.invalidate();
+    }
+
     private void mostrarFavorita(boolean favorita) {
         binding.botonFavorita.setEnabled(true);
         binding.botonFavorita.setText(favorita ? R.string.ficha_quitar_favorita : R.string.ficha_anadir_favorita);
@@ -104,8 +156,19 @@ public class FichaRutaFragment extends Fragment {
         }
         String coordenadas = String.format(Locale.ROOT, getString(R.string.formato_coordenadas),
                 r.getLatInicio(), r.getLonInicio());
-        binding.mapa.textoMapa.setText(getString(R.string.ficha_inicio, coordenadas));
         binding.mapa.getRoot().setContentDescription(getString(R.string.desc_mapa, coordenadas));
+        rutaMostrada = r;
+        GeoPoint inicio = new GeoPoint(r.getLatInicio(), r.getLonInicio());
+        if (marcadorInicio == null) {
+            marcadorInicio = new Marker(binding.mapa.mapaOsm);
+            marcadorInicio.setIcon(AppCompatResources.getDrawable(requireContext(), R.drawable.marcador_inicio));
+            marcadorInicio.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
+            binding.mapa.mapaOsm.getOverlays().add(marcadorInicio);
+        }
+        marcadorInicio.setPosition(inicio);
+        marcadorInicio.setTitle(getString(R.string.mapa_inicio));
+        marcadorInicio.setSnippet(getString(R.string.ficha_inicio, coordenadas));
+        Mapas.encuadrar(binding.mapa.mapaOsm, puntosTrazado, inicio);
 
         binding.textoUbicacion.setText(Formatos.ubicacion(requireContext(), r));
         Formatos.pintarEtiquetaDificultad(binding.etiquetaDificultad, r.getDificultad());
@@ -121,9 +184,23 @@ public class FichaRutaFragment extends Fragment {
      * de Explorar), pero pasando la ruta que se quiere seguir.
      */
     private void seguirRuta() {
+        if (rutaMostrada != null && rutaMostrada.getGpxUrl() == null) {
+            // Sin trazado no hay nada que seguir ni desvío que avisar: se explica y se ofrece grabar.
+            new MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.ficha_sin_trazado_titulo)
+                    .setMessage(R.string.ficha_sin_trazado_mensaje)
+                    .setPositiveButton(R.string.ficha_grabar_sin_seguir, (d, b) -> irAGrabar(null))
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+            return;
+        }
+        irAGrabar(requireArguments().getString(ARG_ID_REMOTO));
+    }
+
+    private void irAGrabar(@Nullable String idRutaSeguida) {
         NavController nav = NavHostFragment.findNavController(this);
         Bundle args = new Bundle();
-        args.putString(GrabarFragment.ARG_ID_RUTA_SEGUIDA, requireArguments().getString(ARG_ID_REMOTO));
+        if (idRutaSeguida != null) args.putString(GrabarFragment.ARG_ID_RUTA_SEGUIDA, idRutaSeguida);
         NavOptions opciones = new NavOptions.Builder()
                 .setLaunchSingleTop(true)
                 .setPopUpTo(nav.getGraph().getStartDestinationId(), false, true)
@@ -132,7 +209,22 @@ public class FichaRutaFragment extends Fragment {
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        binding.mapa.mapaOsm.onResume();
+    }
+
+    @Override
+    public void onPause() {
+        binding.mapa.mapaOsm.onPause();
+        super.onPause();
+    }
+
+    @Override
     public void onDestroyView() {
+        miPosicion.liberar();
+        binding.mapa.mapaOsm.onDetach();
+        marcadorInicio = null;
         super.onDestroyView();
         binding = null;
     }

@@ -1,5 +1,91 @@
 # Progreso de Trazo
 
+## 2026-12-15 · Fase 4 · Ajustes tras la revisión: cifras desde el trazado, Garganta Verde, RC-03
+- Hecho:
+  - **trazo-data**:
+    - Las 8 rutas con GPX toman distancia, desnivel (Open-Meteo, suavizado de 200 m y umbral de 10 m) y duración (MIDE) de su trazado. Por ejemplo, Cahorros pasa de 7,5 km/+350 m a 10,0 km/+450 m.
+    - **Garganta Verde** tiene GPX de la relación `route=foot` 10364032 (SL-A 118).
+    - El README explica el método y añade la atribución de Copernicus DEM.
+  - **App**:
+    - Las rutas importadas sin altitud calculan el desnivel con el mismo método (`CalculosRuta.desnivelModeloTerrenoM`, 3 tests nuevos). El Torcal importado da ahora una cifra coherente con el catálogo, en vez de +91 m.
+    - En una ruta sin trazado, «Seguir esta ruta» explica por qué y ofrece «Grabar sin seguir».
+    - **RC-03**: los trazados de las favoritas se descargan solo con Wi-Fi (`TRANSPORT_WIFI`). Se lanza al marcar una favorita y al abrir Explorar o cambiar la red; solo baja los que faltan o tienen más de 30 días.
+    - **RF-18** queda en la caché de lo ya visto (política de OSM).
+    - Borrados `DatosEjemplo.java` e `ic_mapa.xml`.
+- Archivos clave: `inalambrico/Conectividad.java` (`hayWifi`), `data/repo/CatalogoRepositorio.java` (`precargarTrazadosFavoritas`), `data/repo/Resultado.java`, `domain/CalculosRuta.java`, `ui/ficha/`, `ui/explorar/`, `docs/decisiones.md`, `docs/capturas/fase-4/fase4-30…31`; trazo-data `rutas.json`, `README.md`, `gpx/garganta-verde.gpx`.
+- Cómo probarlo:
+  - `./gradlew testDebugUnitTest` (57), `connectedDebugAndroidTest` (32) y `lintDebug` (0 errores; solo quedan los 6 avisos aceptados).
+  - Explorar → deslizar para actualizar → Garganta Verde muestra su trazado y 2,4 km / 70 m / 50 min. Cañón del río Bailón → «Seguir esta ruta» → explicación.
+  - RC-03 en el emulador:
+    1. Marcar Chíllar como favorita y borrar `files/trazados`.
+    2. Con solo datos móviles (`svc wifi disable`) no se descarga nada.
+    3. Al volver la Wi-Fi, logcat muestra `GET …/rio-chillar.gpx` → 200 y «Trazados de favoritas guardados con Wi-Fi: 1».
+- Pendiente / dudas:
+  1. **Sendero del río Borosa**: el trazado de OSM llega a unos 960 m (7,3 km), no a la Laguna de Valdeazores que cita la descripción. Además, «Difícil» y 2 h 10 min ya no casan. ¿Ajusto la descripción y la dificultad?
+  2. **El Pinsapar** es un descenso (+300/−910 m): el catálogo solo guarda la subida.
+- Requisitos cubiertos: RC-03 (Wi-Fi para los trazados de las favoritas), RF-18 (caché de lo visto, según la política de OSM), RC-08 (mismo cálculo de desnivel que el catálogo), RL-05.
+
+## 2026-12-15 · Fase 4 · Ubicación y mapa: permisos, OSMDroid, GrabacionService, SOS, calorías y elevación
+- Hecho:
+  - **PR #4 (fase 3) fusionado** tras comprobar que compilaba y pasaban los tests.
+  - **trazo-data**: 7 GPX sacados de relaciones `route=hiking` de OpenStreetMap, en `gpx/` y con `gpx_url` rellena. Las otras 5 rutas tienen `gpx_url` a `null`. Licencias: CC BY 4.0 para `rutas.json` y ODbL para los GPX, en el README y en la ficha (RL-05).
+  - **Mapa OSMDroid** en la ficha (trazado de la ruta, pin de inicio, «Mi posición» con punto azul) y en Grabar. La atribución OSM siempre está visible y las teselas se guardan en la caché normal. El GPX del trazado se descarga una vez y funciona sin red.
+  - **Permisos en contexto** al pulsar Iniciar: ubicación → activar la ubicación del sistema → notificaciones.
+    - Se explica antes de volver a pedir.
+    - Si se deniega, hay alternativa: la app sigue sin posición.
+    - Denegación permanente → diálogo para ir a Ajustes.
+    - Con ubicación aproximada, se explica y se ofrece pasar a precisa.
+    - Sin notificaciones se graba igual, con aviso.
+    - La tarjeta de permiso se revisa al volver a la app.
+  - **`GrabacionService`** en primer plano (tipo `location`):
+    - Un punto cada 5 s / 5 m. Pausar llama a `removeLocationUpdates` y reanudar a `requestLocationUpdates` (comprobado en logcat).
+    - Guardado en lotes de 10 en transacción. Notificación con km y tiempo, y botón de pausa.
+    - Filtros de GPS: precisión > 30 m, histéresis de 5 m en el desnivel y saltos de altitud imposibles.
+  - **Estadísticas en vivo**: distancia, tiempo, ritmo, desnivel y **calorías** con la fórmula de Fernando.
+  - **Seguir una ruta**: aviso en pantalla y notificación a más de 100 m del trazado; se quita al volver.
+  - **SOS** sin permiso SEND_SMS: abre Mensajes con el contacto, coordenadas, precisión, hora y enlace OSM. «Llamar al 112» marca el número.
+  - **Elevación** (Open-Meteo, en peticiones de hasta 100 puntos): las rutas importadas sin `<ele>` obtienen altitud y desnivel. Si no hay red, se completa sola al volver.
+  - **Explorar**: «deslizar para actualizar» (`swiperefreshlayout`).
+  - **Tests**: 54 unitarios (nuevos: `AcumuladorRuta` ×8, `MensajeSos` ×2, calorías y distancia al trazado ×4, `Mapeador` ×3) y 32 instrumentados (nuevos: totales por lote, importadas sin altitud, URL del trazado).
+- Archivos clave:
+  - Servicio y permisos: `servicio/` (`GrabacionService`, `GrabacionEnCurso`, `Notificaciones`, `UbicacionActual`), `permisos/GestorPermisos.java`.
+  - Dominio: `domain/` (`AcumuladorRuta`, `MensajeSos`, `CalculosRuta`).
+  - Datos: `data/remote/` (`ElevacionApi`, `dto/ElevacionDto`, `CatalogoApi.descargarGpx`, `Mapeador`), `data/repo/` (`RutasRepositorio`, `CatalogoRepositorio.obtenerTrazado`), `data/local/` (`RutaDao`, `PuntoDao`, `CatalogoDao`).
+  - Interfaz: `ui/comun/` (`Mapas`, `BotonMiPosicion`, `Avisos`), `ui/grabar/`, `ui/ficha/`, `ui/explorar/`, `ui/misrutas/`.
+  - Recursos: `res/layout/` y `res/layout-land/fragment_grabar.xml`, `marcador_mapa.xml`, `res/drawable/marcador_*.xml`, `res/values-land/dimens.xml`.
+  - Configuración: `AndroidManifest.xml`, `libs.versions.toml`.
+  - Documentación y datos: `docs/capturas/fase-4/` (29 capturas), `docs/decisiones.md`; repositorio `trazo-data` (`gpx/`, `rutas.json`, `README.md`).
+- Cómo probarlo:
+  - Tests: `./gradlew testDebugUnitTest` (54), `./gradlew connectedDebugAndroidTest` (32) y `./gradlew lintDebug` (0 errores).
+  - Permisos: borrar los datos de la app → Grabar → Iniciar, y recorrer el permiso (denegar, denegar otra vez → Ajustes, aproximada → precisa) y las notificaciones (capturas 02–13).
+  - GPS: Explorar → Los Cahorros → «Seguir esta ruta» → Iniciar, y darle posiciones al emulador.
+    - Lo más cómodo es Extended controls → Location → Routes con `trazo-data/gpx/cahorros-monachil.gpx`.
+    - Yo no puedo manejar esa ventana, así que usé `adb emu geo fix lon lat alt` cada 5,5 s. Es el mismo GPS simulado que alimenta la reproducción de rutas.
+    - Los puntos eran los primeros 1,2 km del trazado OSM, con altitudes de Open-Meteo y un desvío de unos 170 m al final.
+  - Resultado de la grabación:
+    - Cifras en vivo, pausa/reanudación, notificación, aviso de desvío a 135 m que desaparece al volver, y SOS con Mensajes abierto.
+    - Al finalizar, «Ruta guardada» con 1,35 km, +19/−22 m y 37 puntos, visible en Mis rutas (capturas 14–24).
+  - Elevación: Mis rutas → Importar GPX `torcal-verde.gpx`, que no trae `<ele>` → +91 m. En modo avión queda en +0 m y se completa al quitarlo (captura 25).
+  - Sin fallos en logcat; probado también en horizontal.
+- Pendiente / dudas:
+  1. **Prueba real de 1 km con un móvil** (criterio de la fase): en el emulador está hecha con 1,35 km simulados; falta caminarla con un teléfono.
+  2. **Cifras del catálogo frente a los trazados OSM**: no coinciden. Por ejemplo, Cahorros dice 7,5 km y el trazado OSM mide 10 km, y el Torcal dice 3 km y el trazado 1,4 km. ¿Las actualizo con las del trazado cuando lo haya?
+  3. **Garganta Verde** está en OSM como `route=foot` (SL-A 118), no como `route=hiking`. ¿La incluyo?
+  4. **Sin trazado OSM**: Mulhacén (la ruta de OSM empieza a 2576 m, no en la Hoya del Portillo), Cerro del Hierro, Genoveses–Mónsul y Bailón.
+  5. **RF-18 (mapas sin conexión, solo con Wi-Fi)**: la política de OSM prohíbe descargar teselas en bloque desde sus servidores. Opciones: otro proveedor con licencia para ello, mapas offline tipo MBTiles generados aparte, o dejarlo en «la caché de lo ya visto». ¿Qué prefieres? Con esto va RC-03 (distinguir Wi-Fi y datos).
+  6. ¿Borro `DatosEjemplo.java` y `ic_mapa.xml`? Ya no se usan; lint avisa de `ic_mapa`.
+  7. La notificación sale como «silenciada» (canal de prioridad baja, para que no suene cada 10 s); el aviso de desvío sí suena.
+  8. El sistema del emulador quedó en español para las capturas de los diálogos.
+- Requisitos cubiertos:
+  - Mapa y grabación: RS-01, RS-02, RS-03, RS-04, RS-05, RS-06.
+  - Funciones: RF-04 (mapa en la ficha), RF-06, RF-07, RF-08, RF-20; RF-11 ampliado con altitud.
+  - Permisos: RPM-01 a RPM-08.
+  - Persistencia: RP-03, RP-04.
+  - Comunicaciones: RC-08 (elevación).
+  - Licencias: RL-03 (atribución OSM), RL-05 (licencias de rutas y trazados), RL-06 (112 en el SOS).
+  - No funcionales: RNF-03 (ubicación solo al grabar y liberada en pausa), RNF-05 (28–32 sp, botones ≥ 48 dp), RNF-07 (vertical y horizontal).
+  - Pendientes: RF-18 y RC-03 (ver dudas); RS-07 a RS-12 en la fase 5.
+
 ## 2026-12-15 · Fase 3 · Red: catálogo de trazo-data, Open-Meteo con caché y aviso sin conexión
 - Hecho: repositorio público **trazo-data** (`rutas.json` con 12 rutas de Andalucía, formato v1 documentado en su README) en GitHub Pages: https://fernandocamo.github.io/trazo-data/rutas.json. En la app: **Retrofit + Gson + OkHttp** (un cliente, timeouts, registro solo en debug, todo con `enqueue`). **Catálogo «primero local»**: Explorar siempre lee de SQLite y la descarga actualiza la tabla si hay red y la copia tiene más de 24 h (RC-13); una descarga rota no borra lo guardado; las rutas retiradas se borran salvo las favoritas. Barra de progreso durante la descarga, pantalla vacía que explica «sin conexión» o error (con «Reintentar»), y descarga automática al volver la red. **Open-Meteo** con caché de 60 min en `meteo_cache`; sin red se muestra la última previsión guardada con su hora, o «Previsión no disponible sin conexión»; atribución Open-Meteo (CC BY 4.0). **Aviso «Sin conexión»** en todas las pantallas con `NetworkCallback` (se registra y libera con el ciclo de vida). Permisos `INTERNET` y `ACCESS_NETWORK_STATE`. **Errores de red tipificados** (`ErrorRed`: sin red, tiempo agotado, servidor, datos no válidos), cada uno con su mensaje. **Tests**: 37 unitarios (nuevos: 8 del `Mapeador`, con validación del catálogo y previsión con la forma real de Open-Meteo, medianoche y nulos, y 1 de `ErrorRed`) y 29 instrumentados (nuevos: sincronización con favoritas, última actualización, última previsión caducada).
 - Archivos clave: `data/remote/` (`ClienteHttp`, `CatalogoApi`, `MeteoApi`, `Mapeador`, `ErrorRed`, `dto/`), `data/repo/` (`CatalogoRepositorio`, `MeteoRepositorio`), `data/local/` (`CatalogoDao.sincronizar`, `MeteoCacheDao.obtenerUltima`), `inalambrico/Conectividad.java`, `MainActivity.java`, `ui/explorar/`, `ui/ficha/`, `res/layout/` y `res/layout-land/activity_main.xml` (aviso), `fragment_explorar.xml`, `fragment_ficha_ruta.xml`, `AndroidManifest.xml`, `app/proguard-rules.pro`, `app/src/test/.../data/remote/` (`MapeadorTest`, `ErrorRedTest`), `app/src/androidTest/.../data/local/CatalogoDePrueba.java`, `docs/capturas/fase-3/`; repositorio `trazo-data`.

@@ -9,6 +9,8 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
 
 import io.github.fernandocamo.trazo.R;
@@ -16,6 +18,7 @@ import io.github.fernandocamo.trazo.data.repo.CatalogoRepositorio;
 import io.github.fernandocamo.trazo.data.repo.MeteoRepositorio;
 import io.github.fernandocamo.trazo.data.repo.Resultado;
 import io.github.fernandocamo.trazo.domain.Prevision;
+import io.github.fernandocamo.trazo.domain.Punto;
 import io.github.fernandocamo.trazo.domain.RutaCatalogo;
 import io.github.fernandocamo.trazo.ui.comun.Evento;
 
@@ -40,6 +43,25 @@ public class FichaViewModel extends AndroidViewModel {
             c -> c.ruta == null
                     ? new MutableLiveData<>(new CargaPrevision(false, null))
                     : cargarPrevision(c.ruta.getLatInicio(), c.ruta.getLonInicio()));
+
+    private final LiveData<CargaTrazado> trazado = Transformations.switchMap(ruta,
+            c -> c.ruta == null
+                    ? new MutableLiveData<>(new CargaTrazado(false, Collections.emptyList()))
+                    : cargarTrazado(c.ruta));
+
+    /**
+     * Trazado de la ruta: cargando, disponible (lista vacía si la ruta no tiene) o no disponible
+     * sin conexión ({@code puntos == null}).
+     */
+    public static final class CargaTrazado {
+        public final boolean cargando;
+        @Nullable public final List<Punto> puntos;
+
+        CargaTrazado(boolean cargando, @Nullable List<Punto> puntos) {
+            this.cargando = cargando;
+            this.puntos = puntos;
+        }
+    }
 
     /** Estado de la previsión: cargando, disponible o no disponible ({@code prevision == null}). */
     public static final class CargaPrevision {
@@ -79,6 +101,24 @@ public class FichaViewModel extends AndroidViewModel {
 
     public LiveData<CargaPrevision> getPrevision() { return prevision; }
 
+    public LiveData<CargaTrazado> getTrazado() { return trazado; }
+
+    private LiveData<CargaTrazado> cargarTrazado(RutaCatalogo r) {
+        MutableLiveData<CargaTrazado> carga = new MutableLiveData<>(new CargaTrazado(true, Collections.emptyList()));
+        repositorio.obtenerTrazado(r, new Resultado<>() {
+            @Override
+            public void exito(@Nullable List<Punto> puntos) {
+                carga.postValue(new CargaTrazado(false, puntos == null ? Collections.emptyList() : puntos));
+            }
+
+            @Override
+            public void error() {
+                carga.postValue(new CargaTrazado(false, null));
+            }
+        });
+        return carga;
+    }
+
     private LiveData<CargaPrevision> cargarPrevision(double lat, double lon) {
         MutableLiveData<CargaPrevision> carga = new MutableLiveData<>(new CargaPrevision(true, null));
         MeteoRepositorio.getInstancia(getApplication()).obtenerPrevision(lat, lon, new Resultado<>() {
@@ -108,6 +148,8 @@ public class FichaViewModel extends AndroidViewModel {
                 boolean valor = Boolean.TRUE.equals(es);
                 favorita.postValue(valor);
                 aviso.postValue(new Evento<>(valor ? R.string.ficha_favorita_anadida : R.string.ficha_favorita_quitada));
+                // RC-03: con Wi-Fi, su trazado queda guardado para el monte.
+                if (valor) repositorio.precargarTrazadosFavoritas(Resultado.ignorar());
             }
 
             @Override

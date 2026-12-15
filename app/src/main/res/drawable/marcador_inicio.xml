@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pin del punto de inicio de la ruta (la punta inferior marca la coordenada). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="40dp"
+    android:viewportWidth="32"
+    android:viewportHeight="40">
+    <path
+        android:fillColor="@color/primario"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2"
+        android:pathData="M16,2C8.8,2 3,7.8 3,15c0,9.4 13,23 13,23s13,-13.6 13,-23C29,7.8 23.2,2 16,2z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,9h1.6v16H12z M13.6,9.6h8.4l-2,3.2l2,3.2h-8.4z" />
+</vector>

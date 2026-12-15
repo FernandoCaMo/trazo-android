@@ -163,6 +163,7 @@ public final class CatalogoDao {
         v.put(Catalogo.LAT_INICIO, r.getLatInicio());
         v.put(Catalogo.LON_INICIO, r.getLonInicio());
         v.put(Catalogo.DESCRIPCION, r.getDescripcion());
+        v.put(Catalogo.GPX_URL, r.getGpxUrl());
         v.put(Catalogo.ACTUALIZADO, actualizado);
         return v;
     }
@@ -181,6 +182,7 @@ public final class CatalogoDao {
                 c.getDouble(c.getColumnIndexOrThrow(Catalogo.LAT_INICIO)),
                 c.getDouble(c.getColumnIndexOrThrow(Catalogo.LON_INICIO)),
                 c.getString(c.getColumnIndexOrThrow(Catalogo.DESCRIPCION)),
-                c.getInt(c.getColumnIndexOrThrow(ES_FAVORITA)) == 1);
+                c.getInt(c.getColumnIndexOrThrow(ES_FAVORITA)) == 1,
+                c.getString(c.getColumnIndexOrThrow(Catalogo.GPX_URL)));
     }
 }

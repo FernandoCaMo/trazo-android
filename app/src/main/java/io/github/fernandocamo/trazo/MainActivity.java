@@ -1,9 +1,12 @@
 package io.github.fernandocamo.trazo;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -18,12 +21,16 @@ import com.google.android.material.navigationrail.NavigationRailView;
 
 import io.github.fernandocamo.trazo.databinding.ActivityMainBinding;
 import io.github.fernandocamo.trazo.inalambrico.Conectividad;
+import io.github.fernandocamo.trazo.ui.comun.Mapas;
 
 /**
  * Única Activity de la app. Aloja el NavHostFragment y la navegación principal
  * (Explorar · Grabar · Mis rutas · Perfil): barra inferior en vertical y lateral en horizontal.
  */
 public class MainActivity extends AppCompatActivity {
+
+    /** La notificación de la grabación abre la app en la pestaña Grabar. */
+    public static final String EXTRA_ABRIR_GRABAR = "abrir_grabar";
 
     private ActivityMainBinding binding;
 
@@ -32,6 +39,7 @@ public class MainActivity extends AppCompatActivity {
         // targetSdk 35 obliga a dibujar de borde a borde: lo activamos también en versiones anteriores.
         EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
+        Mapas.configurar(getApplicationContext()); // antes de inflar ningún MapView (OSMDroid)
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         setSupportActionBar(binding.barraSuperior);
@@ -71,6 +79,20 @@ public class MainActivity extends AppCompatActivity {
         // Activity está visible (LiveData activo) y libera el NetworkCallback al salir.
         Conectividad.getInstancia(this).observe(this, hayRed ->
                 binding.avisoSinRed.setVisibility(Boolean.FALSE.equals(hayRed) ? View.VISIBLE : View.GONE));
+
+        if (savedInstanceState == null) abrirGrabarSiHaceFalta(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(@NonNull Intent intent) {
+        super.onNewIntent(intent);
+        abrirGrabarSiHaceFalta(intent);
+    }
+
+    private void abrirGrabarSiHaceFalta(@Nullable Intent intent) {
+        if (intent != null && intent.getBooleanExtra(EXTRA_ABRIR_GRABAR, false)) {
+            ((NavigationBarView) binding.navegacionPrincipal).setSelectedItemId(R.id.grabarFragment);
+        }
     }
 
     @Override

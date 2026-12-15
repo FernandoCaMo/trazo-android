@@ -6,22 +6,37 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.provider.OpenableColumns;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import io.github.fernandocamo.trazo.data.local.EjecutorBD;
 import io.github.fernandocamo.trazo.data.local.PuntoDao;
 import io.github.fernandocamo.trazo.data.local.RutaDao;
 import io.github.fernandocamo.trazo.data.local.TrazoDBHelper;
+import io.github.fernandocamo.trazo.data.remote.ClienteHttp;
+import io.github.fernandocamo.trazo.data.remote.ElevacionApi;
+import io.github.fernandocamo.trazo.data.remote.ErrorRed;
+import io.github.fernandocamo.trazo.data.remote.Mapeador;
+import io.github.fernandocamo.trazo.data.remote.dto.ElevacionDto;
 import io.github.fernandocamo.trazo.domain.CalculosRuta;
+import io.github.fernandocamo.trazo.domain.EstadisticasGrabacion;
 import io.github.fernandocamo.trazo.domain.Gpx;
 import io.github.fernandocamo.trazo.domain.Origen;
 import io.github.fernandocamo.trazo.domain.Punto;
 import io.github.fernandocamo.trazo.domain.Ruta;
+import io.github.fernandocamo.trazo.inalambrico.Conectividad;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 /** Rutas propias (RF-09, RF-10, RF-11): SQLite y archivos GPX elegidos por el usuario. */
 public final class RutasRepositorio {
@@ -34,12 +49,17 @@ public final class RutasRepositorio {
     private final RutaDao rutaDao;
     private final PuntoDao puntoDao;
     private final ContentResolver resolver;
+    private final Conectividad conectividad;
+    private final ElevacionApi elevacionApi;
+    private final AtomicBoolean completandoElevaciones = new AtomicBoolean(false);
 
     private RutasRepositorio(Context app) {
         TrazoDBHelper helper = TrazoDBHelper.getInstancia(app);
         rutaDao = new RutaDao(helper);
         puntoDao = new PuntoDao(helper);
         resolver = app.getContentResolver();
+        conectividad = Conectividad.getInstancia(app);
+        elevacionApi = ClienteHttp.elevacion();
     }
 
     public static RutasRepositorio getInstancia(Context context) {
@@ -72,16 +92,142 @@ public final class RutasRepositorio {
     }
 
     /** Guarda una grabación con su track (los puntos van en lotes de 10, RP-03). Devuelve el id. */
-    public void guardarGrabacion(String nombre, @Nullable String idRutaSeguida, List<Punto> puntos, int pasos,
-                                 Resultado<Long> resultado) {
-        enSegundoPlano("guardar la grabación", resultado, () -> {
-            double[] desnivel = CalculosRuta.desnivelM(puntos);
-            long inicio = puntos.isEmpty() ? System.currentTimeMillis() : puntos.get(0).getTiempo();
-            Ruta ruta = new Ruta(Ruta.SIN_ID, nombre, Origen.GRABADA, idRutaSeguida, inicio,
-                    CalculosRuta.duracionMs(puntos), CalculosRuta.distanciaM(puntos), desnivel[0], desnivel[1],
-                    pasos, null);
-            return rutaDao.insertarConPuntos(ruta, puntos);
+    /**
+     * Grabación que se guarda por lotes mientras dura (RP-03): si el sistema cierra la app a mitad
+     * de ruta, lo grabado hasta el último lote ya está en la BD (RP-04). Todas las operaciones van
+     * al mismo hilo de la BD y en orden, así que el id ya existe cuando llega el primer lote.
+     */
+    public static final class GrabacionAbierta {
+        private volatile long id = Ruta.SIN_ID;
+        private int siguienteOrden;
+    }
+
+    public GrabacionAbierta abrirGrabacion(String nombre, @Nullable String idRutaSeguida, long inicio) {
+        GrabacionAbierta g = new GrabacionAbierta();
+        EjecutorBD.ejecutar(() -> {
+            try {
+                g.id = rutaDao.insertar(new Ruta(Ruta.SIN_ID, nombre, Origen.GRABADA, idRutaSeguida, inicio,
+                        0, 0, 0, 0, 0, null));
+            } catch (RuntimeException e) {
+                Registro.error("Error al crear la grabación", e);
+            }
         });
+        return g;
+    }
+
+    /** Guarda un lote de puntos (en una transacción) y los totales hasta ese momento. */
+    public void guardarLote(GrabacionAbierta g, List<Punto> lote, EstadisticasGrabacion totales) {
+        List<Punto> copia = new ArrayList<>(lote);
+        EjecutorBD.ejecutar(() -> guardarEnHiloBD(g, copia, totales));
+    }
+
+    /**
+     * Cierra la grabación. Si no tiene al menos 2 puntos no es una ruta: se borra y el resultado
+     * es {@link Ruta#SIN_ID}.
+     */
+    public void cerrarGrabacion(GrabacionAbierta g, List<Punto> resto, EstadisticasGrabacion totales,
+                                Resultado<Long> resultado) {
+        List<Punto> copia = new ArrayList<>(resto);
+        enSegundoPlano("cerrar la grabación", resultado, () -> {
+            if (g.id == Ruta.SIN_ID) throw new IllegalStateException("La grabación no se llegó a crear");
+            guardarEnHiloBD(g, copia, totales);
+            if (puntoDao.contar(g.id) < 2) {
+                rutaDao.borrar(g.id);
+                return Ruta.SIN_ID;
+            }
+            return g.id;
+        });
+    }
+
+    private void guardarEnHiloBD(GrabacionAbierta g, List<Punto> lote, EstadisticasGrabacion t) {
+        if (g.id == Ruta.SIN_ID) return;
+        try {
+            if (!lote.isEmpty()) {
+                puntoDao.insertarLote(g.id, g.siguienteOrden, lote);
+                g.siguienteOrden += lote.size();
+            }
+            rutaDao.actualizarTotales(g.id, t.getDuracionMs(), t.getDistanciaM(), t.getDesnivelPosM(),
+                    t.getDesnivelNegM(), t.getPasos());
+        } catch (RuntimeException e) {
+            Registro.error("Error al guardar un lote de la grabación", e);
+        }
+    }
+
+    /**
+     * RC-08: completa con la API de elevación de Open-Meteo las rutas importadas cuyo GPX no traía
+     * altitud, y recalcula su desnivel. Se hace por tramos de 100 puntos, uno detrás de otro (con
+     * {@code enqueue}), para no saturar el servicio. Sin red no hace nada: se reintenta la próxima vez.
+     *
+     * @param alTerminar recibe cuántas rutas se han completado (0 si no había ninguna o falla)
+     */
+    public void completarElevaciones(Resultado<Integer> alTerminar) {
+        if (!conectividad.hayRed() || !completandoElevaciones.compareAndSet(false, true)) {
+            alTerminar.exito(0);
+            return;
+        }
+        EjecutorBD.ejecutar(() -> {
+            try {
+                elevarSiguiente(new ArrayDeque<>(puntoDao.rutasImportadasSinAltitud()), 0, alTerminar);
+            } catch (RuntimeException e) {
+                Registro.error("Error al buscar rutas sin altitud", e);
+                terminarElevaciones(0, alTerminar);
+            }
+        });
+    }
+
+    /** Se ejecuta en el hilo de la BD. */
+    private void elevarSiguiente(Deque<Long> pendientes, int hechas, Resultado<Integer> alTerminar) {
+        Long id = pendientes.poll();
+        if (id == null) {
+            terminarElevaciones(hechas, alTerminar);
+            return;
+        }
+        pedirTramo(id, puntoDao.listarPorRuta(id), 0, pendientes, hechas, alTerminar);
+    }
+
+    private void pedirTramo(long id, List<Punto> puntos, int desde, Deque<Long> pendientes, int hechas,
+                            Resultado<Integer> alTerminar) {
+        List<Punto> tramo = puntos.subList(desde, Math.min(desde + ElevacionApi.MAXIMO_COORDENADAS, puntos.size()));
+        elevacionApi.obtener(Mapeador.listaCoordenadas(tramo, true), Mapeador.listaCoordenadas(tramo, false))
+                .enqueue(new Callback<>() {
+                    @Override
+                    public void onResponse(@NonNull Call<ElevacionDto> llamada, @NonNull Response<ElevacionDto> respuesta) {
+                        List<Double> altitudes = respuesta.isSuccessful()
+                                ? Mapeador.aAltitudes(respuesta.body(), tramo.size()) : null;
+                        if (altitudes == null) {
+                            Registro.aviso("Elevación no válida: HTTP " + respuesta.code());
+                            terminarElevaciones(hechas, alTerminar);
+                            return;
+                        }
+                        EjecutorBD.ejecutar(() -> {
+                            try {
+                                puntoDao.actualizarAltitudes(id, desde, altitudes);
+                                int siguiente = desde + tramo.size();
+                                if (siguiente < puntos.size()) {
+                                    pedirTramo(id, puntos, siguiente, pendientes, hechas, alTerminar);
+                                    return;
+                                }
+                                double[] desnivel = CalculosRuta.desnivelModeloTerrenoM(puntoDao.listarPorRuta(id));
+                                rutaDao.actualizarDesnivel(id, desnivel[0], desnivel[1]);
+                                elevarSiguiente(pendientes, hechas + 1, alTerminar);
+                            } catch (RuntimeException e) {
+                                Registro.error("Error al guardar las altitudes", e);
+                                terminarElevaciones(hechas, alTerminar);
+                            }
+                        });
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<ElevacionDto> llamada, @NonNull Throwable t) {
+                        Registro.error("Error al pedir la elevación (" + ErrorRed.de(t) + ")", t);
+                        terminarElevaciones(hechas, alTerminar);
+                    }
+                });
+    }
+
+    private void terminarElevaciones(int hechas, Resultado<Integer> alTerminar) {
+        completandoElevaciones.set(false);
+        alTerminar.exito(hechas);
     }
 
     /**

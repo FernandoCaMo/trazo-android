@@ -55,6 +55,16 @@ public final class Conectividad extends LiveData<Boolean> {
         return red != null && tieneInternet(gestor.getNetworkCapabilities(red));
     }
 
+    /**
+     * RC-03: ¿la red activa es Wi-Fi (con Internet)? Las descargas que el usuario no ha pedido en
+     * ese momento (trazados de las favoritas) solo se hacen así, para no gastar sus datos móviles.
+     */
+    public boolean hayWifi() {
+        Network red = gestor.getActiveNetwork();
+        NetworkCapabilities c = red == null ? null : gestor.getNetworkCapabilities(red);
+        return tieneInternet(c) && c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI);
+    }
+
     @Override
     protected void onActive() {
         setValue(hayRed());

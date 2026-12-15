@@ -73,7 +73,7 @@ public class MisRutasFragment extends Fragment {
         });
         viewModel.getAviso().observe(getViewLifecycleOwner(), evento -> {
             String texto = evento.consumir();
-            if (texto != null) Avisos.mostrar(this, texto);
+            if (texto != null) Avisos.mostrar(this, texto, binding.botonImportar);
         });
         binding.botonImportar.setOnClickListener(v -> elegirGpx.launch(TIPOS_GPX));
         // El botón flotante se encoge al bajar por la lista para no tapar la última tarjeta.
@@ -90,6 +90,10 @@ public class MisRutasFragment extends Fragment {
     public void onStart() {
         super.onStart();
         viewModel.cargar();
+        // RC-08: con red, completar la altitud de las rutas importadas sin ella (también al volver la red).
+        viewModel.getHayRed().observe(getViewLifecycleOwner(), hayRed -> {
+            if (Boolean.TRUE.equals(hayRed)) viewModel.completarElevaciones();
+        });
     }
 
     @Override

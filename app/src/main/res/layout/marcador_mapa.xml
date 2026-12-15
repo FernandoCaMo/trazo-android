@@ -1,25 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Hueco del mapa hasta la fase 4 (OSMDroid). La descripción para TalkBack se pone en la tarjeta. -->
+<!-- Mapa OpenStreetMap (OSMDroid, RS-02) con su atribución siempre visible (RL-03), un texto de
+     estado (p. ej. «Trazado no disponible sin conexión») y el botón «Mi posición». La descripción
+     para TalkBack se pone en la tarjeta desde el código; los datos de la ruta están también en texto. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     style="@style/Widget.Material3.CardView.Filled"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:focusable="true"
     app:cardBackgroundColor="?attr/colorSurfaceContainerHigh">
 
-    <TextView
-        android:id="@+id/texto_mapa"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:drawablePadding="4dp"
-        android:gravity="center"
-        android:importantForAccessibility="no"
-        android:padding="@dimen/margen_pantalla"
-        android:text="@string/ficha_mapa"
-        android:textAppearance="?attr/textAppearanceBodyMedium"
-        android:textColor="?attr/colorOnSurfaceVariant"
-        app:drawableTint="?attr/colorOnSurfaceVariant"
-        app:drawableTopCompat="@drawable/ic_mapa" />
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <org.osmdroid.views.MapView
+            android:id="@+id/mapa_osm"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/texto_mapa"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|start"
+            android:layout_margin="@dimen/separacion"
+            android:accessibilityLiveRegion="polite"
+            android:background="@drawable/fondo_etiqueta"
+            android:backgroundTint="?attr/colorSurfaceContainerHighest"
+            android:paddingHorizontal="@dimen/separacion"
+            android:paddingVertical="4dp"
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:textColor="?attr/colorOnSurface"
+            android:visibility="gone"
+            tools:text="Trazado no disponible sin conexión"
+            tools:visibility="visible" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/boton_mi_posicion"
+            style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+            android:layout_width="@dimen/tactil_minimo"
+            android:layout_height="@dimen/tactil_minimo"
+            android:layout_gravity="top|end"
+            android:layout_margin="4dp"
+            android:contentDescription="@string/mapa_mi_posicion"
+            android:tooltipText="@string/mapa_mi_posicion"
+            android:visibility="gone"
+            app:icon="@drawable/ic_mi_posicion"
+            tools:visibility="visible" />
+
+        <!-- RL-03: atribución de OpenStreetMap, obligatoria y visible sobre el mapa. -->
+        <TextView
+            android:id="@+id/texto_atribucion"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:background="?attr/colorSurfaceContainerHighest"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="2dp"
+            android:text="@string/mapa_atribucion"
+            android:textAppearance="?attr/textAppearanceLabelSmall"
+            android:textColor="?attr/colorOnSurface" />
+    </FrameLayout>
 </com.google.android.material.card.MaterialCardView>

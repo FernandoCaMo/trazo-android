@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import io.github.fernandocamo.trazo.data.remote.dto.CatalogoDto;
+import io.github.fernandocamo.trazo.data.remote.dto.ElevacionDto;
 import io.github.fernandocamo.trazo.data.remote.dto.PrevisionDto;
 import io.github.fernandocamo.trazo.domain.Dificultad;
 import io.github.fernandocamo.trazo.domain.Prevision;
@@ -130,5 +131,44 @@ public class MapeadorTest {
         assertNull(prevision(LocalDateTime.of(2026, 12, 17, 9, 0)));
         assertNull(Mapeador.aPrevision(gson.fromJson("{}", PrevisionDto.class), LocalDateTime.now(), 0));
         assertNull(Mapeador.aPrevision(null, LocalDateTime.now(), 0));
+    }
+
+    @Test
+    public void elGpxSoloSeAceptaPorHttps() {
+        String conGpx = RUTA_BUENA.replace("\"gpx_url\":null",
+                "\"gpx_url\":\"https://fernandocamo.github.io/trazo-data/gpx/cahorros-monachil.gpx\"");
+        assertEquals("https://fernandocamo.github.io/trazo-data/gpx/cahorros-monachil.gpx",
+                rutas(conGpx).get(0).getGpxUrl());
+        assertNull(rutas(RUTA_BUENA).get(0).getGpxUrl());
+        // Por HTTP la ruta vale, pero sin trazado (regla 8: solo HTTPS).
+        String conHttp = RUTA_BUENA.replace("\"gpx_url\":null", "\"gpx_url\":\"http://ejemplo.org/r.gpx\"");
+        assertEquals(1, rutas(conHttp).size());
+        assertNull(rutas(conHttp).get(0).getGpxUrl());
+    }
+
+    @Test
+    public void lasCoordenadasParaLaElevacionLlevanPuntoDecimal() {
+        java.util.Locale anterior = java.util.Locale.getDefault();
+        java.util.Locale.setDefault(new java.util.Locale("es", "ES"));
+        try {
+            List<io.github.fernandocamo.trazo.domain.Punto> puntos = java.util.Arrays.asList(
+                    new io.github.fernandocamo.trazo.domain.Punto(37.123456, -3.5, null, null, 0),
+                    new io.github.fernandocamo.trazo.domain.Punto(37.2, -3.654321, null, null, 0));
+            assertEquals("37.12346,37.20000", Mapeador.listaCoordenadas(puntos, true));
+            assertEquals("-3.50000,-3.65432", Mapeador.listaCoordenadas(puntos, false));
+        } finally {
+            java.util.Locale.setDefault(anterior);
+        }
+    }
+
+    @Test
+    public void lasAltitudesSoloValenSiHayUnaPorCoordenadaYSonRazonables() {
+        ElevacionDto dto = gson.fromJson("{\"elevation\":[1050.0,1062.5]}", ElevacionDto.class);
+        assertEquals(java.util.Arrays.asList(1050.0, 1062.5), Mapeador.aAltitudes(dto, 2));
+        assertNull(Mapeador.aAltitudes(dto, 3)); // faltan
+        assertNull(Mapeador.aAltitudes(gson.fromJson("{\"elevation\":[1050.0,null]}", ElevacionDto.class), 2));
+        assertNull(Mapeador.aAltitudes(gson.fromJson("{\"elevation\":[99999.0]}", ElevacionDto.class), 1));
+        assertNull(Mapeador.aAltitudes(gson.fromJson("{\"error\":true}", ElevacionDto.class), 1));
+        assertNull(Mapeador.aAltitudes(null, 1));
     }
 }

@@ -17,6 +17,7 @@ import io.github.fernandocamo.trazo.R;
 import io.github.fernandocamo.trazo.data.repo.Resultado;
 import io.github.fernandocamo.trazo.data.repo.RutasRepositorio;
 import io.github.fernandocamo.trazo.domain.Ruta;
+import io.github.fernandocamo.trazo.inalambrico.Conectividad;
 import io.github.fernandocamo.trazo.ui.comun.Evento;
 
 /** Mis rutas (RF-09, RF-10, RF-11): lista y operaciones. Todo pasa por RutasRepositorio. */
@@ -67,6 +68,7 @@ public class MisRutasViewModel extends AndroidViewModel {
                     @Override
                     public void exito(@Nullable Ruta ruta) {
                         cargar();
+                        completarElevaciones();
                         if (ruta != null) {
                             aviso.postValue(new Evento<>(
                                     getApplication().getString(R.string.mis_rutas_importada, ruta.getNombre())));
@@ -108,6 +110,26 @@ public class MisRutasViewModel extends AndroidViewModel {
                 avisar(textoError);
             }
         };
+    }
+
+    /** Hay red: completa la altitud de las rutas importadas que no la traían (RC-08). */
+    public LiveData<Boolean> getHayRed() { return Conectividad.getInstancia(getApplication()); }
+
+    public void completarElevaciones() {
+        repositorio.completarElevaciones(new Resultado<>() {
+            @Override
+            public void exito(@Nullable Integer hechas) {
+                if (hechas == null || hechas == 0) return;
+                cargar();
+                aviso.postValue(new Evento<>(getApplication().getResources()
+                        .getQuantityString(R.plurals.misrutas_elevacion_completada, hechas, hechas)));
+            }
+
+            @Override
+            public void error() {
+                // Se reintenta la próxima vez que haya red.
+            }
+        });
     }
 
     private void avisar(@StringRes int texto) {

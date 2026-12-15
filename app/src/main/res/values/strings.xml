@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Trazo</string>
 
     <!-- Pestañas de la barra inferior (también son los títulos de la barra superior) -->
@@ -83,7 +83,6 @@
     </string-array>
 
     <!-- Ficha -->
-    <string name="ficha_mapa">Mapa de la ruta</string>
     <string name="ficha_inicio">Inicio: %1$s</string>
     <string name="ficha_distancia">Distancia</string>
     <string name="ficha_desnivel">Desnivel</string>
@@ -120,7 +119,6 @@
     <string name="grabar_finalizar_titulo">¿Terminar la grabación?</string>
     <string name="grabar_finalizar_mensaje">La ruta se guardará en Mis rutas.</string>
     <string name="grabar_seguir_grabando">Seguir grabando</string>
-    <string name="grabar_finalizada">Grabación terminada</string>
 
     <!-- Mis rutas -->
     <string name="mis_rutas_vacio">Todavía no tienes rutas. Graba una o importa un archivo GPX.</string>
@@ -174,4 +172,87 @@
     <string name="guardar">Guardar</string>
     <string name="error_guardar">No se han podido guardar los cambios. Inténtalo de nuevo.</string>
     <string name="error_cargar">No se han podido cargar los datos. Inténtalo de nuevo.</string>
+
+    <!-- Fase 4: mapa (RS-02, RL-03) -->
+    <string name="mapa_atribucion">© colaboradores de OpenStreetMap</string>
+    <string name="mapa_mi_posicion">Mi posición</string>
+    <string name="mapa_inicio">Inicio</string>
+    <string name="mapa_estas_aqui">Estás aquí</string>
+    <string name="mapa_trazado_no_disponible">Trazado no disponible sin conexión</string>
+    <string name="mapa_sin_trazado">Sin trazado: solo se marca el inicio</string>
+    <string name="ficha_sin_trazado_titulo">Esta ruta no tiene trazado</string>
+    <string name="ficha_sin_trazado_mensaje">No está en OpenStreetMap, así que Trazo no puede dibujarla ni avisarte si te sales del camino. Puedes grabar tu recorrido igualmente: en la ficha tienes el punto de inicio.</string>
+    <string name="ficha_grabar_sin_seguir">Grabar sin seguir</string>
+    <string name="mapa_buscando_posicion">Buscando tu posición…</string>
+    <string name="mapa_posicion_no_disponible">No se ha podido obtener tu posición. Comprueba que la ubicación del móvil esté activada.</string>
+    <string name="mapa_posicion_denegada">Sin permiso de ubicación, el mapa se muestra sin tu posición.</string>
+    <string name="mapa_posicion_aproximada">Ubicación aproximada: tu posición puede estar a unos cientos de metros.</string>
+    <string name="sin_dato">—</string>
+
+    <!-- Fase 4: licencias de la ruta (RL-05) -->
+    <string name="ficha_licencias">Datos de la ruta: trazo-data (CC BY 4.0).</string>
+    <string name="ficha_licencias_con_trazado">Datos de la ruta: trazo-data (CC BY 4.0). Trazado: © colaboradores de OpenStreetMap (ODbL).</string>
+
+    <!-- Fase 4: permisos (RPM-02 a RPM-06) -->
+    <string name="ahora_no">Ahora no</string>
+    <string name="continuar">Continuar</string>
+    <string name="permitir">Permitir</string>
+    <string name="abrir_ajustes">Abrir ajustes</string>
+    <string name="permiso_ubicacion_titulo">Permiso de ubicación</string>
+    <string name="permiso_ubicacion_grabar">Trazo necesita tu ubicación precisa para grabar la ruta: distancia, desnivel y el trazado en el mapa. Solo se usa mientras grabas y no sale del móvil.</string>
+    <string name="permiso_ubicacion_mapa">Para mostrar en el mapa dónde estás. Solo se consulta al pulsar el botón y no sale del móvil.</string>
+    <string name="permiso_ubicacion_sos">Para incluir tus coordenadas en el mensaje de ayuda. Solo se consulta al pulsar SOS y solo se comparte con quien tú elijas.</string>
+    <string name="permiso_ubicacion_denegado_grabar">Sin permiso de ubicación no se puede grabar. Puedes seguir consultando rutas y mapas.</string>
+    <string name="permiso_ubicacion_permanente_titulo">Ubicación desactivada para Trazo</string>
+    <string name="permiso_ubicacion_permanente">Para grabar rutas, abre los ajustes de Trazo y, en Permisos → Ubicación, elige «Permitir solo mientras se usa la aplicación» con «Usar ubicación precisa».</string>
+    <string name="permiso_ubicacion_aproximada_titulo">Hace falta la ubicación precisa</string>
+    <string name="permiso_ubicacion_aproximada">Con la ubicación aproximada (a unos kilómetros) no se puede medir la ruta. Para grabar, permite la ubicación precisa. Mientras tanto puedes consultar rutas y mapas.</string>
+    <string name="permitir_precisa">Permitir precisa</string>
+    <string name="permiso_notificaciones_titulo">Permiso de notificaciones</string>
+    <string name="permiso_notificaciones_grabar">Mientras grabas, una notificación muestra la distancia y el tiempo, y te avisa si te sales de la ruta. Sin ella se graba igual.</string>
+    <string name="permiso_notificaciones_denegado">Se graba igual, pero no verás la notificación ni los avisos con la app cerrada.</string>
+    <string name="ubicacion_sistema_desactivada">Activa la ubicación del móvil para grabar la ruta.</string>
+    <string name="grabar_tarjeta_permiso">Para grabar, Trazo necesita tu ubicación precisa.</string>
+    <string name="grabar_sin_gps">Este móvil no tiene GPS: no se pueden grabar rutas, pero puedes consultarlas.</string>
+
+    <!-- Fase 4: grabación (RF-06, RF-07, RF-08) -->
+    <string name="grabar_calorias">Calorías</string>
+    <!-- «kcal» es una unidad (como «m» o «km»): no lleva plural. -->
+    <string name="formato_kcal" tools:ignore="PluralsCandidate">%1$d kcal</string>
+    <string name="grabar_sin_peso">Indica tu peso en Perfil para estimar las calorías.</string>
+    <string name="grabar_buscando_gps">Buscando señal GPS…</string>
+    <string name="grabar_guardada">Ruta guardada en Mis rutas.</string>
+    <string name="grabar_descartada">No se ha guardado la ruta: no se ha registrado ningún punto. Comprueba que tengas señal GPS.</string>
+    <string name="grabar_fuera_de_ruta">Te has alejado más de 100 m de la ruta.</string>
+    <string name="grabacion_nombre_por_defecto">Ruta del %1$s</string>
+    <string name="canal_grabacion">Grabación de rutas</string>
+    <string name="canal_grabacion_descripcion">Muestra la distancia y el tiempo mientras grabas.</string>
+    <string name="canal_avisos">Avisos de la ruta</string>
+    <string name="canal_avisos_descripcion">Te avisa si te sales de la ruta que sigues.</string>
+    <string name="notificacion_grabacion_texto">%1$s · %2$s</string>
+    <string name="aviso_fuera_de_ruta_titulo">Te has salido de la ruta</string>
+    <string name="aviso_fuera_de_ruta">Estás a %1$d m del trazado.</string>
+
+    <!-- Fase 4: SOS (RF-20) -->
+    <string name="sos">SOS</string>
+    <string name="sos_descripcion">SOS: enviar mi ubicación al contacto de emergencia</string>
+    <string name="sos_titulo">Pedir ayuda</string>
+    <string name="sos_dialogo_contacto">Se abrirá tu app de mensajes con tu ubicación para %1$s. Revisa el mensaje y envíalo. Si es una emergencia grave, llama al 112.</string>
+    <string name="sos_dialogo_sin_contacto">No tienes contacto de emergencia en Perfil: elige a quién enviar tu ubicación. Si es una emergencia grave, llama al 112.</string>
+    <string name="sos_enviar">Enviar ubicación</string>
+    <string name="sos_llamar_112">Llamar al 112</string>
+    <string name="sos_obteniendo">Obteniendo tu ubicación…</string>
+    <string name="sos_texto">SOS Trazo: necesito ayuda. Estoy en %1$s (±%2$d m, a las %3$s). Mapa: %4$s</string>
+    <string name="sos_texto_sin_ubicacion">SOS Trazo: necesito ayuda. No he podido obtener mi ubicación.</string>
+    <string name="sos_sin_ubicacion">Sin tu ubicación, el mensaje solo pide ayuda.</string>
+    <string name="sos_elegir_app">Enviar ubicación con…</string>
+    <string name="sos_sin_app">No hay ninguna app para enviar mensajes. Si es una emergencia, llama al 112.</string>
+
+    <!-- Fase 4: elevación de rutas importadas (RC-08) y catálogo -->
+    <plurals name="misrutas_elevacion_completada">
+        <item quantity="one">Desnivel calculado para %d ruta importada (Open-Meteo).</item>
+        <item quantity="other">Desnivel calculado para %d rutas importadas (Open-Meteo).</item>
+    </plurals>
+    <string name="explorar_actualizado">Catálogo actualizado.</string>
+    <string name="explorar_sin_red_actualizar">Sin conexión: no se puede actualizar el catálogo.</string>
 </resources>

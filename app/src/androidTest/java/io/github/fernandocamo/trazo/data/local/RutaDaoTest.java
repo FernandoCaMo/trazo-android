@@ -19,6 +19,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -179,5 +180,43 @@ public class RutaDaoTest {
         assertTrue(rutaDao.listar().isEmpty());
         assertEquals(0, DatabaseUtils.queryNumEntries(helper.getReadableDatabase(),
                 Contrato.Puntos.TABLA));
+    }
+
+    @Test
+    public void losTotalesDeLaGrabacionSeActualizanConCadaLote() {
+        long id = rutaDao.insertar(new Ruta(Ruta.SIN_ID, "En curso", Origen.GRABADA, null, 1_000, 0, 0, 0, 0, 0, null));
+        puntoDao.insertarLote(id, 0, puntos(PuntoDao.TAMANO_LOTE));
+        assertTrue(rutaDao.actualizarTotales(id, 60_000, 111.2, 9, 0, 0));
+        puntoDao.insertarLote(id, PuntoDao.TAMANO_LOTE, puntos(3));
+        assertTrue(rutaDao.actualizarTotales(id, 90_000, 150.5, 12, 1, 0));
+
+        Ruta r = rutaDao.obtener(id);
+        assertEquals(90_000, r.getDuracionMs());
+        assertEquals(150.5, r.getDistanciaM(), 1e-9);
+        assertEquals(12, r.getDesnivelPosM(), 1e-9);
+        assertEquals(1, r.getDesnivelNegM(), 1e-9);
+        assertEquals(PuntoDao.TAMANO_LOTE + 3, puntoDao.contar(id));
+    }
+
+    @Test
+    public void lasImportadasSinAltitudSeDetectanYSeCompletan() {
+        List<Punto> sinAltitud = new ArrayList<>();
+        for (int i = 0; i < 3; i++) sinAltitud.add(new Punto(37 + i * 0.001, -3.5, null, null, 0));
+        long importadaSin = rutaDao.insertarConPuntos(new Ruta(Ruta.SIN_ID, "GPX sin ele", Origen.IMPORTADA, null,
+                1_000, 0, 333, 0, 0, 0, null), sinAltitud);
+        rutaDao.insertarConPuntos(new Ruta(Ruta.SIN_ID, "GPX con ele", Origen.IMPORTADA, null,
+                1_000, 0, 333, 0, 0, 0, null), puntos(3));
+        rutaDao.insertarConPuntos(new Ruta(Ruta.SIN_ID, "Grabada sin ele", Origen.GRABADA, null,
+                1_000, 0, 333, 0, 0, 0, null), sinAltitud);
+
+        assertEquals(Collections.singletonList(importadaSin), puntoDao.rutasImportadasSinAltitud());
+
+        puntoDao.actualizarAltitudes(importadaSin, 0, Arrays.asList(700.0, 710.0, 705.0));
+        List<Punto> leidos = puntoDao.listarPorRuta(importadaSin);
+        assertEquals(700.0, leidos.get(0).getAltitud(), 1e-9);
+        assertEquals(705.0, leidos.get(2).getAltitud(), 1e-9);
+        assertTrue(rutaDao.actualizarDesnivel(importadaSin, 10, 5));
+        assertEquals(10, rutaDao.obtener(importadaSin).getDesnivelPosM(), 1e-9);
+        assertTrue(puntoDao.rutasImportadasSinAltitud().isEmpty());
     }
 }

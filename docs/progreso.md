@@ -1,5 +1,17 @@
 # Progreso de Trazo
 
+## 2026-12-15 · Tras la fase 6 · Preparar las pruebas en móviles reales
+- Hecho:
+  - PR #7 (fase 6) fusionado en `main`.
+  - APK de depuración generado en `docs/apk/trazo-debug.apk` y excluido de git (`/docs/apk/` en `.gitignore`).
+  - `docs/pruebas-movil-real.md`:
+    - Al principio, una **tabla de resultados** (prueba, móvil y versión de Android, ✔/✘, observaciones) con las pruebas 1 a 15.
+    - Nueva sección **0b**: instalar el APK en un segundo móvil sin cable (generarlo, pasar el archivo, permitir «instalar apps desconocidas», instalar, aviso de Play Protect y firma distinta).
+- Archivos clave: `.gitignore`, `docs/pruebas-movil-real.md`.
+- Cómo probarlo: `git check-ignore -v docs/apk/trazo-debug.apk` muestra la regla; instalar el APK en el segundo móvil siguiendo la sección 0b.
+- Pendiente / dudas: hacer las pruebas 1 a 15 en móviles reales y rellenar la tabla. Si salen fallos, se arreglan en la rama `fix-pruebas-reales`. No se empieza la fase 7.
+- Requisitos cubiertos: ninguno nuevo (preparación de las pruebas de RF-13 a RF-16, RF-21, RF-22, RS, RC-14 a RC-22).
+
 ## 2026-12-15 · Fase 6 · Bluetooth RFCOMM y etiquetas NFC
 - Hecho:
   - **Enviar y recibir rutas por Bluetooth clásico (RFCOMM)**, sin Internet:

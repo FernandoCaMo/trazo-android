@@ -1,5 +1,30 @@
 # Progreso de Trazo
 
+## 2026-12-15 · Fase 4 · Ajustes tras la revisión: cifras desde el trazado, Garganta Verde, RC-03
+- Hecho:
+  - **trazo-data**:
+    - Las 8 rutas con GPX toman distancia, desnivel (Open-Meteo, suavizado de 200 m y umbral de 10 m) y duración (MIDE) de su trazado. Por ejemplo, Cahorros pasa de 7,5 km/+350 m a 10,0 km/+450 m.
+    - **Garganta Verde** tiene GPX de la relación `route=foot` 10364032 (SL-A 118).
+    - El README explica el método y añade la atribución de Copernicus DEM.
+  - **App**:
+    - Las rutas importadas sin altitud calculan el desnivel con el mismo método (`CalculosRuta.desnivelModeloTerrenoM`, 3 tests nuevos). El Torcal importado da ahora una cifra coherente con el catálogo, en vez de +91 m.
+    - En una ruta sin trazado, «Seguir esta ruta» explica por qué y ofrece «Grabar sin seguir».
+    - **RC-03**: los trazados de las favoritas se descargan solo con Wi-Fi (`TRANSPORT_WIFI`). Se lanza al marcar una favorita y al abrir Explorar o cambiar la red; solo baja los que faltan o tienen más de 30 días.
+    - **RF-18** queda en la caché de lo ya visto (política de OSM).
+    - Borrados `DatosEjemplo.java` e `ic_mapa.xml`.
+- Archivos clave: `inalambrico/Conectividad.java` (`hayWifi`), `data/repo/CatalogoRepositorio.java` (`precargarTrazadosFavoritas`), `data/repo/Resultado.java`, `domain/CalculosRuta.java`, `ui/ficha/`, `ui/explorar/`, `docs/decisiones.md`, `docs/capturas/fase-4/fase4-30…31`; trazo-data `rutas.json`, `README.md`, `gpx/garganta-verde.gpx`.
+- Cómo probarlo:
+  - `./gradlew testDebugUnitTest` (57), `connectedDebugAndroidTest` (32) y `lintDebug` (0 errores; solo quedan los 6 avisos aceptados).
+  - Explorar → deslizar para actualizar → Garganta Verde muestra su trazado y 2,4 km / 70 m / 50 min. Cañón del río Bailón → «Seguir esta ruta» → explicación.
+  - RC-03 en el emulador:
+    1. Marcar Chíllar como favorita y borrar `files/trazados`.
+    2. Con solo datos móviles (`svc wifi disable`) no se descarga nada.
+    3. Al volver la Wi-Fi, logcat muestra `GET …/rio-chillar.gpx` → 200 y «Trazados de favoritas guardados con Wi-Fi: 1».
+- Pendiente / dudas:
+  1. **Sendero del río Borosa**: el trazado de OSM llega a unos 960 m (7,3 km), no a la Laguna de Valdeazores que cita la descripción. Además, «Difícil» y 2 h 10 min ya no casan. ¿Ajusto la descripción y la dificultad?
+  2. **El Pinsapar** es un descenso (+300/−910 m): el catálogo solo guarda la subida.
+- Requisitos cubiertos: RC-03 (Wi-Fi para los trazados de las favoritas), RF-18 (caché de lo visto, según la política de OSM), RC-08 (mismo cálculo de desnivel que el catálogo), RL-05.
+
 ## 2026-12-15 · Fase 4 · Ubicación y mapa: permisos, OSMDroid, GrabacionService, SOS, calorías y elevación
 - Hecho:
   - **PR #4 (fase 3) fusionado** tras comprobar que compilaba y pasaban los tests.

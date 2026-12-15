@@ -86,6 +86,19 @@
   - «Llamar al 112» usa `ACTION_DIAL`, que no necesita permiso: marca el número, pero llama el usuario.
 - **OSMDroid**: caché de teselas en `cacheDir/osmdroid` (el sistema la puede liberar; no ocupa almacenamiento del usuario) y User-Agent = id de la app (política de OSM). La atribución «© colaboradores de OpenStreetMap» va siempre visible sobre el mapa (RS-02, RL-03). El mapa reutiliza `marcador_mapa.xml`, el hueco de la fase 1. Sin nada que mostrar, se centra en Andalucía.
 - **Marcadores propios**: un pin verde con bandera para el inicio y un punto azul para «estás aquí». Con el icono por defecto de OSMDroid los dos eran iguales y no se distinguían.
-- **RF-18 (mapas sin conexión) aplazado**: la política de teselas de OpenStreetMap prohíbe la descarga masiva (prefetch) desde `tile.openstreetmap.org`. Para cumplirlo haría falta otro proveedor de teselas o paquetes offline (decisión de Fernando). Por ahora solo se usa la caché normal de lo ya visto.
+- **RF-18 (mapas sin conexión): solo la caché de lo ya visto** (decisión de Fernando). La política de teselas de OpenStreetMap prohíbe la descarga en bloque (prefetch) desde `tile.openstreetmap.org`, así que no hay botón de «descargar zona». OSMDroid guarda en su caché las teselas que el usuario ha visto, y en el monte se ven sin cobertura.
+- **RC-03: trazados de las favoritas solo con Wi-Fi** (`NetworkCapabilities.TRANSPORT_WIFI`, decisión de Fernando). Es lo que de verdad hace falta en el monte sin cobertura: el trazado para seguir la ruta y el aviso de desvío. Pesa unos 10 KB por ruta.
+  - **Por qué solo con Wi-Fi**: es una descarga que el usuario no ha pedido en ese momento, y no debe gastar sus datos móviles.
+  - **Cuándo se descarga**:
+    - Al marcar una favorita.
+    - Al abrir Explorar.
+    - Cada vez que cambia la red con Explorar abierto (p. ej. al llegar a casa).
+    - Solo se bajan los que faltan o tienen más de 30 días. Si se pierde la Wi-Fi a mitad, se para.
+  - **Lo que hace el usuario sigue igual**: abrir una ficha descarga su trazado con cualquier red, porque lo ha pedido él.
 - Los avisos (`Snackbar`) duran `LENGTH_LONG` y en Mis rutas se anclan encima del botón «Importar GPX», que si no los tapaba.
 - En horizontal, las cifras de Grabar bajan a 28 sp (el mínimo de RNF-05) y los botones grandes a 52 dp, para que las dos filas quepan sin desplazar.
+- **Cifras del catálogo desde el trazado** (decisión de Fernando): en las rutas con GPX, `rutas.json` usa la distancia del trazado, su desnivel y una duración MIDE calculada con ambos. Si se cambian la distancia y el desnivel, la duración antigua dejaba de cuadrar (Borosa: 7 h para 7 km). En las lineales las cifras son de ida; la descripción de Chíllar lo dice.
+- **Desnivel con altitudes de un modelo de terreno**: Open-Meteo da celdas de 90 m, y en cañones y cortados mezcla el fondo y las paredes. Por eso se suaviza con una media de 200 m a lo largo de la ruta y solo se suman cambios de 10 m o más. Sumando cada diferencia, Los Cahorros salían +961 m en vez de +450 m. Se usa el mismo método en trazo-data y en la app (`CalculosRuta.desnivelModeloTerrenoM`, para rutas importadas sin altitud). Las altitudes del GPS siguen con `AcumuladorRuta`.
+- **Garganta Verde** se incluye aunque en OSM sea `route=foot` y no `route=hiking` (decisión de Fernando): es un sendero señalizado (SL-A 118).
+- **Rutas sin trazado**: la ficha solo marca el inicio. «Seguir esta ruta» explica que no hay trazado y ofrece «Grabar sin seguir», porque sin trazado no hay aviso de desvío.
+- `DatosEjemplo.java` e `ic_mapa.xml` se borran (decisión de Fernando): ya no los usaba nada.

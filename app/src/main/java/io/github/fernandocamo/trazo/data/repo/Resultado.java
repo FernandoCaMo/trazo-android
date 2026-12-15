@@ -12,4 +12,15 @@ public interface Resultado<T> {
 
     /** Algo ha fallado. El detalle ya está en el Log (solo en debug); la interfaz da un mensaje claro. */
     void error();
+
+    /** Para tareas de fondo cuyo resultado no cambia la pantalla (p. ej. guardar trazados con Wi-Fi). */
+    static <T> Resultado<T> ignorar() {
+        return new Resultado<>() {
+            @Override
+            public void exito(@Nullable T valor) { }
+
+            @Override
+            public void error() { }
+        };
+    }
 }

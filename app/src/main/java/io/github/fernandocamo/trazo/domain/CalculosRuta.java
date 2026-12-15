@@ -1,5 +1,6 @@
 package io.github.fernandocamo.trazo.domain;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** Cálculos sobre rutas: distancia, desnivel, duración y ritmo. Java puro (se prueba con JUnit). */
@@ -62,6 +63,54 @@ public final class CalculosRuta {
                 else bajada -= diferencia;
             }
             anterior = alt;
+        }
+        return new double[]{subida, bajada};
+    }
+
+    /** Ventana (m a lo largo de la ruta) para suavizar altitudes de un modelo de terreno. */
+    public static final double VENTANA_SUAVIZADO_M = 200;
+    /** Cambio mínimo de altitud (m) para sumar desnivel con altitudes de un modelo de terreno. */
+    public static final double UMBRAL_DESNIVEL_TERRENO_M = 10;
+
+    /**
+     * Desnivel {positivo, negativo} con altitudes de un modelo de terreno (Open-Meteo, 90 m de
+     * celda). En cañones y cortados el modelo mezcla fondo y paredes, y sumar cada diferencia daba
+     * 2 o 3 veces el desnivel real. Por eso se suaviza con la media de las altitudes a menos de
+     * 100 m (por delante y por detrás) y solo se suman cambios de 10 m o más. Es el mismo método
+     * que da las cifras del catálogo en trazo-data.
+     */
+    public static double[] desnivelModeloTerrenoM(List<Punto> puntos) {
+        List<double[]> perfil = new ArrayList<>(); // {distancia acumulada, altitud}
+        double acumulada = 0;
+        Punto anterior = null;
+        for (Punto p : puntos) {
+            if (anterior != null) {
+                acumulada += distanciaM(anterior.getLat(), anterior.getLon(), p.getLat(), p.getLon());
+            }
+            anterior = p;
+            if (p.getAltitud() != null) perfil.add(new double[]{acumulada, p.getAltitud()});
+        }
+        if (perfil.size() < 2) return new double[]{0, 0};
+        double mitad = VENTANA_SUAVIZADO_M / 2;
+        double subida = 0;
+        double bajada = 0;
+        Double referencia = null;
+        int desde = 0;
+        int hasta = 0; // ventana [desde, hasta) de puntos a menos de «mitad» metros
+        double suma = 0;
+        for (double[] actual : perfil) {
+            while (hasta < perfil.size() && perfil.get(hasta)[0] <= actual[0] + mitad) suma += perfil.get(hasta++)[1];
+            while (perfil.get(desde)[0] < actual[0] - mitad) suma -= perfil.get(desde++)[1];
+            double suavizada = suma / (hasta - desde);
+            if (referencia == null) {
+                referencia = suavizada;
+            } else if (suavizada - referencia >= UMBRAL_DESNIVEL_TERRENO_M) {
+                subida += suavizada - referencia;
+                referencia = suavizada;
+            } else if (referencia - suavizada >= UMBRAL_DESNIVEL_TERRENO_M) {
+                bajada += referencia - suavizada;
+                referencia = suavizada;
+            }
         }
         return new double[]{subida, bajada};
     }

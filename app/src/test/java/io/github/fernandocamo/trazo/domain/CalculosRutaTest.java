@@ -1,9 +1,12 @@
 package io.github.fernandocamo.trazo.domain;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -96,5 +99,44 @@ public class CalculosRutaTest {
     @Test
     public void sinTrazadoLaDistanciaEsInfinita() {
         assertEquals(Double.MAX_VALUE, CalculosRuta.distanciaATrazadoM(37, -3.5, java.util.Collections.emptyList()), 0);
+    }
+
+    /** Puntos cada 25 m hacia el norte con las altitudes dadas. */
+    private static List<Punto> perfil(double... alturas) {
+        List<Punto> puntos = new ArrayList<>();
+        for (int i = 0; i < alturas.length; i++) {
+            puntos.add(new Punto(37 + i * 25 / 111_195.0, -3.5, alturas[i], null, i * 1000L));
+        }
+        return puntos;
+    }
+
+    @Test
+    public void elDesnivelDelModeloDeTerrenoIgnoraLosPicosDeUnaCelda() {
+        // Fondo de un cañón a 800 m; el modelo «salta» a la pared (+40 m) en puntos sueltos.
+        double[] alturas = new double[40];
+        for (int i = 0; i < alturas.length; i++) alturas[i] = (i % 6 == 3) ? 840 : 800;
+        double[] desnivel = CalculosRuta.desnivelModeloTerrenoM(perfil(alturas));
+        assertEquals(0, desnivel[0], 0.001);
+        assertEquals(0, desnivel[1], 0.001);
+        // Sumando cada diferencia salían más de 200 m de subida.
+        assertTrue(CalculosRuta.desnivelM(perfil(alturas))[0] > 200);
+    }
+
+    @Test
+    public void elDesnivelDelModeloDeTerrenoMideUnaSubidaSostenida() {
+        // 1 km subiendo 100 m de forma regular (4 m cada 25 m) y luego 1 km llano.
+        double[] alturas = new double[81];
+        for (int i = 0; i < alturas.length; i++) alturas[i] = 700 + Math.min(i, 25) * 4;
+        double[] desnivel = CalculosRuta.desnivelModeloTerrenoM(perfil(alturas));
+        assertEquals(100, desnivel[0], 12); // el umbral de 10 m puede dejar el último tramo sin sumar
+        assertEquals(0, desnivel[1], 0.001);
+    }
+
+    @Test
+    public void elDesnivelDelModeloDeTerrenoSinAltitudesEsCero() {
+        List<Punto> sinAltitud = new ArrayList<>();
+        sinAltitud.add(new Punto(37, -3.5, null, null, 0));
+        sinAltitud.add(new Punto(37.001, -3.5, null, null, 1000));
+        assertArrayEquals(new double[]{0, 0}, CalculosRuta.desnivelModeloTerrenoM(sinAltitud), 0.001);
     }
 }

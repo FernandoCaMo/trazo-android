@@ -148,6 +148,8 @@ public class FichaViewModel extends AndroidViewModel {
                 boolean valor = Boolean.TRUE.equals(es);
                 favorita.postValue(valor);
                 aviso.postValue(new Evento<>(valor ? R.string.ficha_favorita_anadida : R.string.ficha_favorita_quitada));
+                // RC-03: con Wi-Fi, su trazado queda guardado para el monte.
+                if (valor) repositorio.precargarTrazadosFavoritas(Resultado.ignorar());
             }
 
             @Override

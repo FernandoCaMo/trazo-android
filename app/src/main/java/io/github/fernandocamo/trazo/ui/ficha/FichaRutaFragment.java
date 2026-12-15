@@ -16,6 +16,7 @@ import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.google.android.material.color.MaterialColors;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import org.osmdroid.util.GeoPoint;
 import org.osmdroid.views.overlay.Marker;
@@ -183,9 +184,23 @@ public class FichaRutaFragment extends Fragment {
      * de Explorar), pero pasando la ruta que se quiere seguir.
      */
     private void seguirRuta() {
+        if (rutaMostrada != null && rutaMostrada.getGpxUrl() == null) {
+            // Sin trazado no hay nada que seguir ni desvío que avisar: se explica y se ofrece grabar.
+            new MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.ficha_sin_trazado_titulo)
+                    .setMessage(R.string.ficha_sin_trazado_mensaje)
+                    .setPositiveButton(R.string.ficha_grabar_sin_seguir, (d, b) -> irAGrabar(null))
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+            return;
+        }
+        irAGrabar(requireArguments().getString(ARG_ID_REMOTO));
+    }
+
+    private void irAGrabar(@Nullable String idRutaSeguida) {
         NavController nav = NavHostFragment.findNavController(this);
         Bundle args = new Bundle();
-        args.putString(GrabarFragment.ARG_ID_RUTA_SEGUIDA, requireArguments().getString(ARG_ID_REMOTO));
+        if (idRutaSeguida != null) args.putString(GrabarFragment.ARG_ID_RUTA_SEGUIDA, idRutaSeguida);
         NavOptions opciones = new NavOptions.Builder()
                 .setLaunchSingleTop(true)
                 .setPopUpTo(nav.getGraph().getStartDestinationId(), false, true)

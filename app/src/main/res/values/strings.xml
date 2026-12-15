@@ -180,6 +180,9 @@
     <string name="mapa_estas_aqui">Estás aquí</string>
     <string name="mapa_trazado_no_disponible">Trazado no disponible sin conexión</string>
     <string name="mapa_sin_trazado">Sin trazado: solo se marca el inicio</string>
+    <string name="ficha_sin_trazado_titulo">Esta ruta no tiene trazado</string>
+    <string name="ficha_sin_trazado_mensaje">No está en OpenStreetMap, así que Trazo no puede dibujarla ni avisarte si te sales del camino. Puedes grabar tu recorrido igualmente: en la ficha tienes el punto de inicio.</string>
+    <string name="ficha_grabar_sin_seguir">Grabar sin seguir</string>
     <string name="mapa_buscando_posicion">Buscando tu posición…</string>
     <string name="mapa_posicion_no_disponible">No se ha podido obtener tu posición. Comprueba que la ubicación del móvil esté activada.</string>
     <string name="mapa_posicion_denegada">Sin permiso de ubicación, el mapa se muestra sin tu posición.</string>

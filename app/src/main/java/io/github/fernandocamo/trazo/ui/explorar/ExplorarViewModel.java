@@ -84,6 +84,11 @@ public class ExplorarViewModel extends AndroidViewModel {
      * Descarga el catálogo de trazo-data si hace falta. Mientras, la lista sigue mostrando lo
      * guardado («primero local»); al terminar se vuelve a buscar.
      */
+    /** RC-03: con Wi-Fi, guarda los trazados de las favoritas para usarlos sin cobertura. */
+    public void precargarTrazadosFavoritas() {
+        repositorio.precargarTrazadosFavoritas(Resultado.ignorar());
+    }
+
     public void sincronizar(boolean forzar) {
         if (Boolean.TRUE.equals(descargando.getValue())) return;
         descargando.setValue(true);

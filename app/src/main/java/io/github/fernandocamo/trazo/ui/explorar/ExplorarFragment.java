@@ -86,7 +86,10 @@ public class ExplorarFragment extends Fragment {
         binding.deslizarActualizar.setOnRefreshListener(() -> viewModel.sincronizar(true));
         // En cada cambio de conectividad: con red se descarga el catálogo si hace falta (por
         // ejemplo, la primera vez); sin red el repositorio responde SIN_RED y la pantalla vacía lo explica.
-        viewModel.getHayRed().observe(getViewLifecycleOwner(), hayRed -> viewModel.sincronizar(false));
+        viewModel.getHayRed().observe(getViewLifecycleOwner(), hayRed -> {
+            viewModel.sincronizar(false);
+            if (Boolean.TRUE.equals(hayRed)) viewModel.precargarTrazadosFavoritas(); // solo actúa con Wi-Fi
+        });
         viewModel.getAviso().observe(getViewLifecycleOwner(), evento -> {
             Integer texto = evento.consumir();
             if (texto != null) Avisos.mostrar(this, texto);

@@ -207,7 +207,7 @@ public final class RutasRepositorio {
                                     pedirTramo(id, puntos, siguiente, pendientes, hechas, alTerminar);
                                     return;
                                 }
-                                double[] desnivel = CalculosRuta.desnivelM(puntoDao.listarPorRuta(id));
+                                double[] desnivel = CalculosRuta.desnivelModeloTerrenoM(puntoDao.listarPorRuta(id));
                                 rutaDao.actualizarDesnivel(id, desnivel[0], desnivel[1]);
                                 elevarSiguiente(pendientes, hechas + 1, alTerminar);
                             } catch (RuntimeException e) {

@@ -11,6 +11,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -81,6 +82,8 @@ public final class CatalogoRepositorio {
     private final Conectividad conectividad;
     /** Evita dos descargas a la vez (por ejemplo, al volver la red mientras se abre Explorar). */
     private final AtomicBoolean descargando = new AtomicBoolean(false);
+    /** Solo una precarga de trazados de favoritas a la vez. */
+    private final AtomicBoolean precargando = new AtomicBoolean(false);
 
     private final File carpetaTrazados;
 
@@ -203,11 +206,9 @@ public final class CatalogoRepositorio {
             resultado.exito(Collections.emptyList());
             return;
         }
-        // El id ya está validado como [a-z0-9-] en el Mapeador: es un nombre de archivo seguro.
-        File archivo = new File(carpetaTrazados, ruta.getIdRemoto() + ".gpx");
+        File archivo = archivoTrazado(ruta);
         EjecutorBD.ejecutar(() -> {
-            boolean caducado = System.currentTimeMillis() - archivo.lastModified() > VALIDEZ_TRAZADO_MS;
-            if (archivo.exists() && (!caducado || !conectividad.hayRed())) {
+            if (archivo.exists() && (!necesitaDescarga(archivo) || !conectividad.hayRed())) {
                 List<Punto> puntos = leerTrazado(archivo);
                 if (puntos != null) {
                     resultado.exito(puntos);
@@ -218,35 +219,97 @@ public final class CatalogoRepositorio {
                 resultado.error();
                 return;
             }
-            api.descargarGpx(url).enqueue(new Callback<>() {
-                @Override
-                public void onResponse(@NonNull Call<ResponseBody> llamada, @NonNull Response<ResponseBody> respuesta) {
-                    // Callback en un hilo de OkHttp: escribir y leer el archivo aquí no bloquea la interfaz.
-                    try (ResponseBody cuerpo = respuesta.body()) {
-                        if (!respuesta.isSuccessful() || cuerpo == null) {
-                            Registro.aviso("GPX: HTTP " + respuesta.code());
-                            resultado.error();
-                            return;
-                        }
-                        guardarTrazado(cuerpo, archivo);
-                        List<Punto> puntos = leerTrazado(archivo);
-                        if (puntos == null) resultado.error();
-                        else resultado.exito(puntos);
-                    } catch (IOException e) {
-                        Registro.error("Error al guardar el GPX de " + ruta.getIdRemoto(), e);
-                        resultado.error();
-                    }
-                }
+            descargarTrazado(ruta, archivo, resultado);
+        });
+    }
 
-                @Override
-                public void onFailure(@NonNull Call<ResponseBody> llamada, @NonNull Throwable t) {
-                    Registro.error("Error al descargar el GPX (" + ErrorRed.de(t) + ")", t);
-                    // Sin red al final: mejor el trazado viejo que ninguno.
-                    List<Punto> viejo = archivo.exists() ? leerTrazado(archivo) : null;
-                    if (viejo != null) resultado.exito(viejo);
-                    else resultado.error();
+    private File archivoTrazado(RutaCatalogo ruta) {
+        // El id ya está validado como [a-z0-9-] en el Mapeador: es un nombre de archivo seguro.
+        return new File(carpetaTrazados, ruta.getIdRemoto() + ".gpx");
+    }
+
+    private static boolean necesitaDescarga(File archivo) {
+        return !archivo.exists() || System.currentTimeMillis() - archivo.lastModified() > VALIDEZ_TRAZADO_MS;
+    }
+
+    private void descargarTrazado(RutaCatalogo ruta, File archivo, Resultado<List<Punto>> resultado) {
+        api.descargarGpx(ruta.getGpxUrl()).enqueue(new Callback<>() {
+            @Override
+            public void onResponse(@NonNull Call<ResponseBody> llamada, @NonNull Response<ResponseBody> respuesta) {
+                // Callback en un hilo de OkHttp: escribir y leer el archivo aquí no bloquea la interfaz.
+                try (ResponseBody cuerpo = respuesta.body()) {
+                    if (!respuesta.isSuccessful() || cuerpo == null) {
+                        Registro.aviso("GPX: HTTP " + respuesta.code());
+                        resultado.error();
+                        return;
+                    }
+                    guardarTrazado(cuerpo, archivo);
+                    List<Punto> puntos = leerTrazado(archivo);
+                    if (puntos == null) resultado.error();
+                    else resultado.exito(puntos);
+                } catch (IOException e) {
+                    Registro.error("Error al guardar el GPX de " + ruta.getIdRemoto(), e);
+                    resultado.error();
                 }
-            });
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ResponseBody> llamada, @NonNull Throwable t) {
+                Registro.error("Error al descargar el GPX (" + ErrorRed.de(t) + ")", t);
+                // Sin red al final: mejor el trazado viejo que ninguno.
+                List<Punto> viejo = archivo.exists() ? leerTrazado(archivo) : null;
+                if (viejo != null) resultado.exito(viejo);
+                else resultado.error();
+            }
+        });
+    }
+
+    /**
+     * RC-03: descarga los trazados de las rutas favoritas que falten o estén caducados, para tenerlos
+     * en el monte sin cobertura. Solo con Wi-Fi: es una descarga que el usuario no ha pedido en ese
+     * momento. Las descargas van una detrás de otra (cada una con {@code enqueue}) y responde con
+     * cuántas se han guardado.
+     */
+    public void precargarTrazadosFavoritas(Resultado<Integer> resultado) {
+        if (!conectividad.hayWifi() || !precargando.compareAndSet(false, true)) {
+            resultado.exito(0);
+            return;
+        }
+        EjecutorBD.ejecutar(() -> {
+            List<RutaCatalogo> pendientes = new ArrayList<>();
+            try {
+                FiltroCatalogo favoritas = new FiltroCatalogo();
+                favoritas.setSoloFavoritas(true);
+                for (RutaCatalogo r : catalogoDao.buscar(favoritas)) {
+                    if (r.getGpxUrl() != null && necesitaDescarga(archivoTrazado(r))) pendientes.add(r);
+                }
+            } catch (RuntimeException e) {
+                Registro.error("Error al leer las favoritas", e);
+            }
+            precargarSiguiente(pendientes, 0, 0, resultado);
+        });
+    }
+
+    private void precargarSiguiente(List<RutaCatalogo> pendientes, int indice, int guardados,
+                                    Resultado<Integer> resultado) {
+        // Si se pierde la Wi-Fi a mitad (por ejemplo, al salir de casa), se para.
+        if (indice >= pendientes.size() || !conectividad.hayWifi()) {
+            precargando.set(false);
+            if (guardados > 0) Registro.info("Trazados de favoritas guardados con Wi-Fi: " + guardados);
+            resultado.exito(guardados);
+            return;
+        }
+        RutaCatalogo ruta = pendientes.get(indice);
+        descargarTrazado(ruta, archivoTrazado(ruta), new Resultado<>() {
+            @Override
+            public void exito(@Nullable List<Punto> puntos) {
+                precargarSiguiente(pendientes, indice + 1, guardados + 1, resultado);
+            }
+
+            @Override
+            public void error() {
+                precargarSiguiente(pendientes, indice + 1, guardados, resultado);
+            }
         });
     }
 

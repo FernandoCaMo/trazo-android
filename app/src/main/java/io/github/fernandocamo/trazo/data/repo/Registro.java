@@ -11,6 +11,11 @@ public final class Registro {
 
     private Registro() { }
 
+    /** Trazas de funcionamiento (p. ej. registrar y liberar sensores), para comprobarlo con logcat. */
+    public static void info(String mensaje) {
+        if (BuildConfig.DEBUG) Log.i(ETIQUETA, mensaje);
+    }
+
     public static void aviso(String mensaje) {
         if (BuildConfig.DEBUG) Log.w(ETIQUETA, mensaje);
     }

@@ -2,6 +2,7 @@
     <dimen name="margen_pantalla">16dp</dimen>
     <dimen name="separacion">8dp</dimen>
     <dimen name="tactil_minimo">48dp</dimen>
+    <dimen name="tamano_brujula">240dp</dimen>
     <dimen name="boton_grande">64dp</dimen>
     <!-- Hueco al final de una lista para que el botón flotante no tape la última tarjeta -->
     <dimen name="espacio_boton_flotante">88dp</dimen>

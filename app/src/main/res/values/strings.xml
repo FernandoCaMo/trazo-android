@@ -112,6 +112,8 @@
     <string name="grabar_ritmo">Ritmo (min/km)</string>
     <string name="grabar_desnivel">Desnivel +</string>
     <string name="grabar_pasos">Pasos</string>
+    <string name="grabar_pasos_estimados">Pasos (estimados)</string>
+    <string name="grabar_volver_inicio">Volver al inicio</string>
     <string name="grabar_iniciar">Iniciar</string>
     <string name="grabar_pausar">Pausar</string>
     <string name="grabar_reanudar">Reanudar</string>
@@ -211,6 +213,9 @@
     <string name="permiso_notificaciones_titulo">Permiso de notificaciones</string>
     <string name="permiso_notificaciones_grabar">Mientras grabas, una notificación muestra la distancia y el tiempo, y te avisa si te sales de la ruta. Sin ella se graba igual.</string>
     <string name="permiso_notificaciones_denegado">Se graba igual, pero no verás la notificación ni los avisos con la app cerrada.</string>
+    <string name="permiso_actividad_titulo">Permiso de actividad física</string>
+    <string name="permiso_actividad_grabar">Con él, Trazo usa el podómetro del móvil para contar tus pasos, gastando muy poca batería. Sin él, los pasos se estiman con el acelerómetro.</string>
+    <string name="permiso_actividad_denegado">Se graba igual; los pasos se estimarán con el acelerómetro.</string>
     <string name="ubicacion_sistema_desactivada">Activa la ubicación del móvil para grabar la ruta.</string>
     <string name="grabar_tarjeta_permiso">Para grabar, Trazo necesita tu ubicación precisa.</string>
     <string name="grabar_sin_gps">Este móvil no tiene GPS: no se pueden grabar rutas, pero puedes consultarlas.</string>
@@ -255,4 +260,31 @@
     </plurals>
     <string name="explorar_actualizado">Catálogo actualizado.</string>
     <string name="explorar_sin_red_actualizar">Sin conexión: no se puede actualizar el catálogo.</string>
+
+    <!-- Fase 5: brújula «Volver al inicio» (RF-14) -->
+    <string name="brujula_titulo">Volver al inicio</string>
+    <string name="brujula_distancia">%1$s hasta el inicio</string>
+    <string name="brujula_direccion">Hacia el %1$s · rumbo %2$d°</string>
+    <string name="brujula_de_frente">Sigue recto</string>
+    <string name="brujula_derecha">Gira %1$d° a la derecha</string>
+    <string name="brujula_izquierda">Gira %1$d° a la izquierda</string>
+    <string name="brujula_media_vuelta">Date la vuelta</string>
+    <string name="brujula_llegada">Estás en el punto de inicio.</string>
+    <string name="brujula_consejo">Sujeta el móvil plano, con la pantalla hacia arriba.</string>
+    <string name="brujula_calibrar">La brújula no es fiable ahora mismo: aléjate de objetos metálicos y mueve el móvil dibujando un ocho en el aire.</string>
+    <string name="brujula_sin_sensor">Tu móvil no tiene brújula. El inicio está hacia el %1$s: oriéntate con el mapa o con el sol.</string>
+    <string name="brujula_sin_grabacion">Inicia una grabación: la brújula te lleva de vuelta al punto donde empezaste.</string>
+    <string name="brujula_sin_posicion">Esperando la posición GPS…</string>
+    <string name="brujula_posicion_pausada">Grabación en pausa: la distancia es la del último punto grabado.</string>
+    <string name="desc_brujula">El inicio está a %1$s, hacia el %2$s. %3$s</string>
+    <string-array name="puntos_cardinales">
+        <item>norte</item>
+        <item>noreste</item>
+        <item>este</item>
+        <item>sureste</item>
+        <item>sur</item>
+        <item>suroeste</item>
+        <item>oeste</item>
+        <item>noroeste</item>
+    </string-array>
 </resources>

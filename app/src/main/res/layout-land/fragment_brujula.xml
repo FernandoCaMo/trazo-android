@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Volver al inicio» en horizontal: la esfera a la izquierda y los textos a la derecha. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:baselineAligned="false"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="@dimen/margen_pantalla">
+
+    <FrameLayout
+        android:id="@+id/contenedor_flecha"
+        android:layout_width="@dimen/tamano_brujula"
+        android:layout_height="@dimen/tamano_brujula"
+        android:layout_marginEnd="@dimen/margen_pantalla"
+        android:background="@drawable/fondo_brujula"
+        android:focusable="true">
+
+        <ImageView
+            android:id="@+id/imagen_flecha"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:padding="40dp"
+            android:src="@drawable/ic_navegacion"
+            app:tint="?attr/colorPrimary" />
+    </FrameLayout>
+
+    <ScrollView
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <!-- RS-10: aviso de calibración del magnetómetro. -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/tarjeta_calibracion"
+                style="@style/Widget.Material3.CardView.Filled"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/margen_pantalla"
+                android:visibility="gone"
+                app:cardBackgroundColor="?attr/colorTertiaryContainer"
+                tools:visibility="visible">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
+                    android:padding="@dimen/margen_pantalla"
+                    android:text="@string/brujula_calibrar"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:textColor="?attr/colorOnTertiaryContainer" />
+            </com.google.android.material.card.MaterialCardView>
+            <TextView
+                android:id="@+id/texto_distancia"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margen_pantalla"
+                android:gravity="center"
+                android:textAppearance="?attr/textAppearanceHeadlineMedium"
+                android:textSize="@dimen/texto_cifra_grabacion"
+                tools:text="350 m hasta el inicio" />
+
+            <TextView
+                android:id="@+id/texto_giro"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/separacion"
+                android:gravity="center"
+                android:textAppearance="?attr/textAppearanceTitleLarge"
+                android:textColor="?attr/colorPrimary"
+                tools:text="Gira 30° a la derecha" />
+
+            <TextView
+                android:id="@+id/texto_direccion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/separacion"
+                android:gravity="center"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="Hacia el noreste · rumbo 45°" />
+
+            <TextView
+                android:id="@+id/texto_estado"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margen_pantalla"
+                android:accessibilityLiveRegion="polite"
+                android:gravity="center"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                tools:text="@string/brujula_consejo" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

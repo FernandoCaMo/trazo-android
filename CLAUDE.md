@@ -118,8 +118,9 @@ CREATE TABLE meteo_cache (
 3. **Nunca `DROP TABLE` en `onUpgrade()`**: migraciones con `ALTER TABLE` por versión (`if (vieja < 2) …`).
 4. Cerrar siempre `Cursor` (try-with-resources). Una única instancia de `TrazoDBHelper` (Singleton).
 5. **Nada de red ni BD en el hilo principal.** Retrofit con `enqueue`; BD en `ExecutorService`.
-6. **Todos los sensores se registran en `onResume` y se liberan en `onPause`** (salvo el podómetro, que vive en el
-   servicio de grabación y se libera en `onDestroy` del servicio). La ubicación se pide solo mientras se graba o se
+6. **Los sensores de pantalla (brújula, luz) se registran en `onResume` y se liberan en `onPause`. Los que usa la
+   grabación (podómetro, acelerómetro de pasos estimados y barómetro) viven en `GrabacionService`: se registran al
+   iniciar o reanudar y se liberan al pausar, al finalizar y en `onDestroy`.** La ubicación se pide solo mientras se graba o se
    muestra la posición; al pausar se llama a `removeLocationUpdates`.
 7. **Permisos**: cada permiso peligroso se pide justo cuando el usuario usa la función (`ActivityResultContracts`),
    con explicación previa si `shouldShowRequestPermissionRationale` y **una alternativa si se deniega** (nunca

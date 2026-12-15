@@ -25,7 +25,15 @@
         android:name="io.github.fernandocamo.trazo.ui.grabar.GrabarFragment"
         android:label="@string/pestana_grabar">
         <argument android:name="idRutaSeguida" app:argType="string" app:nullable="true" android:defaultValue="@null" />
+        <action
+            android:id="@+id/action_grabar_a_brujula"
+            app:destination="@id/brujulaFragment" />
     </fragment>
+
+    <!-- RF-14: «Volver al inicio» con la brújula. -->
+    <fragment android:id="@+id/brujulaFragment"
+        android:name="io.github.fernandocamo.trazo.ui.brujula.BrujulaFragment"
+        android:label="@string/brujula_titulo" />
 
     <fragment android:id="@+id/misRutasFragment"
         android:name="io.github.fernandocamo.trazo.ui.misrutas.MisRutasFragment"

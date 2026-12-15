@@ -4,4 +4,6 @@
     <dimen name="texto_cifra_grabacion">28sp</dimen>
     <!-- Y los botones de Iniciar/Pausar/Finalizar, algo más bajos (siguen por encima de los 48 dp táctiles). -->
     <dimen name="boton_grande">52dp</dimen>
+    <!-- La esfera de la brújula cabe en la altura de la pantalla girada. -->
+    <dimen name="tamano_brujula">200dp</dimen>
 </resources>

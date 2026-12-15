@@ -20,6 +20,7 @@ import io.github.fernandocamo.trazo.domain.EstadoGrabacion;
 import io.github.fernandocamo.trazo.domain.Perfil;
 import io.github.fernandocamo.trazo.domain.Punto;
 import io.github.fernandocamo.trazo.domain.RutaCatalogo;
+import io.github.fernandocamo.trazo.sensores.Podometro;
 import io.github.fernandocamo.trazo.servicio.GrabacionEnCurso;
 import io.github.fernandocamo.trazo.servicio.GrabacionService;
 import io.github.fernandocamo.trazo.ui.comun.Evento;
@@ -44,6 +45,7 @@ public class GrabarViewModel extends AndroidViewModel {
     public LiveData<EstadisticasGrabacion> getEstadisticas() { return grabacion.getEstadisticas(); }
     public LiveData<List<Punto>> getTrack() { return grabacion.getTrack(); }
     public LiveData<Boolean> getFueraDeRuta() { return grabacion.getFueraDeRuta(); }
+    public LiveData<Podometro.Fuente> getFuentePasos() { return grabacion.getFuentePasos(); }
     public LiveData<Evento<Long>> getTerminada() { return grabacion.getTerminada(); }
     public LiveData<RutaCatalogo> getRutaSeguida() { return rutaSeguida; }
     public LiveData<List<Punto>> getTrazadoSeguido() { return trazadoSeguido; }

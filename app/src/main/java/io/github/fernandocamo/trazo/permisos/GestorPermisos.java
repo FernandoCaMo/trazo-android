@@ -1,6 +1,7 @@
 package io.github.fernandocamo.trazo.permisos;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
@@ -69,18 +70,20 @@ public final class GestorPermisos {
 
     private final Fragment fragment;
     private final ActivityResultLauncher<String[]> lanzadorUbicacion;
-    private final ActivityResultLauncher<String> lanzadorNotificaciones;
+    /** Permisos sueltos (notificaciones, actividad física): uno cada vez. */
+    private final ActivityResultLauncher<String> lanzadorSimple;
     private final ActivityResultLauncher<IntentSenderRequest> lanzadorAjustesUbicacion;
     @Nullable private AlResponder pendienteUbicacion;
-    @Nullable private AlResponder pendienteNotificaciones;
+    @Nullable private AlResponder pendienteSimple;
+    @Nullable private String permisoSimple;
     @Nullable private AlResponder pendienteAjustes;
 
     public GestorPermisos(Fragment fragment) {
         this.fragment = fragment;
         lanzadorUbicacion = fragment.registerForActivityResult(
                 new ActivityResultContracts.RequestMultiplePermissions(), this::alResponderUbicacion);
-        lanzadorNotificaciones = fragment.registerForActivityResult(
-                new ActivityResultContracts.RequestPermission(), this::alResponderNotificaciones);
+        lanzadorSimple = fragment.registerForActivityResult(
+                new ActivityResultContracts.RequestPermission(), this::alResponderSimple);
         lanzadorAjustesUbicacion = fragment.registerForActivityResult(
                 new ActivityResultContracts.StartIntentSenderForResult(), r -> {
                     AlResponder pendiente = pendienteAjustes;
@@ -151,39 +154,48 @@ public final class GestorPermisos {
         if (pendiente != null) pendiente.alResponder(r);
     }
 
-    // ---------------------------------------------------------------- Notificaciones
+    // ---------------------------------------------------------------- Notificaciones y actividad física
 
     /** POST_NOTIFICATIONS solo existe desde Android 13: antes se considera concedido. */
+    @SuppressLint("InlinedApi") // pedirSimple comprueba la versión antes de usar el permiso
     public void pedirNotificaciones(@StringRes int explicacion, AlResponder alResponder) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
-                || concedido(fragment.requireContext(), Manifest.permission.POST_NOTIFICATIONS)) {
+        pedirSimple(Manifest.permission.POST_NOTIFICATIONS, Build.VERSION_CODES.TIRAMISU,
+                R.string.permiso_notificaciones_titulo, explicacion, alResponder);
+    }
+
+    /** ACTIVITY_RECOGNITION (podómetro) existe desde Android 10: antes se considera concedido. */
+    @SuppressLint("InlinedApi") // pedirSimple comprueba la versión antes de usar el permiso
+    public void pedirActividadFisica(@StringRes int explicacion, AlResponder alResponder) {
+        pedirSimple(Manifest.permission.ACTIVITY_RECOGNITION, Build.VERSION_CODES.Q,
+                R.string.permiso_actividad_titulo, explicacion, alResponder);
+    }
+
+    private void pedirSimple(String permiso, int desdeSdk, @StringRes int titulo, @StringRes int explicacion,
+                             AlResponder alResponder) {
+        if (Build.VERSION.SDK_INT < desdeSdk || concedido(fragment.requireContext(), permiso)) {
             alResponder.alResponder(Respuesta.CONCEDIDO);
             return;
         }
-        pendienteNotificaciones = alResponder;
-        if (debeExplicar(Manifest.permission.POST_NOTIFICATIONS)) {
-            explicar(R.string.permiso_notificaciones_titulo, explicacion,
-                    () -> lanzadorNotificaciones.launch(Manifest.permission.POST_NOTIFICATIONS),
-                    () -> alResponderNotificaciones(false));
+        pendienteSimple = alResponder;
+        permisoSimple = permiso;
+        if (debeExplicar(permiso)) {
+            explicar(titulo, explicacion, () -> lanzadorSimple.launch(permiso), () -> alResponderSimple(false));
         } else {
-            lanzadorNotificaciones.launch(Manifest.permission.POST_NOTIFICATIONS);
+            lanzadorSimple.launch(permiso);
         }
     }
 
-    private void alResponderNotificaciones(boolean concedido) {
-        AlResponder pendiente = pendienteNotificaciones;
-        pendienteNotificaciones = null;
-        if (pendiente == null) return;
+    private void alResponderSimple(boolean concedido) {
+        AlResponder pendiente = pendienteSimple;
+        String permiso = permisoSimple;
+        pendienteSimple = null;
+        permisoSimple = null;
+        if (pendiente == null || permiso == null) return;
         Respuesta r;
         if (concedido) r = Respuesta.CONCEDIDO;
-        else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-                && !debeExplicar(Manifest.permission.POST_NOTIFICATIONS)
-                && yaPedido(Manifest.permission.POST_NOTIFICATIONS)) {
-            r = Respuesta.DENEGADO_PERMANENTE;
-        } else {
-            r = Respuesta.DENEGADO;
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) marcarPedido(Manifest.permission.POST_NOTIFICATIONS);
+        else if (!debeExplicar(permiso) && yaPedido(permiso)) r = Respuesta.DENEGADO_PERMANENTE;
+        else r = Respuesta.DENEGADO;
+        marcarPedido(permiso);
         pendiente.alResponder(r);
     }
 

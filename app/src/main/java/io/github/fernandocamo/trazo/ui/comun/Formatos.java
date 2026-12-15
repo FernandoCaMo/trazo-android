@@ -32,6 +32,11 @@ public final class Formatos {
         return c.getString(R.string.formato_km_grabacion, metros / 1000.0);
     }
 
+    /** Distancia a un punto: en metros hasta 1 km y en km a partir de ahí. */
+    public static String distanciaCorta(Context c, double metros) {
+        return metros < 1000 ? metros(c, (int) (Math.round(metros / 10.0) * 10)) : distanciaKm(c, metros / 1000.0);
+    }
+
     public static String metros(Context c, int metros) {
         return c.getString(R.string.formato_metros, metros);
     }

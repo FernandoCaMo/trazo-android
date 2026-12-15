@@ -3,5 +3,6 @@
     <item android:id="@+id/accion_renombrar" android:title="@string/mis_rutas_renombrar" />
     <item android:id="@+id/accion_notas" android:title="@string/mis_rutas_notas" />
     <item android:id="@+id/accion_exportar" android:title="@string/mis_rutas_exportar" />
+    <item android:id="@+id/accion_enviar_bluetooth" android:title="@string/mis_rutas_enviar_bluetooth" />
     <item android:id="@+id/accion_borrar" android:title="@string/mis_rutas_borrar" />
 </menu>

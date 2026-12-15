@@ -9,6 +9,10 @@ import android.provider.OpenableColumns;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -49,6 +53,8 @@ public final class RutasRepositorio {
     private final RutaDao rutaDao;
     private final PuntoDao puntoDao;
     private final ContentResolver resolver;
+    /** Carpeta de la caché para los GPX que se comparten con otras apps (FileProvider). */
+    private final File carpetaCompartir;
     private final Conectividad conectividad;
     private final ElevacionApi elevacionApi;
     private final AtomicBoolean completandoElevaciones = new AtomicBoolean(false);
@@ -58,6 +64,7 @@ public final class RutasRepositorio {
         rutaDao = new RutaDao(helper);
         puntoDao = new PuntoDao(helper);
         resolver = app.getContentResolver();
+        carpetaCompartir = new File(app.getCacheDir(), "compartir");
         conectividad = Conectividad.getInstancia(app);
         elevacionApi = ClienteHttp.elevacion();
     }
@@ -243,17 +250,82 @@ public final class RutasRepositorio {
                     if (entrada == null) throw new IOException("No se puede abrir " + uri);
                     leido = Gpx.leer(entrada);
                 }
-                List<Punto> puntos = leido.getPuntos();
                 String nombre = leido.getNombre() != null ? leido.getNombre() : nombreArchivo(uri, nombrePorDefecto);
-                double[] desnivel = CalculosRuta.desnivelM(puntos);
-                long inicio = leido.isConTiempos() ? puntos.get(0).getTiempo() : System.currentTimeMillis();
-                Ruta ruta = new Ruta(Ruta.SIN_ID, nombre, Origen.IMPORTADA, null, inicio,
-                        leido.isConTiempos() ? CalculosRuta.duracionMs(puntos) : 0,
-                        CalculosRuta.distanciaM(puntos), desnivel[0], desnivel[1], 0, null);
-                long id = rutaDao.insertarConPuntos(ruta, puntos);
-                resultado.exito(rutaDao.obtener(id));
+                resultado.exito(guardarLeido(leido, nombre, Origen.IMPORTADA));
             } catch (IOException | Gpx.GpxNoValidoException | RuntimeException e) {
                 Registro.error("Error al importar el GPX", e);
+                resultado.error();
+            }
+        });
+    }
+
+    /** Guarda un GPX leído como ruta nueva, con sus cifras calculadas a partir de los puntos. */
+    private Ruta guardarLeido(Gpx.Leido leido, String nombre, Origen origen) {
+        List<Punto> puntos = leido.getPuntos();
+        double[] desnivel = CalculosRuta.desnivelM(puntos);
+        long inicio = leido.isConTiempos() ? puntos.get(0).getTiempo() : System.currentTimeMillis();
+        Ruta ruta = new Ruta(Ruta.SIN_ID, nombre, origen, null, inicio,
+                leido.isConTiempos() ? CalculosRuta.duracionMs(puntos) : 0,
+                CalculosRuta.distanciaM(puntos), desnivel[0], desnivel[1], 0, null);
+        long id = rutaDao.insertarConPuntos(ruta, puntos);
+        return rutaDao.obtener(id);
+    }
+
+    /** El GPX de una ruta en memoria, para enviarlo por Bluetooth (RC-17). */
+    public void gpxDe(long id, Resultado<byte[]> resultado) {
+        EjecutorBD.ejecutar(() -> {
+            try {
+                Ruta ruta = rutaDao.obtener(id);
+                if (ruta == null) throw new IOException("La ruta " + id + " no existe");
+                ByteArrayOutputStream salida = new ByteArrayOutputStream();
+                Gpx.escribir(salida, ruta, puntoDao.listarPorRuta(id));
+                resultado.exito(salida.toByteArray());
+            } catch (IOException | RuntimeException e) {
+                Registro.error("Error al preparar el GPX", e);
+                resultado.error();
+            }
+        });
+    }
+
+    /**
+     * Guarda una ruta recibida por Bluetooth (origen RECIBIDA). Error si no es un GPX válido.
+     *
+     * @param nombrePorDefecto nombre si el GPX no trae ninguno
+     */
+    public void guardarRecibida(byte[] gpx, String nombrePorDefecto, Resultado<Ruta> resultado) {
+        EjecutorBD.ejecutar(() -> {
+            try {
+                Gpx.Leido leido = Gpx.leer(new ByteArrayInputStream(gpx));
+                String nombre = leido.getNombre() != null ? leido.getNombre() : nombrePorDefecto;
+                resultado.exito(guardarLeido(leido, nombre, Origen.RECIBIDA));
+            } catch (IOException | Gpx.GpxNoValidoException | RuntimeException e) {
+                Registro.error("Error al guardar la ruta recibida", e);
+                resultado.error();
+            }
+        });
+    }
+
+    /**
+     * Escribe el GPX de la ruta en la caché para compartirlo con otra app mediante un Intent
+     * (alternativa al Bluetooth, RPM-04). Solo se guarda el último: se borra lo anterior.
+     */
+    public void archivoParaCompartir(long id, Resultado<File> resultado) {
+        EjecutorBD.ejecutar(() -> {
+            try {
+                Ruta ruta = rutaDao.obtener(id);
+                if (ruta == null) throw new IOException("La ruta " + id + " no existe");
+                if (!carpetaCompartir.isDirectory() && !carpetaCompartir.mkdirs()) {
+                    throw new IOException("No se puede crear " + carpetaCompartir);
+                }
+                File[] viejos = carpetaCompartir.listFiles();
+                if (viejos != null) for (File f : viejos) if (!f.delete()) Registro.aviso("No se pudo borrar " + f);
+                File archivo = new File(carpetaCompartir, Gpx.nombreDeArchivo(ruta.getNombre()));
+                try (OutputStream salida = new FileOutputStream(archivo)) {
+                    Gpx.escribir(salida, ruta, puntoDao.listarPorRuta(id));
+                }
+                resultado.exito(archivo);
+            } catch (IOException | RuntimeException e) {
+                Registro.error("Error al preparar el GPX para compartir", e);
                 resultado.error();
             }
         });

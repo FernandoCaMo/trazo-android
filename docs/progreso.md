@@ -1,5 +1,45 @@
 # Progreso de Trazo
 
+## 2026-12-15 · Fase 6 · Bluetooth RFCOMM y etiquetas NFC
+- Hecho:
+  - **Enviar y recibir rutas por Bluetooth clásico (RFCOMM)**, sin Internet:
+    - Mis rutas → ⋮ → «Enviar por Bluetooth»: lista de móviles vinculados y búsqueda de los cercanos.
+    - Mis rutas → icono de Bluetooth → «Recibir por Bluetooth»: se hace visible 120 s y espera.
+    - La ruta viaja como GPX con una cabecera propia («TRAZO-RUTA», versión y longitud) y el receptor confirma.
+    - La ruta recibida se guarda con origen RECIBIDA.
+  - **Máquina de estados** pura (`MaquinaCompartir`): apagado, listo, buscando, esperando, conectando, transfiriendo, completado y error con motivo. La pantalla solo la refleja.
+  - **Permisos** al pulsar cada botón y solo los de esa acción (CONNECT, SCAN `neverForLocation` y ADVERTISE en Android 12+; ubicación solo para buscar en Android ≤ 11):
+    - Explicación previa y Ajustes si la denegación es permanente.
+    - Alternativa si se deniega o no hay Bluetooth: «Enviar el GPX con otra app» (FileProvider + `ACTION_SEND`).
+  - **NFC**:
+    - Una etiqueta con `trazo://ruta/{id}` abre la ficha aunque Trazo esté cerrado (NDEF_DISCOVERED). El mismo enlace también funciona desde otra app (VIEW).
+    - Ficha → icono de NFC (solo si el móvil tiene NFC) → «Escribir etiqueta NFC»: usa el modo lector en onResume/onPause, permite varias etiquetas seguidas y bloquearlas (con confirmación). Da un mensaje para cada caso: bloqueada, sin espacio, no compatible, NFC apagado.
+  - **Fallos encontrados y corregidos en el emulador**:
+    - La búsqueda no terminaba nunca. Las difusiones FOUND y DISCOVERY_FINISHED las envía el módulo de Bluetooth (otro UID) y no llegaban a un receptor `NOT_EXPORTED`. Ahora el receptor está exportado; son difusiones protegidas.
+    - La ficha abierta desde un enlace salía sin título.
+    - El mensaje «se ha apagado el Bluetooth» no se mostraba nunca.
+- Archivos clave:
+  - `inalambrico/`: `MaquinaCompartir`, `ProtocoloRuta`, `BluetoothCompartir`, `NfcEtiquetas`.
+  - `domain/EnlaceRuta`.
+  - `ui/compartir/`: `CompartirFragment`, `CompartirViewModel`, `AdaptadorDispositivos`, `EscribirEtiquetaFragment`.
+  - `permisos/GestorPermisos` (`pedirVarios`), `RutasRepositorio` (`gpxDe`, `guardarRecibida`, `archivoParaCompartir`), `MainActivity` (enlaces).
+  - `AndroidManifest.xml`, `res/xml/archivos_compartidos.xml`.
+  - Tests: `MaquinaCompartirTest`, `ProtocoloRutaTest`, `EnlaceRutaTest`, `GpxTest`.
+- Cómo probarlo:
+  - Tests unitarios: `./gradlew testDebugUnitTest` (97 tests). El protocolo se prueba de punta a punta entre dos hilos con tuberías.
+  - Emulador (tiene Bluetooth pero no NFC):
+    - `adb shell am start -a android.nfc.action.NDEF_DISCOVERED -d trazo://ruta/cerrada-utrero` con la app cerrada → ficha de Cerrada de Utrero.
+    - `… -a android.intent.action.VIEW -d "trazo://ruta/Rio%20Chillar"` → aviso «no es de una ruta de Trazo».
+    - Enviar: permiso (denegar → alternativa; reintentar → explicación), buscar y fin de búsqueda, «Enviar el GPX con otra app».
+    - Recibir: visibilidad 120 s, esperar, cancelar, apagar el Bluetooth a mitad (`adb shell cmd bluetooth_manager disable`), «Activar Bluetooth» y tiempo agotado a los 2 minutos.
+    - Capturas en `docs/capturas/fase-6/`.
+  - Con dos móviles reales: pruebas 10 a 15 de `docs/pruebas-movil-real.md` (envío entre dos móviles, cortes, Android ≤ 11, leer, escribir y bloquear etiquetas).
+- Pendiente / dudas:
+  - **Criterio de hecho de la fase 6** («ruta enviada entre 2 móviles reales; etiqueta NFC abre la ruta»): no se puede comprobar en el emulador. Falta hacer las pruebas 10 y 13 con dos móviles y una etiqueta NTAG.
+  - La conexión usa RFCOMM seguro, así que la primera vez hay que vincular los móviles (código en los dos). Es más seguro; con el modo inseguro no haría falta vincular, pero cualquiera cerca podría enviar.
+  - Las etiquetas solo enlazan rutas del catálogo (tienen id remoto); las rutas grabadas se comparten por Bluetooth.
+- Requisitos cubiertos: RF-15, RF-16, RC-14, RC-15, RC-16, RC-17, RC-18, RC-19, RC-20, RC-21, RC-22, RP-06, RP-07, RP-09, RPM-01, RPM-02, RPM-03, RPM-04, RPM-05, RPM-07, RNF-06, RNF-10.
+
 ## 2026-12-15 · Fase 5 · Barómetro conectado, regla 6 y rutas de Borosa y Pinsapar
 - Hecho:
   - **Barómetro conectado a la grabación**: si el móvil lo tiene, el desnivel sale del barómetro y, si no, del GPS. La fuente se elige al iniciar. Se registra y se libera igual que el podómetro, y los cambios de presión durante una pausa no cuentan.

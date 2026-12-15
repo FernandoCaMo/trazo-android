@@ -73,6 +73,10 @@ public final class GestorPermisos {
     /** Permisos sueltos (notificaciones, actividad física): uno cada vez. */
     private final ActivityResultLauncher<String> lanzadorSimple;
     private final ActivityResultLauncher<IntentSenderRequest> lanzadorAjustesUbicacion;
+    /** Grupos de permisos que se piden juntos (Bluetooth). */
+    private final ActivityResultLauncher<String[]> lanzadorVarios;
+    @Nullable private AlResponder pendienteVarios;
+    @Nullable private String[] permisosVarios;
     @Nullable private AlResponder pendienteUbicacion;
     @Nullable private AlResponder pendienteSimple;
     @Nullable private String permisoSimple;
@@ -84,6 +88,8 @@ public final class GestorPermisos {
                 new ActivityResultContracts.RequestMultiplePermissions(), this::alResponderUbicacion);
         lanzadorSimple = fragment.registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(), this::alResponderSimple);
+        lanzadorVarios = fragment.registerForActivityResult(
+                new ActivityResultContracts.RequestMultiplePermissions(), r -> alResponderVarios());
         lanzadorAjustesUbicacion = fragment.registerForActivityResult(
                 new ActivityResultContracts.StartIntentSenderForResult(), r -> {
                     AlResponder pendiente = pendienteAjustes;
@@ -152,6 +158,55 @@ public final class GestorPermisos {
         AlResponder pendiente = pendienteUbicacion;
         pendienteUbicacion = null;
         if (pendiente != null) pendiente.alResponder(r);
+    }
+
+    // ---------------------------------------------------------------- Varios a la vez
+
+    /**
+     * Pide un grupo de permisos que solo tienen sentido juntos (p. ej. los de Bluetooth). Se
+     * concede si se conceden todos. Con la lista vacía (versiones de Android donde no hacen falta)
+     * se responde CONCEDIDO sin preguntar.
+     */
+    public void pedirVarios(String[] permisos, @StringRes int titulo, @StringRes int explicacion,
+                            AlResponder alResponder) {
+        if (todosConcedidos(permisos)) {
+            alResponder.alResponder(Respuesta.CONCEDIDO);
+            return;
+        }
+        pendienteVarios = alResponder;
+        permisosVarios = permisos;
+        boolean explicarAntes = false;
+        for (String p : permisos) explicarAntes |= debeExplicar(p);
+        if (explicarAntes) {
+            explicar(titulo, explicacion, () -> lanzadorVarios.launch(permisos), this::alResponderVarios);
+        } else {
+            lanzadorVarios.launch(permisos);
+        }
+    }
+
+    private void alResponderVarios() {
+        AlResponder pendiente = pendienteVarios;
+        String[] permisos = permisosVarios;
+        pendienteVarios = null;
+        permisosVarios = null;
+        if (pendiente == null || permisos == null) return;
+        Respuesta r;
+        if (todosConcedidos(permisos)) {
+            r = Respuesta.CONCEDIDO;
+        } else {
+            boolean permanente = true;
+            for (String p : permisos) {
+                if (!concedido(fragment.requireContext(), p) && (debeExplicar(p) || !yaPedido(p))) permanente = false;
+            }
+            r = permanente ? Respuesta.DENEGADO_PERMANENTE : Respuesta.DENEGADO;
+        }
+        for (String p : permisos) marcarPedido(p);
+        pendiente.alResponder(r);
+    }
+
+    private boolean todosConcedidos(String[] permisos) {
+        for (String p : permisos) if (!concedido(fragment.requireContext(), p)) return false;
+        return true;
     }
 
     // ---------------------------------------------------------------- Notificaciones y actividad física

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Escribir una etiqueta NFC con el enlace de la ruta (RF-16, RC-21). -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="@dimen/margen_pantalla">
+
+        <ImageView
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:layout_marginTop="@dimen/margen_pantalla"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_nfc"
+            app:tint="?attr/colorPrimary" />
+
+        <TextView
+            android:id="@+id/texto_estado"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margen_pantalla"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:textAppearance="?attr/textAppearanceHeadlineSmall"
+            tools:text="@string/nfc_acerca" />
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/progreso"
+            android:layout_width="160dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margen_pantalla"
+            android:indeterminate="true" />
+
+        <TextView
+            android:id="@+id/texto_ruta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margen_pantalla"
+            android:gravity="center"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="Río Chíllar\ntrazo://ruta/rio-chillar" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/tarjeta_resultado"
+            style="@style/Widget.Material3.CardView.Filled"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margen_pantalla"
+            android:visibility="gone"
+            app:cardBackgroundColor="@android:color/transparent"
+            tools:visibility="visible">
+
+            <TextView
+                android:id="@+id/texto_resultado"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/fondo_etiqueta"
+                android:padding="@dimen/margen_pantalla"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                tools:text="@string/nfc_escrita" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/boton_ajustes_nfc"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/tactil_minimo"
+            android:layout_marginTop="@dimen/margen_pantalla"
+            android:text="@string/nfc_abrir_ajustes"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/interruptor_bloquear"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margen_pantalla"
+            android:minHeight="@dimen/tactil_minimo"
+            android:text="@string/nfc_bloquear" />
+    </LinearLayout>
+</ScrollView>

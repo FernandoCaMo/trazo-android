@@ -15,7 +15,6 @@ import org.junit.runner.RunWith;
 import java.util.Arrays;
 import java.util.List;
 
-import io.github.fernandocamo.trazo.data.ejemplo.DatosEjemplo;
 import io.github.fernandocamo.trazo.domain.Origen;
 import io.github.fernandocamo.trazo.domain.Punto;
 import io.github.fernandocamo.trazo.domain.Ruta;
@@ -43,7 +42,7 @@ public class DatosUsuarioDaoTest {
 
     @Test
     public void borraRutasPuntosFavoritosYCacheDelTiempoPeroNoElCatalogo() {
-        List<RutaCatalogo> catalogo = DatosEjemplo.catalogo();
+        List<RutaCatalogo> catalogo = CatalogoDePrueba.catalogo();
         new CatalogoDao(helper).guardarTodas(catalogo, 1);
         FavoritoDao favoritos = new FavoritoDao(helper);
         favoritos.agregar(catalogo.get(0).getIdRemoto(), 1);

@@ -46,6 +46,30 @@ public final class MeteoCacheDao {
         }
     }
 
+    /** Una previsión guardada y cuándo se descargó. */
+    public static final class Entrada {
+        public final String json;
+        public final long descargado;
+
+        Entrada(String json, long descargado) {
+            this.json = json;
+            this.descargado = descargado;
+        }
+    }
+
+    /**
+     * La última previsión guardada para esa clave, tenga la edad que tenga: sin red se muestra
+     * indicando la hora a la que se descargó.
+     */
+    @Nullable
+    public Entrada obtenerUltima(String clave) {
+        try (Cursor c = helper.getReadableDatabase().query(MeteoCache.TABLA,
+                new String[]{MeteoCache.JSON, MeteoCache.DESCARGADO},
+                MeteoCache.CLAVE + " = ?", new String[]{clave}, null, null, null)) {
+            return c.moveToFirst() ? new Entrada(c.getString(0), c.getLong(1)) : null;
+        }
+    }
+
     public int borrarTodas() {
         return helper.getWritableDatabase().delete(MeteoCache.TABLA, null, null);
     }

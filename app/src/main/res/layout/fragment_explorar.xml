@@ -59,6 +59,19 @@
         app:layout_constraintTop_toTopOf="@id/boton_filtros"
         tools:text="12 rutas" />
 
+    <!-- Descarga del catálogo en marcha: la lista sigue mostrando lo guardado. -->
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/barra_descarga"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:contentDescription="@string/explorar_descargando"
+        android:indeterminate="true"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/boton_filtros" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/lista_rutas"
         android:layout_width="0dp"
@@ -88,8 +101,10 @@
         tools:visibility="visible">
 
         <TextView
+            android:id="@+id/texto_vacio"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
             android:gravity="center"
             android:text="@string/explorar_sin_resultados"
             android:textAppearance="?attr/textAppearanceBodyLarge" />

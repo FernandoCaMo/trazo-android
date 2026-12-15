@@ -82,6 +82,16 @@
                 android:orientation="vertical"
                 android:paddingVertical="@dimen/separacion">
 
+                <TextView
+                    android:id="@+id/texto_estado_prevision"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
+                    android:padding="@dimen/margen_pantalla"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:visibility="gone"
+                    tools:text="@string/ficha_prevision_cargando" />
+
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/lista_prevision"
                     android:layout_width="match_parent"
@@ -101,6 +111,17 @@
                     android:textAppearance="?attr/textAppearanceBodyMedium"
                     android:textColor="?attr/colorOnSurfaceVariant"
                     tools:text="Amanecer 08:12 · Atardecer 18:01" />
+
+                <!-- RL-04: atribución de Open-Meteo (CC BY 4.0) y hora de descarga. -->
+                <TextView
+                    android:id="@+id/texto_fuente_prevision"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:paddingHorizontal="@dimen/margen_pantalla"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    tools:text="Datos: Open-Meteo.com (CC BY 4.0) · actualizada a las 10:42" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

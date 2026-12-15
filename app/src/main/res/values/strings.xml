@@ -49,6 +49,12 @@
         <item quantity="one">%1$d ruta</item>
         <item quantity="other">%1$d rutas</item>
     </plurals>
+    <string name="explorar_descargando">Descargando el catálogo de rutas…</string>
+    <string name="explorar_vacio_sin_red">Sin conexión. Las rutas se descargarán en cuanto vuelvas a tener Internet; después podrás consultarlas sin red.</string>
+    <string name="explorar_vacio_error">El catálogo de rutas descargado no es válido. Prueba de nuevo más tarde.</string>
+    <string name="explorar_error_tiempo">El servidor del catálogo tarda demasiado en responder. Prueba de nuevo en un rato.</string>
+    <string name="explorar_error_servidor">El servidor del catálogo no está disponible ahora mismo. Prueba de nuevo más tarde.</string>
+    <string name="explorar_error_descarga">No se ha podido actualizar el catálogo. Sigues viendo las rutas guardadas.</string>
     <string name="explorar_sin_resultados">No hay rutas que coincidan con la búsqueda y los filtros.</string>
     <string name="explorar_ver_todas">Ver todas las rutas</string>
 
@@ -84,7 +90,10 @@
     <string name="ficha_duracion">Duración</string>
     <string name="ficha_tipo">Tipo</string>
     <string name="ficha_descripcion">Descripción</string>
-    <string name="ficha_prevision">Previsión para hoy</string>
+    <string name="ficha_prevision">Previsión de las próximas horas</string>
+    <string name="ficha_prevision_cargando">Cargando la previsión…</string>
+    <string name="ficha_prevision_no_disponible">Previsión no disponible sin conexión. Se cargará cuando vuelvas a tener Internet.</string>
+    <string name="ficha_prevision_fuente">Datos: Open-Meteo.com (CC BY 4.0) · actualizada a las %1$s</string>
     <string name="ficha_sol">Amanecer %1$s · Atardecer %2$s</string>
     <string name="ficha_seguir">Seguir esta ruta</string>
     <string name="ficha_anadir_favorita">Añadir a favoritas</string>
@@ -159,7 +168,9 @@
     <string name="perfil_borrar_confirmar">Borrar</string>
     <string name="perfil_datos_borrados">Datos borrados</string>
 
+    <string name="aviso_sin_red">Sin conexión. Puedes seguir consultando las rutas guardadas.</string>
     <string name="cancelar">Cancelar</string>
+    <string name="reintentar">Reintentar</string>
     <string name="guardar">Guardar</string>
     <string name="error_guardar">No se han podido guardar los cambios. Inténtalo de nuevo.</string>
     <string name="error_cargar">No se han podido cargar los datos. Inténtalo de nuevo.</string>

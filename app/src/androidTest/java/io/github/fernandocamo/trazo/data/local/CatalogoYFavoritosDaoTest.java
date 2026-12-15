@@ -21,7 +21,6 @@ import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 
-import io.github.fernandocamo.trazo.data.ejemplo.DatosEjemplo;
 import io.github.fernandocamo.trazo.domain.Dificultad;
 import io.github.fernandocamo.trazo.domain.FiltroCatalogo;
 import io.github.fernandocamo.trazo.domain.RutaCatalogo;
@@ -39,7 +38,7 @@ public class CatalogoYFavoritosDaoTest {
         helper = BdEnMemoria.crear();
         catalogoDao = new CatalogoDao(helper);
         favoritoDao = new FavoritoDao(helper);
-        catalogo = DatosEjemplo.catalogo();
+        catalogo = CatalogoDePrueba.catalogo();
         catalogoDao.guardarTodas(catalogo, 1);
     }
 
@@ -150,5 +149,31 @@ public class CatalogoYFavoritosDaoTest {
         assertEquals(2, favoritoDao.borrarTodos());
         assertEquals(0, favoritoDao.contar());
         assertEquals(catalogo.size(), catalogoDao.contar());
+    }
+
+    /** Fase 3: la descarga deja el catálogo igual que el servidor, sin perder las favoritas. */
+    @Test
+    public void sincronizarBorraLasRutasRetiradasSalvoLasFavoritas() {
+        String favorita = catalogo.get(0).getIdRemoto();
+        String retirada = catalogo.get(1).getIdRemoto();
+        favoritoDao.agregar(favorita, 1);
+        List<RutaCatalogo> nuevo = new ArrayList<>(catalogo.subList(2, catalogo.size()));
+
+        catalogoDao.sincronizar(nuevo, 1_000);
+
+        assertNull(catalogoDao.obtener(retirada));
+        assertTrue(catalogoDao.obtener(favorita).isFavorita()); // se queda aunque ya no se publique
+        assertEquals(nuevo.size() + 1, catalogoDao.contar());
+        assertEquals(1_000, catalogoDao.ultimaActualizacion());
+    }
+
+    @Test
+    public void sinCatalogoLaUltimaActualizacionEsCero() {
+        TrazoDBHelper vacia = BdEnMemoria.crear();
+        try {
+            assertEquals(0, new CatalogoDao(vacia).ultimaActualizacion());
+        } finally {
+            vacia.close();
+        }
     }
 }

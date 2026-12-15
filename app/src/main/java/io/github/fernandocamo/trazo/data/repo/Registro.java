@@ -11,6 +11,10 @@ final class Registro {
 
     private Registro() { }
 
+    static void aviso(String mensaje) {
+        if (BuildConfig.DEBUG) Log.w(ETIQUETA, mensaje);
+    }
+
     static void error(String mensaje, Throwable causa) {
         if (BuildConfig.DEBUG) Log.e(ETIQUETA, mensaje, causa);
     }

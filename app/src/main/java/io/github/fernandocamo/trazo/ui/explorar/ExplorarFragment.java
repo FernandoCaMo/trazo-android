@@ -60,8 +60,12 @@ public class ExplorarFragment extends Fragment {
             }
         });
         binding.botonVerTodas.setOnClickListener(v -> {
-            binding.textoBusqueda.setText(null);
-            viewModel.verTodas();
+            if (viewModel.getEstado().getValue() == ExplorarViewModel.EstadoCatalogo.CON_RUTAS) {
+                binding.textoBusqueda.setText(null);
+                viewModel.verTodas();
+            } else {
+                viewModel.sincronizar(true); // «Reintentar»
+            }
         });
 
         viewModel.getRutas().observe(getViewLifecycleOwner(), rutas -> {
@@ -72,6 +76,12 @@ public class ExplorarFragment extends Fragment {
             binding.textoResultados.setText(getResources().getQuantityString(
                     R.plurals.explorar_num_resultados, rutas.size(), rutas.size()));
         });
+        viewModel.getEstado().observe(getViewLifecycleOwner(), this::mostrarEstado);
+        viewModel.getDescargando().observe(getViewLifecycleOwner(), bajando ->
+                binding.barraDescarga.setVisibility(Boolean.TRUE.equals(bajando) ? View.VISIBLE : View.GONE));
+        // En cada cambio de conectividad: con red se descarga el catálogo si hace falta (por
+        // ejemplo, la primera vez); sin red el repositorio responde SIN_RED y la pantalla vacía lo explica.
+        viewModel.getHayRed().observe(getViewLifecycleOwner(), hayRed -> viewModel.sincronizar(false));
         viewModel.getAviso().observe(getViewLifecycleOwner(), evento -> {
             Integer texto = evento.consumir();
             if (texto != null) Avisos.mostrar(this, texto);
@@ -88,6 +98,33 @@ public class ExplorarFragment extends Fragment {
     public void onStart() {
         super.onStart();
         viewModel.recargar();
+    }
+
+    /** Texto y botón de la pantalla vacía según el estado del catálogo. */
+    private void mostrarEstado(ExplorarViewModel.EstadoCatalogo estado) {
+        boolean conRutas = estado == ExplorarViewModel.EstadoCatalogo.CON_RUTAS;
+        binding.botonFiltros.setEnabled(conRutas);
+        binding.campoBusqueda.setEnabled(conRutas);
+        switch (estado) {
+            case DESCARGANDO:
+                binding.textoVacio.setText(R.string.explorar_descargando);
+                binding.botonVerTodas.setVisibility(View.GONE);
+                break;
+            case VACIO_SIN_RED:
+                binding.textoVacio.setText(R.string.explorar_vacio_sin_red);
+                binding.botonVerTodas.setVisibility(View.GONE); // se descargará solo al volver la red
+                break;
+            case VACIO_ERROR:
+                binding.textoVacio.setText(viewModel.getMensajeError());
+                binding.botonVerTodas.setText(R.string.reintentar);
+                binding.botonVerTodas.setVisibility(View.VISIBLE);
+                break;
+            default:
+                binding.textoVacio.setText(R.string.explorar_sin_resultados);
+                binding.botonVerTodas.setText(R.string.explorar_ver_todas);
+                binding.botonVerTodas.setVisibility(View.VISIBLE);
+                break;
+        }
     }
 
     private void abrirFicha(RutaCatalogo ruta) {

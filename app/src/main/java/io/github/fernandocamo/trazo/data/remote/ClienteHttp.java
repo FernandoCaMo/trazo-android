@@ -17,12 +17,15 @@ public final class ClienteHttp {
     private static final OkHttpClient CLIENTE = crearCliente();
     private static final CatalogoApi CATALOGO = crear(CatalogoApi.URL_BASE, CatalogoApi.class);
     private static final MeteoApi METEO = crear(MeteoApi.URL_BASE, MeteoApi.class);
+    private static final ElevacionApi ELEVACION = crear(ElevacionApi.URL_BASE, ElevacionApi.class);
 
     private ClienteHttp() { }
 
     public static CatalogoApi catalogo() { return CATALOGO; }
 
     public static MeteoApi meteo() { return METEO; }
+
+    public static ElevacionApi elevacion() { return ELEVACION; }
 
     private static OkHttpClient crearCliente() {
         OkHttpClient.Builder builder = new OkHttpClient.Builder()

@@ -1,5 +1,7 @@
 package io.github.fernandocamo.trazo.domain;
 
+import androidx.annotation.Nullable;
+
 import java.util.Objects;
 
 /** Ruta destacada del catálogo (tabla {@code catalogo}). Inmutable. */
@@ -19,6 +21,8 @@ public final class RutaCatalogo {
     private final String descripcion;
     /** Si el usuario la ha marcado como favorita (tabla {@code favoritos}). */
     private final boolean favorita;
+    /** GPX del trazado en trazo-data (de OpenStreetMap), o {@code null} si la ruta no lo tiene. */
+    @Nullable private final String gpxUrl;
 
     public RutaCatalogo(String idRemoto, String nombre, String provincia, String municipio,
                         Dificultad dificultad, double distanciaKm, int desnivelM, int duracionMin,
@@ -31,6 +35,15 @@ public final class RutaCatalogo {
                         Dificultad dificultad, double distanciaKm, int desnivelM, int duracionMin,
                         boolean circular, double latInicio, double lonInicio, String descripcion,
                         boolean favorita) {
+        this(idRemoto, nombre, provincia, municipio, dificultad, distanciaKm, desnivelM, duracionMin, circular,
+                latInicio, lonInicio, descripcion, favorita, null);
+    }
+
+    public RutaCatalogo(String idRemoto, String nombre, String provincia, String municipio,
+                        Dificultad dificultad, double distanciaKm, int desnivelM, int duracionMin,
+                        boolean circular, double latInicio, double lonInicio, String descripcion,
+                        boolean favorita, @Nullable String gpxUrl) {
+        this.gpxUrl = gpxUrl;
         this.idRemoto = idRemoto;
         this.nombre = nombre;
         this.provincia = provincia;
@@ -59,6 +72,7 @@ public final class RutaCatalogo {
     public double getLonInicio() { return lonInicio; }
     public String getDescripcion() { return descripcion; }
     public boolean isFavorita() { return favorita; }
+    @Nullable public String getGpxUrl() { return gpxUrl; }
 
     @Override
     public boolean equals(Object o) {
@@ -71,12 +85,12 @@ public final class RutaCatalogo {
                 && Objects.equals(idRemoto, r.idRemoto) && Objects.equals(nombre, r.nombre)
                 && Objects.equals(provincia, r.provincia) && Objects.equals(municipio, r.municipio)
                 && dificultad == r.dificultad && Objects.equals(descripcion, r.descripcion)
-                && favorita == r.favorita;
+                && favorita == r.favorita && Objects.equals(gpxUrl, r.gpxUrl);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(idRemoto, nombre, provincia, municipio, dificultad, distanciaKm, desnivelM,
-                duracionMin, circular, latInicio, lonInicio, descripcion, favorita);
+                duracionMin, circular, latInicio, lonInicio, descripcion, favorita, gpxUrl);
     }
 }

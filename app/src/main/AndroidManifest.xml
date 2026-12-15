@@ -7,6 +7,20 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!-- Fase 4. Ubicación (peligrosos, se piden en contexto): grabar, «mi posición» y SOS.
+         Sin ACCESS_BACKGROUND_LOCATION: la grabación usa un servicio en primer plano. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Servicio de grabación en primer plano de tipo location (normales). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <!-- Notificación del servicio y aviso de «fuera de la ruta» (peligroso en API 33+; si se deniega se graba igual). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- La app se instala y funciona en móviles sin GPS (RS-15): sin él no se puede grabar, pero sí consultar rutas. -->
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-feature android:name="android.hardware.location.network" android:required="false" />
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -18,11 +32,17 @@
 
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".servicio.GrabacionService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
     </application>
 </manifest>

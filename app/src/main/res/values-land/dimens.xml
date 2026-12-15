@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- En horizontal, para que las dos filas de cifras de Grabar quepan sin desplazar: 28 sp (mínimo de RNF-05)… -->
+    <dimen name="texto_cifra_grabacion">28sp</dimen>
+    <!-- Y los botones de Iniciar/Pausar/Finalizar, algo más bajos (siguen por encima de los 48 dp táctiles). -->
+    <dimen name="boton_grande">52dp</dimen>
+</resources>

@@ -77,8 +77,13 @@ public class ExplorarFragment extends Fragment {
                     R.plurals.explorar_num_resultados, rutas.size(), rutas.size()));
         });
         viewModel.getEstado().observe(getViewLifecycleOwner(), this::mostrarEstado);
-        viewModel.getDescargando().observe(getViewLifecycleOwner(), bajando ->
-                binding.barraDescarga.setVisibility(Boolean.TRUE.equals(bajando) ? View.VISIBLE : View.GONE));
+        viewModel.getDescargando().observe(getViewLifecycleOwner(), bajando -> {
+            boolean si = Boolean.TRUE.equals(bajando);
+            // Si la descarga la ha pedido el usuario deslizando, ya se ve el círculo: no hace falta la barra.
+            binding.barraDescarga.setVisibility(si && !binding.deslizarActualizar.isRefreshing() ? View.VISIBLE : View.GONE);
+            if (!si) binding.deslizarActualizar.setRefreshing(false);
+        });
+        binding.deslizarActualizar.setOnRefreshListener(() -> viewModel.sincronizar(true));
         // En cada cambio de conectividad: con red se descarga el catálogo si hace falta (por
         // ejemplo, la primera vez); sin red el repositorio responde SIN_RED y la pantalla vacía lo explica.
         viewModel.getHayRed().observe(getViewLifecycleOwner(), hayRed -> viewModel.sincronizar(false));

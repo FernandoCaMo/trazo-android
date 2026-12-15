@@ -94,8 +94,12 @@ public class ExplorarViewModel extends AndroidViewModel {
                 ultimaSincronizacion = s;
                 descargando.postValue(false);
                 if (s == CatalogoRepositorio.Sincronizacion.ACTUALIZADO) {
+                    if (forzar) aviso.postValue(new Evento<>(R.string.explorar_actualizado));
                     buscar();
                 } else {
+                    if (forzar && s == CatalogoRepositorio.Sincronizacion.SIN_RED) {
+                        aviso.postValue(new Evento<>(R.string.explorar_sin_red_actualizar));
+                    }
                     if (s != null && s.esError() && !catalogoVacio && forzar) {
                         aviso.postValue(new Evento<>(R.string.explorar_error_descarga));
                     }

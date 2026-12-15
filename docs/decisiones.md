@@ -56,3 +56,36 @@
 - Los datos de ejemplo de catálogo y previsión salen de `main`: el catálogo de la fase 1 pasa a `androidTest` (`CatalogoDePrueba`) para que los tests de DAO no dependan de la red. `DatosEjemplo` solo conserva las cifras de Grabar hasta la fase 4.
 - Regla de R8 para los DTO (`-keep ...dto.**`): Gson los rellena por reflexión y la versión release de la fase 7 los necesita intactos.
 - Errores de red tipificados en `ErrorRed` (RC-11), a partir de la excepción de OkHttp/Gson o del código HTTP. Cada tipo tiene un mensaje claro para el usuario; el detalle técnico solo va al Log en debug.
+
+## Fase 4 · Ubicación, mapa, grabación, SOS, calorías y elevación
+- **GPX del catálogo solo de OpenStreetMap** (decisión de Fernando): se usan rutas que existen en OSM como relación `route=hiking`. El trazado sale de la geometría de la relación (Overpass), uniendo las vías que comparten extremo y orientado desde el extremo más cercano al inicio. Si una ruta no está en OSM, `gpx_url` queda en `null`: nunca se inventa un track. `lat_inicio`/`lon_inicio` pasan a ser el primer punto del trazado, porque las coordenadas aproximadas anteriores se desviaban hasta 6 km.
+- **Licencias** (decisión de Fernando): `rutas.json` con CC BY 4.0 y los GPX con ODbL («© colaboradores de OpenStreetMap»). Se indican en el README de trazo-data y en la ficha de cada ruta (RL-05); la variante con OSM solo aparece si la ruta tiene trazado.
+- **`swiperefreshlayout` 1.2.0** añadido a petición de Fernando para «deslizar para actualizar» en Explorar. Fuerza la descarga del catálogo aunque la copia tenga menos de 24 h y, sin red, lo explica con un aviso.
+- **Calorías** (fórmula decidida por Fernando): `kcal = peso (kg) × distancia (km) × (1 + subida (m) / (100 × distancia (km))) × 0,7`. Es decir, ~0,7 kcal por kg y km en llano, y cada 100 m de subida por km cuentan como un km más. Sin peso en el perfil se muestra «—». Es una estimación y se presenta como tal.
+- **Elevación de rutas importadas** (RC-08): Open-Meteo `/v1/elevation` en peticiones de hasta 100 coordenadas, encadenadas con `enqueue`. Las altitudes de cada tramo se guardan en una transacción y al final se recalcula el desnivel. Se lanza al abrir Mis rutas si hay red, al importar y al volver la red. Una respuesta incompleta o con valores fuera de −500…9000 m se descarta entera.
+- **Trazado de la ficha en caché**: el GPX se descarga una vez a `filesDir/trazados/{id}.gpx` (primero a un `.tmp`, con tope de 5 MB) y se renueva a los 30 días si hay red. Sin red se usa la copia guardada; si no la hay, el mapa dice «Trazado no disponible sin conexión».
+- **Estado de la grabación compartido** en `GrabacionEnCurso` (Singleton con `LiveData`): el servicio escribe y la pantalla solo observa. Así, al girar o cerrar la pantalla la grabación sigue en el servicio y la interfaz se reengancha al volver.
+- **`GrabacionService` en primer plano de tipo `location`**, sin `ACCESS_BACKGROUND_LOCATION`. Se controla con Intents (INICIAR/PAUSAR/REANUDAR/FINALIZAR). Pide un punto cada 5 s / 5 m con alta precisión y al pausar llama a `removeLocationUpdates` (RS-04, RS-05). Es `START_NOT_STICKY`: si el sistema lo mata, no se reanuda solo, para no grabar sin que el usuario lo sepa. Lo ya guardado no se pierde (RP-04).
+- **Guardado por lotes**: la ruta se crea al iniciar y cada 10 puntos se guarda un lote en una transacción, con los totales del momento (RP-03/RP-04). Al finalizar o en `onDestroy` se guarda lo pendiente. Una grabación con menos de 2 puntos se borra al finalizar.
+- **Filtros del GPS** en `AcumuladorRuta` (Java puro, con tests):
+  - Se descartan los puntos con precisión peor de 30 m.
+  - El desnivel solo se suma cuando la altitud cambia 5 m o más respecto a la última referencia (histéresis contra el ruido).
+  - Un cambio de altitud a más de 2 m/s se toma como nueva referencia sin sumarlo: en las pruebas, los primeros fixes llegaron con 5 m y luego 816 m.
+  - Al pausar se corta el tramo: la distancia entre el punto de pausa y el de reanudación no cuenta.
+  - Solo se usan diferencias de altitud, porque la del GPS es elipsoidal y su valor absoluto no es la altitud sobre el nivel del mar.
+- **Seguir una ruta** (RF-08): la distancia al trazado se mide punto-segmento con proyección equirectangular, suficiente a escala de una ruta. El aviso salta a más de 100 m y se quita por debajo de 80 m (histéresis, para que no parpadee). Hay aviso en pantalla y una notificación de prioridad alta en el canal «Avisos de la ruta».
+- **Permisos en cadena al pulsar Iniciar**: ubicación → activar la ubicación del sistema (`SettingsClient`, RS-06) → notificaciones (API 33+) → iniciar.
+  - Con ubicación aproximada: se explica y se ofrece pasar a precisa, porque con aproximada no se graba (RPM-06).
+  - Si se niegan las notificaciones, se graba igual y se avisa de que no se verá la notificación.
+  - Denegación permanente: Android no la informa, así que se detecta guardando en SharedPreferences que ya se pidió. Si `shouldShowRequestPermissionRationale` es falso y ya se había pedido, el sistema no volverá a mostrar el diálogo, y se ofrece abrir Ajustes (RPM-05).
+  - La tarjeta de permiso de Grabar se revisa en `onResume` (RPM-08).
+- **SOS sin permiso SEND_SMS**:
+  - Con contacto: `ACTION_SENDTO smsto:` con el texto. Sin contacto: selector `ACTION_SEND`. El usuario revisa y envía.
+  - El mensaje lleva coordenadas con 5 decimales, precisión, hora y un enlace a openstreetmap.org.
+  - Si se está grabando se usa el último punto; si no, `getCurrentLocation` con 15 s de espera. Sin permiso, el mensaje sale sin posición.
+  - «Llamar al 112» usa `ACTION_DIAL`, que no necesita permiso: marca el número, pero llama el usuario.
+- **OSMDroid**: caché de teselas en `cacheDir/osmdroid` (el sistema la puede liberar; no ocupa almacenamiento del usuario) y User-Agent = id de la app (política de OSM). La atribución «© colaboradores de OpenStreetMap» va siempre visible sobre el mapa (RS-02, RL-03). El mapa reutiliza `marcador_mapa.xml`, el hueco de la fase 1. Sin nada que mostrar, se centra en Andalucía.
+- **Marcadores propios**: un pin verde con bandera para el inicio y un punto azul para «estás aquí». Con el icono por defecto de OSMDroid los dos eran iguales y no se distinguían.
+- **RF-18 (mapas sin conexión) aplazado**: la política de teselas de OpenStreetMap prohíbe la descarga masiva (prefetch) desde `tile.openstreetmap.org`. Para cumplirlo haría falta otro proveedor de teselas o paquetes offline (decisión de Fernando). Por ahora solo se usa la caché normal de lo ya visto.
+- Los avisos (`Snackbar`) duran `LENGTH_LONG` y en Mis rutas se anclan encima del botón «Importar GPX», que si no los tapaba.
+- En horizontal, las cifras de Grabar bajan a 28 sp (el mínimo de RNF-05) y los botones grandes a 52 dp, para que las dos filas quepan sin desplazar.

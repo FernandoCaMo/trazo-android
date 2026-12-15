@@ -72,19 +72,26 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/boton_filtros" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/lista_rutas"
+    <!-- Deslizar hacia abajo fuerza la descarga del catálogo (sin esperar a que caduque la copia de 24 h). -->
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/deslizar_actualizar"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginTop="@dimen/separacion"
-        android:clipToPadding="false"
-        android:paddingBottom="@dimen/separacion"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/boton_filtros"
-        tools:listitem="@layout/item_ruta_catalogo" />
+        app:layout_constraintTop_toBottomOf="@id/boton_filtros">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/lista_rutas"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="@dimen/separacion"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            tools:listitem="@layout/item_ruta_catalogo" />
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
     <LinearLayout
         android:id="@+id/grupo_vacio"

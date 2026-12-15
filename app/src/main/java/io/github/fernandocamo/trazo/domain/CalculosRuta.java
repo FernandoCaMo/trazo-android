@@ -66,6 +66,60 @@ public final class CalculosRuta {
         return new double[]{subida, bajada};
     }
 
+    /** kcal por kg de peso y km en llano (caminar a unos 5 km/h son 3,5 MET ≈ 0,7 kcal/kg/km). */
+    public static final double KCAL_POR_KG_KM = 0.7;
+    /** Cada 100 m de subida cuentan como 1 km más en llano (el «kilómetro esfuerzo»). */
+    public static final double METROS_SUBIDA_POR_KM = 100;
+
+    /**
+     * Calorías aproximadas: peso × distancia × factor de desnivel × 0,7 kcal/(kg·km), con
+     * factor = 1 + subida / (100 m × km). Es una estimación: no tiene en cuenta el ritmo, el terreno
+     * ni la mochila.
+     *
+     * @return kcal, o -1 si no hay peso o la distancia es 0
+     */
+    public static long caloriasKcal(double pesoKg, double distanciaM, double subidaM) {
+        if (pesoKg <= 0 || distanciaM <= 0) return -1;
+        double km = distanciaM / 1000;
+        double factorDesnivel = 1 + Math.max(0, subidaM) / (METROS_SUBIDA_POR_KM * km);
+        return Math.round(pesoKg * km * factorDesnivel * KCAL_POR_KG_KM);
+    }
+
+    /**
+     * Distancia en metros del punto al trazado (al segmento más cercano), para avisar si el usuario
+     * se sale de la ruta que sigue (RF-08). Proyección equirectangular local: con segmentos de
+     * pocos cientos de metros el error es despreciable.
+     *
+     * @return la distancia, o {@link Double#MAX_VALUE} si el trazado está vacío
+     */
+    public static double distanciaATrazadoM(double lat, double lon, List<Punto> trazado) {
+        if (trazado.isEmpty()) return Double.MAX_VALUE;
+        if (trazado.size() == 1) {
+            Punto p = trazado.get(0);
+            return distanciaM(lat, lon, p.getLat(), p.getLon());
+        }
+        double cosLat = Math.cos(Math.toRadians(lat));
+        double metrosPorGrado = Math.toRadians(RADIO_TIERRA_M);
+        double minima = Double.MAX_VALUE;
+        for (int i = 1; i < trazado.size(); i++) {
+            Punto a = trazado.get(i - 1);
+            Punto b = trazado.get(i);
+            // Coordenadas en metros con origen en el punto consultado.
+            double ax = (a.getLon() - lon) * cosLat * metrosPorGrado;
+            double ay = (a.getLat() - lat) * metrosPorGrado;
+            double bx = (b.getLon() - lon) * cosLat * metrosPorGrado;
+            double by = (b.getLat() - lat) * metrosPorGrado;
+            double dx = bx - ax;
+            double dy = by - ay;
+            double largo2 = dx * dx + dy * dy;
+            double t = largo2 == 0 ? 0 : Math.max(0, Math.min(1, -(ax * dx + ay * dy) / largo2));
+            double px = ax + t * dx;
+            double py = ay + t * dy;
+            minima = Math.min(minima, Math.sqrt(px * px + py * py));
+        }
+        return minima;
+    }
+
     /** Tiempo entre el primer y el último punto, en ms (0 si hay menos de dos puntos). */
     public static long duracionMs(List<Punto> puntos) {
         if (puntos.size() < 2) return 0;

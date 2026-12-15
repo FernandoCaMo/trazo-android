@@ -65,4 +65,36 @@ public class CalculosRutaTest {
     public void conUnSoloPuntoNoHayDuracion() {
         assertEquals(0, CalculosRuta.duracionMs(Collections.singletonList(new Punto(0, 0, null, null, 5))));
     }
+
+    @Test
+    public void caloriasEnLlanoYConSubida() {
+        // 70 kg, 10 km llanos: 70 × 10 × 0,7 = 490 kcal.
+        assertEquals(490, CalculosRuta.caloriasKcal(70, 10_000, 0));
+        // 500 m de subida = 5 km más: 70 × 10 × 1,5 × 0,7 = 735 kcal.
+        assertEquals(735, CalculosRuta.caloriasKcal(70, 10_000, 500));
+    }
+
+    @Test
+    public void sinPesoOSinDistanciaNoHayCalorias() {
+        assertEquals(-1, CalculosRuta.caloriasKcal(0, 10_000, 0));
+        assertEquals(-1, CalculosRuta.caloriasKcal(70, 0, 0));
+    }
+
+    @Test
+    public void distanciaAlTrazadoEsLaDelSegmentoMasCercano() {
+        // Trazado recto hacia el norte por el meridiano -3.5.
+        java.util.List<Punto> trazado = java.util.Arrays.asList(
+                new Punto(37.000, -3.5, null, null, 0), new Punto(37.010, -3.5, null, null, 0));
+        // A mitad de tramo, 0,001° al este (≈ 88,8 m a 37° de latitud).
+        assertEquals(88.8, CalculosRuta.distanciaATrazadoM(37.005, -3.499, trazado), 1);
+        // Más allá del final: la distancia es al extremo.
+        assertEquals(111.2, CalculosRuta.distanciaATrazadoM(37.011, -3.5, trazado), 1);
+        // Sobre el trazado.
+        assertEquals(0, CalculosRuta.distanciaATrazadoM(37.003, -3.5, trazado), 0.01);
+    }
+
+    @Test
+    public void sinTrazadoLaDistanciaEsInfinita() {
+        assertEquals(Double.MAX_VALUE, CalculosRuta.distanciaATrazadoM(37, -3.5, java.util.Collections.emptyList()), 0);
+    }
 }

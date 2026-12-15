@@ -12,6 +12,6 @@ public final class DatosEjemplo {
     private DatosEjemplo() { }
 
     public static EstadisticasGrabacion grabacion() {
-        return new EstadisticasGrabacion(3_420, 58 * 60_000L + 12_000, 245, 4_812);
+        return new EstadisticasGrabacion(3_420, 58 * 60_000L + 12_000, 245, 0, 4_812);
     }
 }

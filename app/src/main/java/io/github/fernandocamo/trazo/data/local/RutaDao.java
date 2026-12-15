@@ -73,6 +73,29 @@ public final class RutaDao {
         return helper.getWritableDatabase().update(Rutas.TABLA, v, POR_ID, new String[]{String.valueOf(id)}) == 1;
     }
 
+    /**
+     * Totales de una grabación. Se actualizan con cada lote de puntos, así que si el sistema cierra
+     * la app a mitad de ruta lo guardado es coherente con sus puntos (RP-04).
+     */
+    public boolean actualizarTotales(long id, long duracionMs, double distanciaM, double desnivelPosM,
+                                     double desnivelNegM, int pasos) {
+        ContentValues v = new ContentValues();
+        v.put(Rutas.DURACION_MS, duracionMs);
+        v.put(Rutas.DISTANCIA_M, distanciaM);
+        v.put(Rutas.DESNIVEL_POS_M, desnivelPosM);
+        v.put(Rutas.DESNIVEL_NEG_M, desnivelNegM);
+        v.put(Rutas.PASOS, pasos);
+        return helper.getWritableDatabase().update(Rutas.TABLA, v, POR_ID, new String[]{String.valueOf(id)}) == 1;
+    }
+
+    /** Desnivel recalculado tras completar las altitudes de una ruta importada (RC-08). */
+    public boolean actualizarDesnivel(long id, double desnivelPosM, double desnivelNegM) {
+        ContentValues v = new ContentValues();
+        v.put(Rutas.DESNIVEL_POS_M, desnivelPosM);
+        v.put(Rutas.DESNIVEL_NEG_M, desnivelNegM);
+        return helper.getWritableDatabase().update(Rutas.TABLA, v, POR_ID, new String[]{String.valueOf(id)}) == 1;
+    }
+
     /** Notas vacías se guardan como NULL. */
     public boolean actualizarNotas(long id, @Nullable String notas) {
         ContentValues v = new ContentValues();

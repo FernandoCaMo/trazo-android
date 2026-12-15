@@ -176,4 +176,16 @@ public class CatalogoYFavoritosDaoTest {
             vacia.close();
         }
     }
+
+    @Test
+    public void guardaYLeeLaUrlDelTrazado() {
+        RutaCatalogo base = catalogo.get(0);
+        RutaCatalogo conGpx = new RutaCatalogo(base.getIdRemoto(), base.getNombre(), base.getProvincia(),
+                base.getMunicipio(), base.getDificultad(), base.getDistanciaKm(), base.getDesnivelM(),
+                base.getDuracionMin(), base.isCircular(), base.getLatInicio(), base.getLonInicio(),
+                base.getDescripcion(), false, "https://fernandocamo.github.io/trazo-data/gpx/x.gpx");
+        catalogoDao.guardarTodas(java.util.Collections.singletonList(conGpx), 3);
+        assertEquals("https://fernandocamo.github.io/trazo-data/gpx/x.gpx",
+                catalogoDao.obtener(base.getIdRemoto()).getGpxUrl());
+    }
 }

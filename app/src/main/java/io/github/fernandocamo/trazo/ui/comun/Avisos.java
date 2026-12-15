@@ -4,6 +4,7 @@ import android.content.Context;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 
+import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
 
@@ -23,9 +24,18 @@ public final class Avisos {
     }
 
     public static void mostrar(Fragment fragment, CharSequence texto) {
-        Snackbar aviso = Snackbar.make(fragment.requireView(), texto, Snackbar.LENGTH_SHORT);
+        mostrar(fragment, texto, null);
+    }
+
+    /**
+     * Igual, pero encima de {@code ancla} (p. ej. un botón flotante, que si no quedaría encima del
+     * aviso). Si el ancla no está visible, se usa la barra inferior.
+     */
+    public static void mostrar(Fragment fragment, CharSequence texto, @Nullable View ancla) {
+        Snackbar aviso = Snackbar.make(fragment.requireView(), texto, Snackbar.LENGTH_LONG);
         View navegacion = fragment.requireActivity().findViewById(R.id.navegacion_principal);
-        if (navegacion instanceof BottomNavigationView) aviso.setAnchorView(navegacion);
+        if (ancla != null && ancla.isShown()) aviso.setAnchorView(ancla);
+        else if (navegacion instanceof BottomNavigationView) aviso.setAnchorView(navegacion);
         aviso.show();
     }
 

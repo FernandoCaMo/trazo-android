@@ -12,11 +12,13 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 import io.github.fernandocamo.trazo.data.remote.dto.CatalogoDto;
+import io.github.fernandocamo.trazo.data.remote.dto.ElevacionDto;
 import io.github.fernandocamo.trazo.data.remote.dto.PrevisionDto;
 import io.github.fernandocamo.trazo.data.remote.dto.RutaCatalogoDto;
 import io.github.fernandocamo.trazo.domain.Dificultad;
 import io.github.fernandocamo.trazo.domain.Prevision;
 import io.github.fernandocamo.trazo.domain.PrevisionHora;
+import io.github.fernandocamo.trazo.domain.Punto;
 import io.github.fernandocamo.trazo.domain.RutaCatalogo;
 
 /**
@@ -29,6 +31,7 @@ public final class Mapeador {
     public static final int HORAS_PREVISION = 8;
     /** El id va en la URI trazo://ruta/{id} de las etiquetas NFC: solo minúsculas, cifras y guiones. */
     private static final Pattern ID_VALIDO = Pattern.compile("[a-z0-9-]{1,64}");
+    private static final int LONGITUD_MAXIMA_URL = 512;
 
     private Mapeador() { }
 
@@ -62,7 +65,16 @@ public final class Mapeador {
         return new RutaCatalogo(r.id, r.nombre.trim(), r.provincia.trim(),
                 vacio(r.municipio) ? null : r.municipio.trim(), dificultad, distancia, desnivel, duracion,
                 Boolean.TRUE.equals(r.circular), r.latInicio, r.lonInicio,
-                r.descripcion == null ? "" : r.descripcion.trim());
+                r.descripcion == null ? "" : r.descripcion.trim(), false, urlGpx(r.gpxUrl));
+    }
+
+    /** Solo se aceptan URL HTTPS (regla 8); si no lo es, la ruta se queda sin trazado, pero vale. */
+    @Nullable
+    static String urlGpx(@Nullable String url) {
+        if (url == null) return null;
+        String limpia = url.trim();
+        if (limpia.length() > LONGITUD_MAXIMA_URL || !limpia.startsWith("https://") || limpia.contains(" ")) return null;
+        return limpia;
     }
 
     /**
@@ -123,5 +135,31 @@ public final class Mapeador {
 
     private static boolean vacio(@Nullable String s) {
         return s == null || s.trim().isEmpty();
+    }
+
+    /**
+     * Coordenadas separadas por comas para la API de elevación, con punto decimal
+     * ({@link Locale#ROOT}) y 5 decimales (≈ 1 m).
+     */
+    public static String listaCoordenadas(List<Punto> puntos, boolean latitudes) {
+        StringBuilder sb = new StringBuilder();
+        for (Punto p : puntos) {
+            if (sb.length() > 0) sb.append(',');
+            sb.append(String.format(Locale.ROOT, "%.5f", latitudes ? p.getLat() : p.getLon()));
+        }
+        return sb.toString();
+    }
+
+    /**
+     * Altitudes de la respuesta de Open-Meteo, solo si hay exactamente una por coordenada pedida y
+     * todas son números válidos; si no, {@code null} (mejor sin altitud que con altitudes cambiadas).
+     */
+    @Nullable
+    public static List<Double> aAltitudes(@Nullable ElevacionDto dto, int esperadas) {
+        if (dto == null || dto.elevacion == null || dto.elevacion.size() != esperadas) return null;
+        for (Double h : dto.elevacion) {
+            if (h == null || h.isNaN() || h.isInfinite() || h < -500 || h > 9000) return null;
+        }
+        return new ArrayList<>(dto.elevacion);
     }
 }

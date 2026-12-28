@@ -76,6 +76,10 @@ public class GrabarFragment extends Fragment {
     private MapaNocturno mapaNocturno;
     private Polyline lineaTrack;
     private Polyline lineaSeguida;
+    /** El mapa ya enseña la grabación: no hay que volver a poner el zoom inicial. */
+    private boolean mapaColocado;
+    /** Se acaba de recuperar la vista anterior: el track que ya había no la mueve. */
+    private boolean vistaRecuperada;
     @Nullable private CancellationTokenSource cancelarSos;
     @Nullable private EstadisticasGrabacion ultimasEstadisticas;
     /** RM-16: «Grabando» late mientras se graba. */
@@ -184,6 +188,29 @@ public class GrabarFragment extends Fragment {
         mapa.getOverlays().add(lineaTrack);
         miPosicion = new BotonMiPosicion(this, permisos, binding.mapa);
         mapaNocturno = new MapaNocturno(c, mapa, lineaTrack, lineaSeguida);
+        recuperarVistaMapa(mapa);
+    }
+
+    /** Al volver de otra pantalla (p. ej. «Volver al inicio») o girar, el mapa sigue donde estaba. */
+    private void recuperarVistaMapa(MapView mapa) {
+        GeoPoint centro = viewModel.getCentroMapa();
+        vistaRecuperada = centro != null && hayTrack();
+        mapaColocado = vistaRecuperada;
+        if (!vistaRecuperada) return;
+        mapa.getController().setZoom(viewModel.getZoomMapa());
+        mapa.getController().setCenter(centro);
+    }
+
+    private void guardarVistaMapa() {
+        MapView mapa = binding.mapa.mapaOsm;
+        GeoPoint centro = mapaColocado && hayTrack()
+                ? new GeoPoint(mapa.getMapCenter().getLatitude(), mapa.getMapCenter().getLongitude()) : null;
+        viewModel.guardarVistaMapa(centro, mapa.getZoomLevelDouble());
+    }
+
+    private boolean hayTrack() {
+        List<Punto> track = viewModel.getTrack().getValue();
+        return track != null && !track.isEmpty();
     }
 
     private void mostrarTrack(List<Punto> track) {
@@ -191,10 +218,14 @@ public class GrabarFragment extends Fragment {
         lineaTrack.setPoints(puntos);
         actualizarTextoMapa();
         actualizarVolverInicio();
-        if (!puntos.isEmpty()) {
-            if (puntos.size() == 1) binding.mapa.mapaOsm.getController().setZoom(Mapas.ZOOM_POSICION);
+        if (!puntos.isEmpty() && !vistaRecuperada) {
+            if (puntos.size() == 1 || !mapaColocado) {
+                binding.mapa.mapaOsm.getController().setZoom(Mapas.ZOOM_POSICION);
+            }
             binding.mapa.mapaOsm.getController().animateTo(puntos.get(puntos.size() - 1));
+            mapaColocado = true;
         }
+        vistaRecuperada = false; // los puntos nuevos sí centran el mapa
         binding.mapa.mapaOsm.invalidate();
     }
 
@@ -579,6 +610,7 @@ public class GrabarFragment extends Fragment {
 
     @Override
     public void onPause() {
+        guardarVistaMapa();
         mapaNocturno.pausar();
         binding.mapa.mapaOsm.onPause();
         super.onPause();

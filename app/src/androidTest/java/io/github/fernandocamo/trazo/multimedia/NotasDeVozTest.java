@@ -27,7 +27,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * A-05 y A-06 (criterios b, c y e): la nota se graba en AAC dentro de MPEG-4 (.m4a) y el
+ * A-05 y A-06 (criterios b, c, e y g): la nota se graba en AAC dentro de MPEG-4 (.m4a) y el
  * reproductor la prepara, avisa de su duración y del final, y se libera.
  */
 @RunWith(AndroidJUnit4.class)

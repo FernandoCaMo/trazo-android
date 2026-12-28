@@ -30,7 +30,7 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
 /**
- * A-01 y A-02 (criterios c y g): una foto grande se guarda reducida y convertida, enderezada según
+ * A-01 y A-02 (criterios c y e): una foto grande se guarda reducida y convertida, enderezada según
  * su EXIF; un PNG se acepta; un archivo que no es imagen se rechaza con su motivo.
  */
 @RunWith(AndroidJUnit4.class)

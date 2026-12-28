@@ -21,7 +21,7 @@ import java.io.IOException;
 import io.github.fernandocamo.trazo.data.repo.Registro;
 
 /**
- * Reproductor de notas de voz con {@link MediaPlayer} (RM-09, RM-10, criterio e). Sigue su
+ * Reproductor de notas de voz con {@link MediaPlayer} (RM-09, RM-10, criterios e y g). Sigue su
  * máquina de estados con los tres listeners (preparado, fin y error), pide el foco de audio y
  * pausa la nota si otra app lo toma (una llamada) o si se desconectan los auriculares.
  * Una sola nota a la vez. La pantalla lo libera en {@code onStop} (RM-18).

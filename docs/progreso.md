@@ -1,5 +1,14 @@
 # Progreso de Trazo
 
+## 2026-12-28 · Fase 8 · Zoom del mapa al volver a Grabar y letras de la rúbrica en el código
+- Hecho:
+  - Corregido: al volver de «Volver al inicio» a Grabar, el mapa salía muy alejado. Ahora conserva el zoom y la posición que tenía; también al cambiar de pestaña. Si no había vista guardada, se abre con el zoom de calle en el último punto.
+  - Letras e) (eventos, tipos de media y excepciones) y g) (reproducir contenidos multimedia) corregidas en los comentarios de 7 clases y pruebas.
+- Archivos clave: `ui/grabar/GrabarFragment.java`, `ui/grabar/GrabarViewModel.java`; comentarios en `multimedia/` (`ProcesadorFotos`, `ReproductorNotas`, `Sonidos`), `VideoFragment`, `TipoMedioTest`, `NotasDeVozTest` y `ProcesadorFotosTest`.
+- Cómo probarlo: grabar, pausar, mover y ampliar el mapa, abrir la flecha y volver: el mapa está igual. Comprobado en el emulador comparando los píxeles del mapa antes y después (sin diferencias), también al pasar por Mis rutas. `./gradlew lint test`: 0 errores, 7 advertencias de versiones, 115 unitarias sin fallos. Las instrumentadas no se han repetido (compilan).
+- Pendiente / dudas: con la grabación en marcha, cada punto GPS nuevo vuelve a centrar el mapa en la posición, como antes; el zoom no cambia. El vídeo de demostración se grabó antes de este arreglo: hacia 1:08 todavía se ve el mapa alejado.
+- Requisitos cubiertos: RS-02 (mapa), criterios e, g y h de la UD5 (documentación).
+
 ## 2026-12-28 · Fase 8 · Letras e) y g) de la rúbrica y vídeo de demostración
 - Hecho:
   - Letras corregidas según la rúbrica oficial: **e)** eventos, tipos de media y excepciones; **g)** reproducir contenidos multimedia. En la tabla a–h del README, en `docs/rubrica-ud5.md` (sin la nota sobre el intercambio) y en la tabla 7.3 de `docs/diseno-ud5.md`, que ahora coincide con la 1.1.

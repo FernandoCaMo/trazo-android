@@ -26,7 +26,7 @@ import io.github.fernandocamo.trazo.domain.TipoMedio;
 import io.github.fernandocamo.trazo.multimedia.FalloMedio.FormatoNoSoportadoException;
 
 /**
- * Convierte una foto de la cámara o de la galería al formato de Trazo (RM-03, criterios c y g):
+ * Convierte una foto de la cámara o de la galería al formato de Trazo (RM-03, criterios c y e):
  * comprueba el tipo MIME, la decodifica ya reducida con {@code inSampleSize}, la endereza según
  * su EXIF, la deja con el lado mayor en 1.600 px como mucho y la guarda en WebP (Android 11+) o
  * JPEG con calidad 80. Siempre en segundo plano.

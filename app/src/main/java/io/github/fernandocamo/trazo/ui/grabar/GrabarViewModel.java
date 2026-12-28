@@ -12,6 +12,8 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import org.osmdroid.util.GeoPoint;
+
 import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
@@ -50,6 +52,9 @@ public class GrabarViewModel extends AndroidViewModel {
     private final MutableLiveData<List<Punto>> trazadoSeguido = new MutableLiveData<>(Collections.emptyList());
     private final MutableLiveData<Perfil> perfil = new MutableLiveData<>(Perfil.VACIO);
     @Nullable private String idRutaSeguida;
+    /** Lo que se veía en el mapa al salir de la pantalla: la vista se destruye, el ViewModel no. */
+    @Nullable private GeoPoint centroMapa;
+    private double zoomMapa;
 
     // ---- Fase 8: foto y nota de voz durante la grabación (RM-01, RM-08)
     private final MultimediaRepositorio multimedia;
@@ -214,6 +219,15 @@ public class GrabarViewModel extends AndroidViewModel {
     public LiveData<RutaCatalogo> getRutaSeguida() { return rutaSeguida; }
     public LiveData<List<Punto>> getTrazadoSeguido() { return trazadoSeguido; }
     public LiveData<Perfil> getPerfil() { return perfil; }
+
+    /** @param centro {@code null} si el mapa todavía no enseñaba la grabación */
+    public void guardarVistaMapa(@Nullable GeoPoint centro, double zoom) {
+        centroMapa = centro;
+        zoomMapa = zoom;
+    }
+
+    @Nullable public GeoPoint getCentroMapa() { return centroMapa; }
+    public double getZoomMapa() { return zoomMapa; }
 
     /** El peso (calorías) y el contacto (SOS) pueden cambiar en Perfil: se releen al volver. */
     public void recargarPerfil() {

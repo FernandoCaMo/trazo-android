@@ -9,7 +9,7 @@ import org.junit.Test;
 
 import io.github.fernandocamo.trazo.domain.TipoMedio;
 
-/** RM-14 (criterio g): qué tipos MIME se aceptan de cada contenido que entra. */
+/** RM-14 (criterio e): qué tipos MIME se aceptan de cada contenido que entra. */
 public class TipoMedioTest {
 
     @Test

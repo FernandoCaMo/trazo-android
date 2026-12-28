@@ -28,7 +28,7 @@ import io.github.fernandocamo.trazo.databinding.FragmentVideoBinding;
 import io.github.fernandocamo.trazo.inalambrico.Conectividad;
 
 /**
- * Vídeo de una ruta con Media3 ExoPlayer (CU-13, RM-13, criterio e): un archivo propio o el vídeo
+ * Vídeo de una ruta con Media3 ExoPlayer (CU-13, RM-13, criterios e y g): un archivo propio o el vídeo
  * de presentación del catálogo por HTTPS. Un {@link Player.Listener} muestra el indicador mientras
  * carga y explica los errores. El reproductor se crea en {@code onStart} y se libera en
  * {@code onStop} (RM-18); la posición se conserva al girar o al volver a la app.

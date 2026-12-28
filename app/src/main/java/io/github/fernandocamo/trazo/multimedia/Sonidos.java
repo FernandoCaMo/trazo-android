@@ -18,7 +18,7 @@ import io.github.fernandocamo.trazo.R;
 import io.github.fernandocamo.trazo.data.repo.Registro;
 
 /**
- * Avisos cortos con {@link SoundPool} (RM-11, criterio e): al iniciar y al finalizar la grabación
+ * Avisos cortos con {@link SoundPool} (RM-11, criterio g): al iniciar y al finalizar la grabación
  * y al salirse de la ruta. Se cargan una vez en el servicio de grabación y se liberan en su
  * {@code onDestroy}. La carga es asíncrona: si se pide un sonido antes de que esté listo, suena
  * en cuanto termine de cargar.

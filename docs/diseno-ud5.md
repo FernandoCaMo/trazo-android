@@ -458,9 +458,9 @@ Si el usuario tiene las animaciones desactivadas en el sistema (`ValueAnimator.a
 | b) Clases de captura, procesado y almacenamiento | RM-01, RM-02, RM-08, RM-12, RM-19 | `ProcesadorFotos`, `GrabadoraNotas`, `MultimediaDao` |
 | c) Conversión de formatos | RM-03, RM-12 | `ProcesadorFotos`, `ConversorVideo` |
 | d) Procesamiento de imagen | RM-05, RM-06, RM-07 | `Recuerdo`, pantalla Crear recuerdo |
-| e) Reproducción y eventos | RM-09, RM-10, RM-11, RM-13 | `ReproductorNotas`, pantalla Vídeo, `Sonidos` |
+| e) Eventos, tipos de media y excepciones | RM-14, RM-15, RM-18 | Todas las clases de `multimedia/` |
 | f) Animaciones | RM-16, RM-17 | Grabar, Navegar, Brújula, navegación |
-| g) Tipos de medio y excepciones | RM-14, RM-15, RM-18 | Todas las clases de `multimedia/` |
+| g) Reproducción de contenidos multimedia | RM-09, RM-10, RM-11, RM-13 | `ReproductorNotas`, pantalla Vídeo, `Sonidos` |
 | h) Depuración y documentación | Apartado 7 | README, vídeo, Logcat, LeakCanary |
 
 ### 7.4. Criterios de aceptación

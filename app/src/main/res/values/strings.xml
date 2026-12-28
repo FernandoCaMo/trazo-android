@@ -99,7 +99,8 @@
     <string name="ficha_quitar_favorita">Quitar de favoritas</string>
     <string name="ficha_favorita_anadida">Añadida a tus favoritas</string>
     <string name="ficha_favorita_quitada">Quitada de tus favoritas</string>
-    <string name="ficha_no_encontrada">No hemos encontrado esta ruta.</string>
+    <string name="ficha_no_encontrada">No hemos encontrado esta ruta en el catálogo. Puede que el enlace o la etiqueta sean de una ruta que ya no existe.</string>
+    <string name="ficha_no_encontrada_titulo">Ruta no encontrada</string>
 
     <!-- Grabar -->
     <string name="grabar_estado_parada">Listo para grabar</string>

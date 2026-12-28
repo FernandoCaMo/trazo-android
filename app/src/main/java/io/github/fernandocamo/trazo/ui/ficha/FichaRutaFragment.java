@@ -185,9 +185,14 @@ public class FichaRutaFragment extends Fragment {
 
     private void mostrarRuta(@Nullable RutaCatalogo r) {
         if (r == null) {
+            // Enlace o etiqueta de una ruta que no está en el catálogo: solo el aviso, sin datos vacíos
+            // que TalkBack leería sueltos («Distancia», «Previsión no disponible»…).
+            for (int i = 0; i < binding.contenido.getChildCount(); i++) {
+                View hijo = binding.contenido.getChildAt(i);
+                if (hijo != binding.textoDescripcion) hijo.setVisibility(View.GONE);
+            }
             binding.textoDescripcion.setText(R.string.ficha_no_encontrada);
-            binding.botonSeguir.setEnabled(false);
-            binding.botonFavorita.setEnabled(false);
+            Titulo.poner(this, getString(R.string.ficha_no_encontrada_titulo));
             return;
         }
         String coordenadas = String.format(Locale.ROOT, getString(R.string.formato_coordenadas),

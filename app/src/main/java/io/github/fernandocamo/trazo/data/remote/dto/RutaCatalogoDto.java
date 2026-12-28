@@ -17,4 +17,7 @@ public final class RutaCatalogoDto {
     @SerializedName("lon_inicio") public Double lonInicio;
     @SerializedName("gpx_url") public String gpxUrl;
     public String descripcion;
+    /** Opcionales (fase 8, RM-13): vídeo de presentación por HTTPS y su licencia. */
+    @SerializedName("video_url") public String videoUrl;
+    @SerializedName("video_licencia") public String videoLicencia;
 }

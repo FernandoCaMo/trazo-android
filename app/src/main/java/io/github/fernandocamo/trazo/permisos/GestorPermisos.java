@@ -225,6 +225,29 @@ public final class GestorPermisos {
                 R.string.permiso_actividad_titulo, explicacion, alResponder);
     }
 
+    /** RPM-09: RECORD_AUDIO para la nota de voz, la primera vez que se pulsa «Nota de voz». */
+    public void pedirMicrofono(@StringRes int explicacion, AlResponder alResponder) {
+        pedirSimple(Manifest.permission.RECORD_AUDIO, Build.VERSION_CODES.BASE,
+                R.string.permiso_microfono_titulo, explicacion, alResponder);
+    }
+
+    /**
+     * RPM-11: WRITE_EXTERNAL_STORAGE solo hace falta en Android 8 y 9 para guardar en la galería
+     * (está declarado con maxSdkVersion 28). Desde Android 10, MediaStore no necesita permiso.
+     */
+    public void pedirGuardarEnGaleria(@StringRes int explicacion, AlResponder alResponder) {
+        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.P) {
+            alResponder.alResponder(Respuesta.CONCEDIDO);
+            return;
+        }
+        pedirSimple(Manifest.permission.WRITE_EXTERNAL_STORAGE, Build.VERSION_CODES.BASE,
+                R.string.permiso_galeria_titulo, explicacion, alResponder);
+    }
+
+    public static boolean tieneMicrofono(Context c) {
+        return concedido(c, Manifest.permission.RECORD_AUDIO);
+    }
+
     private void pedirSimple(String permiso, int desdeSdk, @StringRes int titulo, @StringRes int explicacion,
                              AlResponder alResponder) {
         if (Build.VERSION.SDK_INT < desdeSdk || concedido(fragment.requireContext(), permiso)) {

@@ -33,4 +33,6 @@
     <color name="sobre_superficie_inversa">#F1F1EA</color>
     <color name="primario_inverso">#9DD67D</color>
     <color name="fondo_icono">#386A20</color>
+    <!-- Fase 8: velo oscuro bajo los avisos del reproductor (texto blanco legible sobre cualquier fotograma). -->
+    <color name="velo_video">#B3000000</color>
 </resources>

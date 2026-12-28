@@ -20,6 +20,7 @@ import io.github.fernandocamo.trazo.data.repo.Resultado;
 import io.github.fernandocamo.trazo.domain.Prevision;
 import io.github.fernandocamo.trazo.domain.Punto;
 import io.github.fernandocamo.trazo.domain.RutaCatalogo;
+import io.github.fernandocamo.trazo.inalambrico.Conectividad;
 import io.github.fernandocamo.trazo.ui.comun.Evento;
 
 /** Ficha de una ruta del catálogo, su previsión y si es favorita. */
@@ -98,6 +99,9 @@ public class FichaViewModel extends AndroidViewModel {
     }
 
     public LiveData<Carga> getRuta() { return ruta; }
+
+    /** Hay red o no (NetworkCallback): el botón del vídeo de presentación depende de ella (CU-13). */
+    public LiveData<Boolean> getHayRed() { return Conectividad.getInstancia(getApplication()); }
 
     public LiveData<CargaPrevision> getPrevision() { return prevision; }
 

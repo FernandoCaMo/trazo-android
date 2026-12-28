@@ -34,6 +34,16 @@
     <!-- Etiquetas NFC de los paneles de inicio de sendero (normal). -->
     <uses-permission android:name="android.permission.NFC" />
 
+    <!-- Fase 8. Multimedia (docs/diseno-ud5.md, apartado 4.2).
+         RPM-09: micrófono para las notas de voz (peligroso, se pide al pulsar «Nota de voz»; si se
+         deniega, nota de texto). RPM-10: sin CAMERA, la foto y el vídeo los hace la app de cámara del
+         sistema. RPM-11: guardar un recuerdo en la galería en Android 8 y 9; desde Android 10 MediaStore
+         no necesita permiso. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+
     <!-- La app se instala y funciona en móviles sin GPS (RS-15): sin él no se puede grabar, pero sí consultar rutas. -->
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-feature android:name="android.hardware.location.network" android:required="false" />
@@ -46,6 +56,9 @@
     <!-- Comunicaciones opcionales (fase 6): sin ellas se comparte el GPX con otra app. -->
     <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
     <uses-feature android:name="android.hardware.nfc" android:required="false" />
+    <!-- Multimedia opcional (fase 8): sin cámara ni micrófono se puede añadir fotos de la galería y notas de texto. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <application
         android:allowBackup="true"
@@ -84,7 +97,7 @@
             android:exported="false"
             android:foregroundServiceType="location" />
 
-        <!-- GPX que se comparte con otra app cuando no hay Bluetooth (solo la carpeta de la caché). -->
+        <!-- GPX y recuerdos que se comparten con otra app, y capturas temporales de la cámara (fase 8). -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.archivos"

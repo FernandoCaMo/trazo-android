@@ -65,10 +65,14 @@ public final class Mapeador {
         return new RutaCatalogo(r.id, r.nombre.trim(), r.provincia.trim(),
                 vacio(r.municipio) ? null : r.municipio.trim(), dificultad, distancia, desnivel, duracion,
                 Boolean.TRUE.equals(r.circular), r.latInicio, r.lonInicio,
-                r.descripcion == null ? "" : r.descripcion.trim(), false, urlGpx(r.gpxUrl));
+                r.descripcion == null ? "" : r.descripcion.trim(), false, urlGpx(r.gpxUrl),
+                urlGpx(r.videoUrl), vacio(r.videoLicencia) || urlGpx(r.videoUrl) == null ? null : r.videoLicencia.trim());
     }
 
-    /** Solo se aceptan URL HTTPS (regla 8); si no lo es, la ruta se queda sin trazado, pero vale. */
+    /**
+     * Solo se aceptan URL HTTPS (regla 8); si no lo es, la ruta se queda sin trazado (o sin vídeo),
+     * pero vale. Se usa para el GPX y para el vídeo.
+     */
     @Nullable
     static String urlGpx(@Nullable String url) {
         if (url == null) return null;

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Un vídeo de la ruta: primer fotograma, duración y tamaño. Al pulsarlo se abre el reproductor. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:foreground="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="72dp"
+    android:orientation="horizontal"
+    android:paddingVertical="4dp">
+
+    <FrameLayout
+        android:layout_width="96dp"
+        android:layout_height="64dp"
+        android:importantForAccessibility="noHideDescendants">
+
+        <ImageView
+            android:id="@+id/imagen"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="?attr/colorSurfaceContainerHighest"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop" />
+
+        <ImageView
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_iniciar"
+            app:tint="@android:color/white" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/texto_video"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:importantForAccessibility="no"
+        android:paddingHorizontal="12dp"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        tools:text="0:42 · 1280 × 720 · 8,1 MB" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/boton_borrar"
+        style="@style/Widget.Material3.Button.IconButton"
+        android:layout_width="@dimen/tactil_minimo"
+        android:layout_height="@dimen/tactil_minimo"
+        app:icon="@drawable/ic_borrar" />
+</LinearLayout>

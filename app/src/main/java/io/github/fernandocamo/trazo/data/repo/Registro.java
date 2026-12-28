@@ -8,6 +8,8 @@ import io.github.fernandocamo.trazo.BuildConfig;
 public final class Registro {
 
     private static final String ETIQUETA = "Trazo";
+    /** RM-15: todo lo multimedia se filtra en Logcat con {@code tag:TrazoMedia}. */
+    public static final String ETIQUETA_MEDIA = "TrazoMedia";
 
     private Registro() { }
 
@@ -22,5 +24,18 @@ public final class Registro {
 
     public static void error(String mensaje, Throwable causa) {
         if (BuildConfig.DEBUG) Log.e(ETIQUETA, mensaje, causa);
+    }
+
+    /** Estados del reproductor, tiempos y tamaños de las conversiones (criterio h). */
+    public static void medio(String mensaje) {
+        if (BuildConfig.DEBUG) Log.i(ETIQUETA_MEDIA, mensaje);
+    }
+
+    public static void errorMedio(String mensaje, Throwable causa) {
+        if (BuildConfig.DEBUG) Log.e(ETIQUETA_MEDIA, mensaje, causa);
+    }
+
+    public static void errorMedio(String mensaje) {
+        if (BuildConfig.DEBUG) Log.e(ETIQUETA_MEDIA, mensaje);
     }
 }

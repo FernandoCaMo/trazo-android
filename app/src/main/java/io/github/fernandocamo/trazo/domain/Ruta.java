@@ -21,10 +21,19 @@ public final class Ruta {
     private final double desnivelNegM;
     private final int pasos;
     @Nullable private final String notas;
+    /** Foto de portada (RM-04): URI de un archivo de la tabla {@code multimedia}, o {@code null}. */
+    @Nullable private final String fotoUri;
 
     public Ruta(long id, String nombre, Origen origen, @Nullable String idRemoto, long fechaInicio,
                 long duracionMs, double distanciaM, double desnivelPosM, double desnivelNegM, int pasos,
                 @Nullable String notas) {
+        this(id, nombre, origen, idRemoto, fechaInicio, duracionMs, distanciaM, desnivelPosM, desnivelNegM, pasos,
+                notas, null);
+    }
+
+    public Ruta(long id, String nombre, Origen origen, @Nullable String idRemoto, long fechaInicio,
+                long duracionMs, double distanciaM, double desnivelPosM, double desnivelNegM, int pasos,
+                @Nullable String notas, @Nullable String fotoUri) {
         this.id = id;
         this.nombre = nombre;
         this.origen = origen;
@@ -36,6 +45,7 @@ public final class Ruta {
         this.desnivelNegM = desnivelNegM;
         this.pasos = pasos;
         this.notas = notas;
+        this.fotoUri = fotoUri;
     }
 
     public long getId() { return id; }
@@ -49,6 +59,7 @@ public final class Ruta {
     public double getDesnivelNegM() { return desnivelNegM; }
     public int getPasos() { return pasos; }
     @Nullable public String getNotas() { return notas; }
+    @Nullable public String getFotoUri() { return fotoUri; }
 
     @Override
     public boolean equals(Object o) {
@@ -60,12 +71,13 @@ public final class Ruta {
                 && Double.compare(desnivelPosM, r.desnivelPosM) == 0
                 && Double.compare(desnivelNegM, r.desnivelNegM) == 0 && pasos == r.pasos
                 && Objects.equals(nombre, r.nombre) && origen == r.origen
-                && Objects.equals(idRemoto, r.idRemoto) && Objects.equals(notas, r.notas);
+                && Objects.equals(idRemoto, r.idRemoto) && Objects.equals(notas, r.notas)
+                && Objects.equals(fotoUri, r.fotoUri);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(id, nombre, origen, idRemoto, fechaInicio, duracionMs, distanciaM, desnivelPosM,
-                desnivelNegM, pasos, notas);
+                desnivelNegM, pasos, notas, fotoUri);
     }
 }

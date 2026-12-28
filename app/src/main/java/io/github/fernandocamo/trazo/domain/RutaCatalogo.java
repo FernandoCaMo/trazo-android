@@ -23,6 +23,9 @@ public final class RutaCatalogo {
     private final boolean favorita;
     /** GPX del trazado en trazo-data (de OpenStreetMap), o {@code null} si la ruta no lo tiene. */
     @Nullable private final String gpxUrl;
+    /** Vídeo de presentación por HTTPS (RM-13) y su licencia, o {@code null} si no tiene. */
+    @Nullable private final String videoUrl;
+    @Nullable private final String videoLicencia;
 
     public RutaCatalogo(String idRemoto, String nombre, String provincia, String municipio,
                         Dificultad dificultad, double distanciaKm, int desnivelM, int duracionMin,
@@ -43,6 +46,17 @@ public final class RutaCatalogo {
                         Dificultad dificultad, double distanciaKm, int desnivelM, int duracionMin,
                         boolean circular, double latInicio, double lonInicio, String descripcion,
                         boolean favorita, @Nullable String gpxUrl) {
+        this(idRemoto, nombre, provincia, municipio, dificultad, distanciaKm, desnivelM, duracionMin, circular,
+                latInicio, lonInicio, descripcion, favorita, gpxUrl, null, null);
+    }
+
+    public RutaCatalogo(String idRemoto, String nombre, String provincia, String municipio,
+                        Dificultad dificultad, double distanciaKm, int desnivelM, int duracionMin,
+                        boolean circular, double latInicio, double lonInicio, String descripcion,
+                        boolean favorita, @Nullable String gpxUrl, @Nullable String videoUrl,
+                        @Nullable String videoLicencia) {
+        this.videoUrl = videoUrl;
+        this.videoLicencia = videoLicencia;
         this.gpxUrl = gpxUrl;
         this.idRemoto = idRemoto;
         this.nombre = nombre;
@@ -73,6 +87,8 @@ public final class RutaCatalogo {
     public String getDescripcion() { return descripcion; }
     public boolean isFavorita() { return favorita; }
     @Nullable public String getGpxUrl() { return gpxUrl; }
+    @Nullable public String getVideoUrl() { return videoUrl; }
+    @Nullable public String getVideoLicencia() { return videoLicencia; }
 
     @Override
     public boolean equals(Object o) {
@@ -85,12 +101,13 @@ public final class RutaCatalogo {
                 && Objects.equals(idRemoto, r.idRemoto) && Objects.equals(nombre, r.nombre)
                 && Objects.equals(provincia, r.provincia) && Objects.equals(municipio, r.municipio)
                 && dificultad == r.dificultad && Objects.equals(descripcion, r.descripcion)
-                && favorita == r.favorita && Objects.equals(gpxUrl, r.gpxUrl);
+                && favorita == r.favorita && Objects.equals(gpxUrl, r.gpxUrl)
+                && Objects.equals(videoUrl, r.videoUrl) && Objects.equals(videoLicencia, r.videoLicencia);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(idRemoto, nombre, provincia, municipio, dificultad, distanciaKm, desnivelM,
-                duracionMin, circular, latInicio, lonInicio, descripcion, favorita, gpxUrl);
+                duracionMin, circular, latInicio, lonInicio, descripcion, favorita, gpxUrl, videoUrl, videoLicencia);
     }
 }

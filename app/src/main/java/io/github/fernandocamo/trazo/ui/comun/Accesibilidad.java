@@ -79,6 +79,20 @@ public final class Accesibilidad {
         return c.getString(R.string.a11y_tres_partes, r.getQuantityString(R.plurals.a11y_horas, h, h), minutos, segundos);
     }
 
+    /**
+     * Duración de una nota de voz o un vídeo (fase 8): «4 segundos», «2 minutos», «1 minuto y 5 segundos».
+     * A diferencia de {@link #cronometro}, no dice «0 minutos» en los clips cortos.
+     */
+    public static String duracionClip(Context c, long ms) {
+        Resources r = c.getResources();
+        long s = Math.max(0, ms) / 1000;
+        int min = (int) (s / 60), seg = (int) (s % 60);
+        String segundos = r.getQuantityString(R.plurals.a11y_segundos, seg, seg);
+        if (min == 0) return segundos;
+        String minutos = r.getQuantityString(R.plurals.a11y_minutos, min, min);
+        return seg == 0 ? minutos : c.getString(R.string.a11y_dos_partes, minutos, segundos);
+    }
+
     /** «2 horas y 30 minutos» para las duraciones de la ficha («2 h 30 min» en pantalla). */
     public static String duracionMin(Context c, int minutos) {
         Resources r = c.getResources();

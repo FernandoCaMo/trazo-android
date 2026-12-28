@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/accion_multimedia" android:title="@string/mis_rutas_multimedia" />
     <item android:id="@+id/accion_renombrar" android:title="@string/mis_rutas_renombrar" />
     <item android:id="@+id/accion_notas" android:title="@string/mis_rutas_notas" />
     <item android:id="@+id/accion_exportar" android:title="@string/mis_rutas_exportar" />

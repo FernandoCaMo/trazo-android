@@ -3,6 +3,7 @@ package io.github.fernandocamo.trazo;
 import android.content.Intent;
 import android.nfc.NfcAdapter;
 import android.os.Bundle;
+import android.os.StrictMode;
 import android.view.View;
 
 import androidx.activity.EdgeToEdge;
@@ -38,12 +39,29 @@ public class MainActivity extends AppCompatActivity {
     public static final String EXTRA_ABRIR_GRABAR = "abrir_grabar";
 
     private ActivityMainBinding binding;
+    private static boolean strictModeActivado;
+
+    /**
+     * Fase 8 (criterio h): en debug, StrictMode avisa en Logcat (tag StrictMode) si se lee o escribe
+     * en disco o se usa la red en el hilo principal, y de objetos que no se cierran (Cursor, archivos,
+     * reproductores). Solo avisa: no cierra la app. En la versión publicada no se activa.
+     */
+    private static void activarStrictModeEnDebug() {
+        if (!BuildConfig.DEBUG || strictModeActivado) return;
+        strictModeActivado = true;
+        StrictMode.setThreadPolicy(new StrictMode.ThreadPolicy.Builder()
+                .detectDiskReads().detectDiskWrites().detectNetwork().penaltyLog().build());
+        StrictMode.setVmPolicy(new StrictMode.VmPolicy.Builder()
+                .detectLeakedClosableObjects().detectLeakedSqlLiteObjects().detectActivityLeaks()
+                .penaltyLog().build());
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         // targetSdk 35 obliga a dibujar de borde a borde: lo activamos también en versiones anteriores.
         EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
+        activarStrictModeEnDebug();
         Mapas.configurar(getApplicationContext()); // antes de inflar ningún MapView (OSMDroid)
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());

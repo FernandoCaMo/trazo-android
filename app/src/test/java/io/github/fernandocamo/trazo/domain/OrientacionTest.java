@@ -52,4 +52,14 @@ public class OrientacionTest {
         for (int i = 0; i < 60; i++) f.filtrar(90);
         assertEquals(90, f.filtrar(90), 0.5);        // y llega
     }
+
+    /** Fase 8 (RM-16): la flecha gira por el camino más corto, sin dar la vuelta al pasar por el norte. */
+    @Test
+    public void elGiroDeLaFlechaVaPorElCaminoMasCorto() {
+        assertEquals(20, Orientacion.giroMasCorto(350, 10), 1e-9);
+        assertEquals(-20, Orientacion.giroMasCorto(10, 350), 1e-9);
+        assertEquals(180, Orientacion.giroMasCorto(0, 180), 1e-9);
+        assertEquals(0, Orientacion.giroMasCorto(90, 450), 1e-9);  // la rotación de una vista puede pasar de 360
+        assertEquals(-90, Orientacion.giroMasCorto(720, 270), 1e-9);
+    }
 }

@@ -43,6 +43,7 @@ import io.github.fernandocamo.trazo.domain.EstadoGrabacion;
 import io.github.fernandocamo.trazo.domain.Punto;
 import io.github.fernandocamo.trazo.permisos.GestorPermisos;
 import io.github.fernandocamo.trazo.domain.AltimetroBarometrico;
+import io.github.fernandocamo.trazo.multimedia.Sonidos;
 import io.github.fernandocamo.trazo.sensores.Barometro;
 import io.github.fernandocamo.trazo.sensores.Podometro;
 import io.github.fernandocamo.trazo.ui.comun.Evento;
@@ -86,6 +87,8 @@ public class GrabacionService extends Service {
     private RutasRepositorio repositorio;
     private Podometro podometro;
     private Barometro barometro;
+    /** RM-11: avisos cortos al iniciar, al finalizar y al salirse de la ruta. */
+    private Sonidos sonidos;
     private AltimetroBarometrico altimetro = new AltimetroBarometrico();
     /** ¿Se mide el desnivel con el barómetro en esta grabación? */
     private boolean conBarometro;
@@ -137,6 +140,7 @@ public class GrabacionService extends Service {
         barometro = new Barometro(this, hPa -> {
             if (estado == EstadoGrabacion.GRABANDO) altimetro.anadir(hPa); // se publica con el reloj
         });
+        sonidos = new Sonidos(this);
         Notificaciones.crearCanales(this);
     }
 
@@ -174,6 +178,8 @@ public class GrabacionService extends Service {
         String nombre = getString(R.string.grabacion_nombre_por_defecto,
                 DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(new Date(ahora)));
         grabacion = repositorio.abrirGrabacion(nombre, compartido.getIdRutaSeguida(), ahora);
+        compartido.grabacion = grabacion;
+        sonidos.tocar(Sonidos.Aviso.INICIO);
         compartido.track.setValue(new ArrayList<>(track));
         compartido.fueraDeRuta.setValue(false);
         pedirUbicaciones();
@@ -220,6 +226,7 @@ public class GrabacionService extends Service {
         if (estado == EstadoGrabacion.PARADA || grabacion == null) return;
         EstadisticasGrabacion totales = totales();
         estado = EstadoGrabacion.PARADA;
+        sonidos.tocar(Sonidos.Aviso.FIN);
         quitarUbicaciones();
         liberarSensores();
         hiloPrincipal.removeCallbacks(reloj);
@@ -283,6 +290,7 @@ public class GrabacionService extends Service {
         if (!fueraDeRuta && distancia > DISTANCIA_FUERA_DE_RUTA_M) {
             fueraDeRuta = true;
             compartido.fueraDeRuta.setValue(true);
+            sonidos.tocar(Sonidos.Aviso.DESVIO);
             Notificaciones.avisarFueraDeRuta(this, (int) Math.round(distancia));
         } else if (fueraDeRuta && distancia < DISTANCIA_VUELTA_A_RUTA_M) {
             fueraDeRuta = false;
@@ -334,6 +342,7 @@ public class GrabacionService extends Service {
     }
 
     private void reiniciarEstadoCompartido() {
+        compartido.grabacion = null;
         compartido.estado.setValue(EstadoGrabacion.PARADA);
         compartido.estadisticas.setValue(EstadisticasGrabacion.CERO);
         compartido.track.setValue(new ArrayList<>());
@@ -349,6 +358,7 @@ public class GrabacionService extends Service {
     public void onDestroy() {
         quitarUbicaciones();
         liberarSensores();
+        sonidos.liberar(); // espera a que acabe el sonido de fin antes de liberar el SoundPool (RM-18)
         hiloPrincipal.removeCallbacks(reloj);
         if (grabacion != null) {
             repositorio.guardarLote(grabacion, lote, totales());

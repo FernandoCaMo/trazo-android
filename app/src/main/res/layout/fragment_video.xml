@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vídeo de una ruta (CU-13) con los controles de Media3, indicador de carga, licencia y reintentar. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@android:color/black">
+
+        <androidx.media3.ui.PlayerView
+            android:id="@+id/reproductor"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:show_buffering="never"
+            app:use_controller="true" />
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/cargando"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:contentDescription="@string/video_cargando"
+            android:indeterminate="true"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <LinearLayout
+            android:id="@+id/grupo_error"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/velo_video"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="@dimen/margen_pantalla"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <TextView
+                android:id="@+id/texto_error"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="assertive"
+                android:gravity="center"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textColor="@android:color/white"
+                tools:text="@string/video_sin_conexion" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/boton_reintentar"
+                style="@style/Widget.Material3.Button.Icon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margen_pantalla"
+                android:minHeight="@dimen/tactil_minimo"
+                android:text="@string/reintentar"
+                app:icon="@drawable/ic_repetir" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/texto_licencia"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="@dimen/margen_pantalla"
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:visibility="gone"
+        tools:text="Vídeo: grabación de Trazo · mapa © colaboradores de OpenStreetMap"
+        tools:visibility="visible" />
+</LinearLayout>

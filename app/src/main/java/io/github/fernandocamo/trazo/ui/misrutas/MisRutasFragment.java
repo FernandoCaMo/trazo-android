@@ -34,6 +34,7 @@ import io.github.fernandocamo.trazo.databinding.FragmentMisRutasBinding;
 import io.github.fernandocamo.trazo.domain.Ruta;
 import io.github.fernandocamo.trazo.ui.comun.Avisos;
 import io.github.fernandocamo.trazo.ui.compartir.CompartirFragment;
+import io.github.fernandocamo.trazo.ui.multimedia.RutaMultimediaFragment;
 
 /**
  * Pestaña Mis rutas (RF-09): lista, renombrar, notas, borrar, exportar e importar GPX. Los
@@ -128,7 +129,9 @@ public class MisRutasFragment extends Fragment {
         menu.inflate(R.menu.menu_mi_ruta);
         menu.setOnMenuItemClickListener(item -> {
             int id = item.getItemId();
-            if (id == R.id.accion_renombrar) {
+            if (id == R.id.accion_multimedia) {
+                abrirMultimedia(ruta);
+            } else if (id == R.id.accion_renombrar) {
                 pedirTexto(R.string.mis_rutas_renombrar_titulo, R.string.mis_rutas_nombre, ruta.getNombre(), false,
                         nombre -> viewModel.renombrar(ruta.getId(), nombre));
             } else if (id == R.id.accion_notas) {
@@ -147,6 +150,14 @@ public class MisRutasFragment extends Fragment {
             return true;
         });
         menu.show();
+    }
+
+    /** Fase 8: fotos, notas de voz y vídeos de la ruta (CU-10, CU-11, CU-13). */
+    private void abrirMultimedia(Ruta ruta) {
+        Bundle args = new Bundle();
+        args.putLong(RutaMultimediaFragment.ARG_ID_RUTA, ruta.getId());
+        args.putString(RutaMultimediaFragment.ARG_NOMBRE_RUTA, ruta.getNombre());
+        NavHostFragment.findNavController(this).navigate(R.id.action_mis_rutas_a_multimedia, args);
     }
 
     private void abrirCompartir(long idRuta, boolean recibir) {

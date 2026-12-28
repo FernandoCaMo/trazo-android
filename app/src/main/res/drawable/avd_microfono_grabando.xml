@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RM-16 (criterio f): el icono de la nota de voz cambia a «grabando» con ondas que laten.
+     AnimatedVectorDrawable: animadores sobre las propiedades de los trazos del vector. Sin animar
+     (animaciones desactivadas, RM-17) se ve el estado final: micrófono con las dos ondas.
+     Micrófono: Material Icons «mic» (Apache 2.0), reducido; las ondas son propias. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="24dp" android:height="24dp"
+            android:viewportWidth="24" android:viewportHeight="24"
+            android:tint="?attr/colorControlNormal">
+            <group android:pivotX="12" android:pivotY="12" android:scaleX="0.72" android:scaleY="0.72">
+                <path android:fillColor="@android:color/white" android:pathData="M12,14c1.66,0 2.99,-1.34 2.99,-3L15,5c0,-1.66 -1.34,-3 -3,-3S9,3.34 9,5v6c0,1.66 1.34,3 3,3zM17.3,11c0,3 -2.54,5.1 -5.3,5.1S6.7,14 6.7,11H5c0,3.41 2.72,6.23 6,6.72V21h2v-3.28c3.28,-0.48 6,-3.3 6,-6.72h-1.7z" />
+            </group>
+            <path android:name="onda_cerca"
+                android:pathData="M5,8.5 Q3.4,11.5 5,14.5 M19,8.5 Q20.6,11.5 19,14.5"
+                android:strokeColor="@android:color/white" android:strokeWidth="1.5"
+                android:strokeLineCap="round" android:strokeAlpha="1" />
+            <path android:name="onda_lejos"
+                android:pathData="M2.4,6.5 Q0.2,11.5 2.4,16.5 M21.6,6.5 Q23.8,11.5 21.6,16.5"
+                android:strokeColor="@android:color/white" android:strokeWidth="1.5"
+                android:strokeLineCap="round" android:strokeAlpha="1" />
+        </vector>
+    </aapt:attr>
+    <target android:name="onda_cerca">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="strokeAlpha" android:valueType="floatType"
+                android:valueFrom="0.15" android:valueTo="1" android:duration="500"
+                android:repeatCount="infinite" android:repeatMode="reverse"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="onda_lejos">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="strokeAlpha" android:valueType="floatType"
+                android:valueFrom="0.15" android:valueTo="1" android:duration="500" android:startOffset="250"
+                android:repeatCount="infinite" android:repeatMode="reverse"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+</animated-vector>

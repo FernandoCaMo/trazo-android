@@ -10,4 +10,7 @@
     <dimen name="texto_cifra_grabacion">32sp</dimen>
     <!-- Tamaños máximos del autoajuste (fase 7): con la letra grande del sistema la cifra se encoge en vez de cortarse. -->
     <dimen name="texto_valor_ficha">16sp</dimen>
+    <!-- Fase 8: miniaturas de las fotos y los vídeos de una ruta (se decodifican a este tamaño). -->
+    <dimen name="miniatura_foto">104dp</dimen>
+    <dimen name="miniatura_video">96dp</dimen>
 </resources>

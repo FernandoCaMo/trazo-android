@@ -9,7 +9,11 @@
         android:label="@string/pestana_explorar">
         <action
             android:id="@+id/action_explorar_a_ficha"
-            app:destination="@id/fichaRutaFragment" />
+            app:destination="@id/fichaRutaFragment"
+            app:enterAnim="@anim/entrar"
+            app:exitAnim="@anim/salir"
+            app:popEnterAnim="@anim/volver_entrar"
+            app:popExitAnim="@anim/volver_salir" />
     </fragment>
 
     <!-- El título de la barra superior es el nombre de la ruta («{nombreRuta}»). -->
@@ -19,8 +23,19 @@
         <argument android:name="idRemoto" app:argType="string" />
         <argument android:name="nombreRuta" app:argType="string" />
         <action
+            android:id="@+id/action_ficha_a_video"
+            app:destination="@id/videoFragment"
+            app:enterAnim="@anim/entrar"
+            app:exitAnim="@anim/salir"
+            app:popEnterAnim="@anim/volver_entrar"
+            app:popExitAnim="@anim/volver_salir" />
+        <action
             android:id="@+id/action_ficha_a_escribir_nfc"
-            app:destination="@id/escribirEtiquetaFragment" />
+            app:destination="@id/escribirEtiquetaFragment"
+            app:enterAnim="@anim/entrar"
+            app:exitAnim="@anim/salir"
+            app:popEnterAnim="@anim/volver_entrar"
+            app:popExitAnim="@anim/volver_salir" />
     </fragment>
 
     <!-- RF-16, RC-21: escribir la etiqueta NFC del panel de inicio de una ruta del catálogo. -->
@@ -38,7 +53,11 @@
         <argument android:name="idRutaSeguida" app:argType="string" app:nullable="true" android:defaultValue="@null" />
         <action
             android:id="@+id/action_grabar_a_brujula"
-            app:destination="@id/brujulaFragment" />
+            app:destination="@id/brujulaFragment"
+            app:enterAnim="@anim/entrar"
+            app:exitAnim="@anim/salir"
+            app:popEnterAnim="@anim/volver_entrar"
+            app:popExitAnim="@anim/volver_salir" />
     </fragment>
 
     <!-- RF-14: «Volver al inicio» con la brújula. -->
@@ -50,8 +69,19 @@
         android:name="io.github.fernandocamo.trazo.ui.misrutas.MisRutasFragment"
         android:label="@string/pestana_mis_rutas">
         <action
+            android:id="@+id/action_mis_rutas_a_multimedia"
+            app:destination="@id/rutaMultimediaFragment"
+            app:enterAnim="@anim/entrar"
+            app:exitAnim="@anim/salir"
+            app:popEnterAnim="@anim/volver_entrar"
+            app:popExitAnim="@anim/volver_salir" />
+        <action
             android:id="@+id/action_mis_rutas_a_compartir"
-            app:destination="@id/compartirFragment" />
+            app:destination="@id/compartirFragment"
+            app:enterAnim="@anim/entrar"
+            app:exitAnim="@anim/salir"
+            app:popEnterAnim="@anim/volver_entrar"
+            app:popExitAnim="@anim/volver_salir" />
     </fragment>
 
     <!-- RF-15: enviar (con idRuta) o recibir (recibir = true) una ruta por Bluetooth. -->
@@ -61,6 +91,47 @@
         <argument android:name="idRuta" app:argType="long" android:defaultValue="-1L" />
         <argument android:name="recibir" app:argType="boolean" android:defaultValue="false" />
     </fragment>
+
+    <!-- Fase 8 (UD5): fotos, notas de voz y vídeos de una ruta propia (CU-10, CU-11, CU-13). -->
+    <fragment android:id="@+id/rutaMultimediaFragment"
+        android:name="io.github.fernandocamo.trazo.ui.multimedia.RutaMultimediaFragment"
+        android:label="{nombreRuta}">
+        <argument android:name="idRuta" app:argType="long" />
+        <argument android:name="nombreRuta" app:argType="string" />
+        <action
+            android:id="@+id/action_multimedia_a_recuerdo"
+            app:destination="@id/recuerdoFragment"
+            app:enterAnim="@anim/entrar"
+            app:exitAnim="@anim/salir"
+            app:popEnterAnim="@anim/volver_entrar"
+            app:popExitAnim="@anim/volver_salir" />
+        <action
+            android:id="@+id/action_multimedia_a_video"
+            app:destination="@id/videoFragment"
+            app:enterAnim="@anim/entrar"
+            app:exitAnim="@anim/salir"
+            app:popEnterAnim="@anim/volver_entrar"
+            app:popExitAnim="@anim/volver_salir" />
+    </fragment>
+
+    <!-- CU-12: recuerdo con marca de agua y filtro, para compartir o guardar en la galería. -->
+    <fragment android:id="@+id/recuerdoFragment"
+        android:name="io.github.fernandocamo.trazo.ui.multimedia.RecuerdoFragment"
+        android:label="@string/recuerdo_titulo">
+        <argument android:name="idRuta" app:argType="long" />
+        <argument android:name="idFoto" app:argType="long" />
+    </fragment>
+
+    <!-- CU-13: vídeo de una ruta, propio (archivo) o del catálogo (HTTPS), con Media3 ExoPlayer. -->
+    <fragment android:id="@+id/videoFragment"
+        android:name="io.github.fernandocamo.trazo.ui.multimedia.VideoFragment"
+        android:label="{titulo}">
+        <argument android:name="uri" app:argType="string" />
+        <argument android:name="titulo" app:argType="string" />
+        <argument android:name="licencia" app:argType="string" app:nullable="true" android:defaultValue="@null" />
+        <argument android:name="remoto" app:argType="boolean" android:defaultValue="false" />
+    </fragment>
+
     <fragment android:id="@+id/perfilFragment"
         android:name="io.github.fernandocamo.trazo.ui.perfil.PerfilFragment"
         android:label="@string/pestana_perfil" />

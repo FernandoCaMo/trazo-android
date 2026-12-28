@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- FileProvider: solo se comparte la carpeta de la caché donde RutasRepositorio deja el GPX que
-     se envía a otra app (alternativa al Bluetooth). Nada más de la app es accesible. -->
+<!-- FileProvider: solo dos carpetas de la caché, nada más de la app es accesible.
+     compartir/: el GPX que se envía a otra app (alternativa al Bluetooth) y el recuerdo que se comparte.
+     captura/: el archivo temporal en el que la cámara del sistema escribe la foto o el vídeo (fase 8). -->
 <paths>
     <cache-path name="compartir" path="compartir/" />
+    <cache-path name="captura" path="captura/" />
 </paths>

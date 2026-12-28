@@ -1,5 +1,67 @@
 # Progreso de Trazo
 
+## 2026-12-28 · Fase 8 · Vídeo del catálogo en trazo-data y resultado de las pruebas A-01..A-13
+- Hecho:
+  - `trazo-data`: Río Chíllar tiene vídeo de presentación: «Riachuelo en las montañas de Tejeda» (Santamarcanda, CC BY-SA 4.0, Wikimedia Commons), versión de 480p de Commons (VP9, 4,5 MB). `video_licencia`: «Santamarcanda, CC BY-SA 4.0 (Wikimedia Commons). Sierra de Tejeda (mismo parque natural)». README de `trazo-data` con los campos nuevos y el crédito. GitHub Pages ya sirve el `rutas.json` nuevo (comprobado a los 40 s del push).
+  - Corregido: el vídeo de Commons no se reproducía. Tiene el índice al final; para leerlo, ExoPlayer hacía tres peticiones en un segundo, y Commons contestaba 429 (demasiadas peticiones) y 416 sin `Content-Range`. Ahora `VideoFragment` usa `MatroskaExtractor.FLAG_DISABLE_SEEK_FOR_CUES`: una sola petición seguida. En ese vídeo no se puede saltar a mitad (dura 23 s; «Ver otra vez» funciona). El reproductor manda el id y la versión de la app en el User-Agent.
+  - Repetidas las capturas 21–24 con el vídeo real.
+  - `docs/capturas/fase-8/README.md`: tabla con el resultado de A-01 a A-13 (emulador / móvil real). `docs/pruebas-movil-real.md`: la prueba 23 ya apunta a Río Chíllar.
+- Resultado A-01..A-13 (✔ en emulador / pendiente en móvil real):
+  - A-01 ✔ / pendiente foto de 12 Mpx (prueba 19).
+  - A-02 ✔ solo en prueba instrumentada / pendiente HEIF real (prueba 19).
+  - A-03 ✔ / pendiente (prueba 20).
+  - A-04 ✔ guardar en la galería / pendiente compartir con otra app (prueba 20).
+  - A-05 ✔ / pendiente (prueba 21).
+  - A-06 ✔ / pendiente (prueba 21).
+  - A-07 no se puede en el emulador / pendiente llamada y auriculares (prueba 21).
+  - A-08 ✔ conversión y reproducción / pendiente reducción de 1080p a 720p (prueba 22).
+  - A-09 ✔ con el vídeo real de Commons / pendiente (prueba 23).
+  - A-10 ✔ latido de «Grabando» / pendiente flecha y aviso de desvío (prueba 24).
+  - A-11 ✔ 0 fugas / pendiente (prueba 24).
+  - A-12 ✔ / pendiente (prueba 18).
+  - A-13 ✔ borrar una ruta / pendiente «Borrar mis datos» con multimedia (prueba 24).
+- Archivos clave: `ui/multimedia/VideoFragment.java`, `docs/capturas/fase-8/` (21–24 y `README.md`), `docs/decisiones.md`, `docs/pruebas-movil-real.md`; en `trazo-data`: `rutas.json`, `README.md`.
+- Cómo probarlo: `./gradlew lint test` (0 errores, las 7 advertencias de versiones de siempre; 115 unitarias sin fallos) y `./gradlew connectedDebugAndroidTest` (54 instrumentadas sin fallos). En la app: Explorar → deslizar hacia abajo para actualizar → Río Chíllar → «Ver vídeo de presentación».
+- Pendiente / dudas: las pruebas 16 y 18–24 en un móvil real. Commons limita las peticiones por IP: tras muchas pruebas seguidas desde la misma conexión devolvió 429 durante unos minutos. Con una reproducción normal no debería pasar, y si pasa sale el aviso con «Reintentar».
+- Requisitos cubiertos: RM-12, RM-13 (vídeo del catálogo por streaming con licencia), RM-15 (errores del reproductor), criterios e y h de la UD5.
+
+## 2026-12-28 · Fase 8 · Capturas, dos correcciones y vídeos de Commons
+- Hecho:
+  - 25 capturas en `docs/capturas/fase-8/`, con un índice (`README.md`) que dice qué prueba A-xx muestra cada una: grabar con foto y nota, permiso del micrófono (pedido, denegado con nota de texto y explicación), nota grabando y reproduciendo, foto durante la grabación, pantalla «Fotos, notas y vídeos», conversión y reproducción del vídeo, recuerdo con los tres filtros y guardado, portada en Mis rutas, vídeo del catálogo por streaming y sin conexión, LeakCanary sin fugas.
+  - Corregido: con la ficha abierta, al quitar la red el botón «Ver vídeo de presentación» seguía activo (usaba una consulta puntual en vez del valor del `NetworkCallback`). Comprobado en el emulador: se desactiva con su explicación y vuelve a activarse al volver la red.
+  - Corregido: TalkBack decía «Foto 1 de 1» en la primera foto después de añadir la segunda (`AdaptadorFotos.onCurrentListChanged`).
+  - Búsqueda en Wikimedia Commons de vídeos de senderos de Andalucía con CC BY o CC BY-SA (resultado en el informe; no se ha subido nada a `trazo-data`).
+- Archivos clave: `ui/ficha/FichaRutaFragment.java`, `ui/multimedia/AdaptadorFotos.java`, `docs/capturas/fase-8/`, `docs/decisiones.md`.
+- Cómo probarlo: `./gradlew lint test` (0 errores, las 7 advertencias de versiones de siempre; 115 pruebas unitarias sin fallos). En el emulador: abrir una ficha con vídeo y poner el modo avión sin salir de ella.
+- Pendiente / dudas: elegir el vídeo del catálogo; con él habrá que repetir las capturas 21–24, que ahora usan un vídeo de prueba puesto solo en el emulador. Las instrumentadas no se han vuelto a pasar porque los cambios son solo de interfaz (borran los datos del emulador).
+- Requisitos cubiertos: RM-13 (vídeo sin conexión), RNF-06 (etiqueta de las fotos), criterio h (capturas de la entrega).
+
+## 2026-12-28 · Fase 8 · Multimedia (UD5): fotos, notas de voz, vídeo, recuerdo y animaciones
+- Hecho (según `docs/diseno-ud5.md`; lo que no encaja con el diseño va en `docs/decisiones.md`, sección «Fase 8»):
+  - **Fotos de la ruta** (RM-01 a RM-04, criterios b, c y d): nueva pantalla «Fotos, notas y vídeos» en el menú ⋮ de cada ruta de Mis rutas (mapa con dónde se hizo cada cosa, fotos, notas, vídeos). «Hacer foto» con la cámara del sistema (sin permiso `CAMERA`) y «De la galería» con el selector de fotos. Cada foto se comprueba por tipo MIME, se decodifica con muestreo, se endereza según el EXIF, se reduce a 1.600 px y se guarda en **WebP** (Android 11+) o JPEG, calidad 80. Una foto puede ser la **portada** de la ruta y sale en su tarjeta de Mis rutas. También se puede hacer foto **durante la grabación** (pestaña Grabar), con la posición actual.
+  - **Recuerdo** (RM-05 a RM-07, criterio d): imagen cuadrada de 1.080 px con la foto recortada, filtro (Original, Blanco y negro, Cálido con `ColorMatrix`) y una banda con el nombre, los km, el desnivel y la fecha. Se comparte con `FileProvider` o se guarda en la galería (`MediaStore`, carpeta Trazo; en Android 8–9 con el permiso de almacenamiento y alternativa si se deniega).
+  - **Notas de voz** (RM-08 a RM-10, RPM-09, criterios b, c y e): «Nota de voz» en Grabar, hasta 2 min, AAC en `.m4a`, con su posición. Se piden el micrófono en el momento, con explicación, y si se deniega se ofrece una nota de texto (la ruta sigue grabando). Se escuchan con `MediaPlayer`: reproducir y pausar, barra para saltar y tiempos; pausan si otra app toma el audio o se quitan los auriculares.
+  - **Vídeo** (RM-12, RM-13, criterios b, c y e): «Grabar vídeo» (máx. 60 s) con la cámara del sistema y conversión con **Media3 Transformer** a H.264/AAC con el lado corto en 720 px. Reproducción con **ExoPlayer**, local o por streaming HTTPS para el «vídeo de presentación» de las rutas del catálogo (campos nuevos `video_url` y `video_licencia` en `rutas.json`, opcionales), con indicador de carga, licencia y avisos sin conexión.
+  - **Sonidos** (RM-11): `SoundPool` al iniciar, al finalizar y al salirse de la ruta (tonos propios en `res/raw/`).
+  - **Animaciones** (RM-16, RM-17, criterio f): «Grabando» late mientras se graba, el aviso de desvío entra desde arriba, la flecha de «Volver al inicio» gira por el camino más corto, micrófono con vector animado mientras graba y transiciones entre pantallas. Si el sistema tiene las animaciones quitadas, no se anima nada.
+  - **Errores y tipos** (RM-14, RM-15, criterio g): cada fallo lleva un motivo (`FalloMedio`) con un mensaje claro (formato no soportado, sin espacio, sin memoria, vídeo no convertido, ruta borrada) y va a Logcat con el tag `TrazoMedia`, solo en depuración.
+  - **BD versión 2** (criterio b): `rutas.foto_uri`, tabla `multimedia` (tipo, URI, MIME, posición, duración, tamaño, resolución, fecha; borrado en cascada) y `catalogo.video_url`/`video_licencia`. Migración con `ALTER TABLE`/`CREATE TABLE` por versión, sin `DROP`.
+  - **Borrado** (RM-19): borrar una ruta o «Borrar mis datos» borra también sus archivos.
+  - **Depuración** (RM-18, criterio h): **StrictMode** (solo debug) y **LeakCanary** (`debugImplementation`). StrictMode encontró que el archivo temporal de la cámara se creaba en el hilo principal (corregido: se prepara en segundo plano). LeakCanary encontró una fuga: al abrir «Crear recuerdo» la pantalla anterior retenía su vista a través de los adaptadores (corregido en `onDestroyView`).
+  - Rúbrica: `docs/rubrica-ud5.md` enlaza cada criterio a–h con su apartado del diseño; el README tiene la tabla a–h con los archivos de cada uno, la sección de multimedia y 5 capturas nuevas.
+- Archivos clave: `multimedia/` (ProcesadorFotos, CalculosImagen, FormatoFoto, Recuerdo, Filtro, GaleriaRecuerdos, GrabadoraNotas, ReproductorNotas, ConversorVideo, Sonidos, Miniaturas, AlmacenMultimedia, FalloMedio), `ui/multimedia/` (RutaMultimediaFragment, RecuerdoFragment, VideoFragment, adaptadores y ViewModels), `data/local/MultimediaDao.java`, `TrazoDBHelper.java` (v2), `data/repo/MultimediaRepositorio.java`, `domain/TipoMedio.java`, `domain/Multimedia.java`, `ui/comun/Animaciones.java`, `ui/grabar/GrabarFragment.java`, `ui/ficha/FichaRutaFragment.java`, `servicio/GrabacionService.java`, `permisos/GestorPermisos.java`, `AndroidManifest.xml`, `res/raw/`, `res/anim/`, `res/drawable/avd_microfono_grabando.xml`, `docs/decisiones.md`, `docs/pruebas-movil-real.md` (pruebas 18–24), `README.md`.
+- Cómo probarlo:
+  - `./gradlew lint test`: 0 errores (quedan las 7 advertencias de versiones: las 6 aceptadas y `androidx.activity` 1.13.1, que no se actualiza). Pruebas: **115 unitarias** y **54 instrumentadas**, sin fallos (nuevas: cálculos de imagen, formato, filtros, tipos MIME, giro corto, duración, vídeo del catálogo en el mapeador; migración v1 → v2, DAO multimedia, procesado de fotos con EXIF, recuerdo píxel a píxel, grabar y reproducir una nota, almacén de archivos).
+  - En el emulador (Android 17 de prueba), comprobado: **A-12** instalando esta versión encima de la de `main` con una ruta guardada (la ruta sigue y se crea la tabla); **A-01** foto con la cámara virtual (1440 × 1920 JPEG → 1200 × 1600 WebP, de 63 KB a 6 KB, 290 ms en segundo plano); **A-03/A-04** recuerdo en blanco y negro guardado en Pictures/Trazo; **A-05** permiso del micrófono denegado (nota de texto guardada) y concedido (nota de 6,5 s, 58 KB, con posición); **A-06** reproducción con barra y tiempos; **A-08** vídeo grabado y convertido (H.264/AAC, 4 s, 829 KB) y reproducido; **A-09** vídeo por streaming con su licencia, y en modo avión el botón se desactiva con su explicación; **A-10** el latido de «Grabando» con animaciones y sin ellas (el giro de la flecha y el aviso de desvío quedan para la prueba 24); **A-02** solo en prueba instrumentada (PNG aceptado y un archivo que no es imagen rechazado); **A-11** 10 giros y navegación de ida y vuelta: LeakCanary vigiló 176 objetos y no retuvo ninguno; **A-13** al borrar una ruta desaparecen su fila y su `.m4a`. También la **release con R8** (4,2 MB): foto, conversión y reproducción de vídeo sin errores.
+  - En un móvil real: pruebas **18–24** de `docs/pruebas-movil-real.md` (cámara de verdad y HEIF, llamada y auriculares durante una nota, vídeo 1080p, Android 10 o anterior).
+- Pendiente / dudas:
+  1. **Desviaciones del diseño** (anotadas en `docs/decisiones.md`; el documento no se ha tocado): (a) la BD v2 añade también `catalogo.video_url` y `video_licencia`, porque RM-13 necesita guardar el vídeo de las rutas del catálogo; (b) `Presentation.createForShortSide(720)` en vez de `createForHeight(720)`, porque con vídeo vertical `createForHeight` lo dejaría en 405 × 720; (c) las rutas propias no tenían ficha: la foto «desde la ficha de una ruta propia» (RM-01) está en la pantalla nueva «Fotos, notas y vídeos»; (d) late la etiqueta «Grabando» y no el botón de grabar (RM-16), que está oculto mientras se graba; (e) el recuerdo se guarda en JPEG y no en WebP, para que lo abra cualquier app.
+  2. He tomado el documento de diseño como tu visto bueno para las dependencias (Media3, LeakCanary), la BD v2 y los permisos (`RECORD_AUDIO`, `WRITE_EXTERNAL_STORAGE` hasta Android 9). Si no era así, dímelo antes de fusionar.
+  3. **Vídeo de presentación del catálogo**: la app ya lo lee de `rutas.json`, pero ninguna ruta de `trazo-data` lo tiene, porque no he encontrado vídeos de esos senderos con licencia libre comprobada (no he subido nada a `trazo-data`). ¿Grabas tú alguno, o busco vídeos CC concretos para que los revises? Sin eso, A-09 en el móvil no se puede hacer.
+  4. En el emulador no se pudo comprobar que un vídeo 1080p **se reduce** (la cámara virtual graba ya en 720p): queda para la prueba 22.
+  5. Sigue pendiente la prueba 16 (RangeSlider con TalkBack) y no se ha tocado `androidx.activity`.
+- Requisitos cubiertos: RM-01 a RM-19, RPM-09, RPM-10, RPM-11; criterios a–h de la UD5 (`docs/rubrica-ud5.md`); se mantienen RP-xx (migración sin `DROP`), RNF-06 (etiquetas y acciones con nombre en las pantallas nuevas, revisadas con el árbol de accesibilidad, no con gestos) y RNF-11 (release con R8).
+
 ## 2026-12-28 · Fase 7 · Accesibilidad, README y versión de producción con R8
 - Hecho:
   - **TalkBack en todas las pantallas**: se revisó lo que lee en Explorar, Filtros, Ficha, Grabar (parada, grabando y en pausa), Volver al inicio, Mis rutas y su menú, diálogos, Enviar y Recibir por Bluetooth, y Perfil. Arreglado:

@@ -45,4 +45,13 @@ public final class Orientacion {
     public static int puntoCardinal(double grados) {
         return (int) Math.round(normalizar(grados) / (360.0 / PUNTOS_CARDINALES)) % PUNTOS_CARDINALES;
     }
+
+    /**
+     * Cuánto girar para ir de {@code desde} a {@code hasta} por el camino más corto, en (−180, 180]
+     * (RM-16): de 350° a 10° son +20°, no −340°, y la flecha no da la vuelta entera.
+     */
+    public static double giroMasCorto(double desde, double hasta) {
+        double d = normalizar(hasta - desde);
+        return d > 180 ? d - 360 : d;
+    }
 }

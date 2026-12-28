@@ -1,5 +1,6 @@
 package io.github.fernandocamo.trazo.ui.ficha;
 
+import android.content.Context;
 import android.os.Bundle;
 import android.text.format.DateFormat;
 import android.view.LayoutInflater;
@@ -43,6 +44,7 @@ import io.github.fernandocamo.trazo.ui.comun.BotonMiPosicion;
 import io.github.fernandocamo.trazo.ui.comun.Titulo;
 import io.github.fernandocamo.trazo.ui.compartir.EscribirEtiquetaFragment;
 import io.github.fernandocamo.trazo.ui.comun.MapaNocturno;
+import io.github.fernandocamo.trazo.ui.comun.Accesibilidad;
 import io.github.fernandocamo.trazo.ui.comun.Formatos;
 import io.github.fernandocamo.trazo.ui.comun.Mapas;
 import io.github.fernandocamo.trazo.ui.grabar.GrabarFragment;
@@ -86,6 +88,8 @@ public class FichaRutaFragment extends Fragment {
         binding.datoDesnivel.etiqueta.setText(R.string.ficha_desnivel);
         binding.datoDuracion.etiqueta.setText(R.string.ficha_duracion);
         binding.datoTipo.etiqueta.setText(R.string.ficha_tipo);
+        Accesibilidad.columnasSegunLetra(2, binding.datoDistancia.getRoot(), binding.datoDesnivel.getRoot(),
+                binding.datoDuracion.getRoot(), binding.datoTipo.getRoot());
 
         Mapas.preparar(binding.mapa.mapaOsm, true);
         lineaTrazado = Mapas.linea(MaterialColors.getColor(binding.mapa.mapaOsm, androidx.appcompat.R.attr.colorPrimary),
@@ -211,6 +215,18 @@ public class FichaRutaFragment extends Fragment {
         binding.datoDuracion.valor.setText(Formatos.duracionMin(requireContext(), r.getDuracionMin()));
         binding.datoTipo.valor.setText(Formatos.tipo(requireContext(), r.isCircular()));
         binding.textoDescripcion.setText(r.getDescripcion());
+        // RNF-06: «Distancia: 5,5 km» como un solo elemento y la duración en palabras («2 horas y 30 minutos»).
+        Context c = requireContext();
+        Accesibilidad.dato(binding.datoDistancia.getRoot(), getString(R.string.ficha_distancia),
+                Formatos.distanciaKm(c, r.getDistanciaKm()));
+        Accesibilidad.dato(binding.datoDesnivel.getRoot(), getString(R.string.ficha_desnivel),
+                Formatos.metros(c, r.getDesnivelM()));
+        Accesibilidad.dato(binding.datoDuracion.getRoot(), getString(R.string.ficha_duracion),
+                Accesibilidad.duracionMin(c, r.getDuracionMin()));
+        Accesibilidad.dato(binding.datoTipo.getRoot(), getString(R.string.ficha_tipo),
+                Formatos.tipo(c, r.isCircular()));
+        Accesibilidad.dato(binding.etiquetaDificultad, getString(R.string.filtros_dificultad),
+                binding.etiquetaDificultad.getText().toString());
     }
 
     /**

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Un dato de la ficha: valor grande y etiqueta debajo. TalkBack lo lee como un único elemento. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="0dp"
     android:layout_height="wrap_content"
@@ -12,15 +13,21 @@
 
     <TextView
         android:id="@+id/valor"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:maxLines="1"
+        app:autoSizeMaxTextSize="@dimen/texto_valor_ficha"
+        app:autoSizeMinTextSize="10sp"
+        app:autoSizeTextType="uniform"
         android:textAppearance="?attr/textAppearanceTitleMedium"
         tools:text="7,5 km" />
 
     <TextView
         android:id="@+id/etiqueta"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
         android:textAppearance="?attr/textAppearanceLabelMedium"
         android:textColor="?attr/colorOnSurfaceVariant"
         tools:text="Distancia" />

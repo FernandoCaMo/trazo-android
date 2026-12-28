@@ -206,7 +206,7 @@
     <string name="permiso_ubicacion_sos">Para incluir tus coordenadas en el mensaje de ayuda. Solo se consulta al pulsar SOS y solo se comparte con quien tú elijas.</string>
     <string name="permiso_ubicacion_denegado_grabar">Sin permiso de ubicación no se puede grabar. Puedes seguir consultando rutas y mapas.</string>
     <string name="permiso_ubicacion_permanente_titulo">Ubicación desactivada para Trazo</string>
-    <string name="permiso_ubicacion_permanente">Para grabar rutas, abre los ajustes de Trazo y, en Permisos → Ubicación, elige «Permitir solo mientras se usa la aplicación» con «Usar ubicación precisa».</string>
+    <string name="permiso_ubicacion_permanente">Para grabar rutas, abre los ajustes de Trazo, entra en Permisos y luego en Ubicación, y elige «Permitir solo mientras se usa la aplicación» con «Usar ubicación precisa».</string>
     <string name="permiso_ubicacion_aproximada_titulo">Hace falta la ubicación precisa</string>
     <string name="permiso_ubicacion_aproximada">Con la ubicación aproximada (a unos kilómetros) no se puede medir la ruta. Para grabar, permite la ubicación precisa. Mientras tanto puedes consultar rutas y mapas.</string>
     <string name="permitir_precisa">Permitir precisa</string>
@@ -296,8 +296,8 @@
     <string name="compartir_nombre_recibida">Ruta recibida</string>
     <string name="compartir_listo_enviar">Elige el móvil que va a recibir la ruta. En ese móvil, abre Mis rutas y pulsa «Recibir por Bluetooth».</string>
     <string name="compartir_listo_recibir">Pulsa «Esperar una ruta» y, en el otro móvil, elige este.</string>
-    <string name="compartir_ayuda_recibir">En el otro móvil: Mis rutas → ⋮ de la ruta → Enviar por Bluetooth, y elige «%1$s».</string>
-    <string name="compartir_ayuda_recibir_sin_nombre">En el otro móvil: Mis rutas → ⋮ de la ruta → Enviar por Bluetooth, y elige este móvil.</string>
+    <string name="compartir_ayuda_recibir">En el otro móvil: en Mis rutas, abre las opciones de la ruta, pulsa «Enviar por Bluetooth» y elige «%1$s».</string>
+    <string name="compartir_ayuda_recibir_sin_nombre">En el otro móvil: en Mis rutas, abre las opciones de la ruta, pulsa «Enviar por Bluetooth» y elige este móvil.</string>
     <string name="compartir_activar">Activar Bluetooth</string>
     <string name="compartir_buscar">Buscar móviles</string>
     <string name="compartir_esperar">Esperar una ruta</string>
@@ -366,4 +366,36 @@
     <string name="nfc_bloquear_mensaje">Nadie podrá cambiarla, tampoco tú. Útil para un panel en la montaña. No se puede deshacer.</string>
     <string name="nfc_bloquear_si">Bloquear</string>
     <string name="enlace_no_valido">Esa etiqueta o enlace no es de una ruta de Trazo.</string>
+
+    <!-- Fase 7 · Accesibilidad: lo que lee TalkBack cuando el texto visible no se entiende en voz alta -->
+    <string name="a11y_dato">%1$s: %2$s</string>
+    <string name="a11y_accion_abrir_ficha">abrir la ficha</string>
+    <string name="a11y_accion_opciones">ver las opciones</string>
+    <string name="a11y_accion_enviar">enviarle la ruta</string>
+    <string name="a11y_sin_datos">sin datos</string>
+    <string name="a11y_dos_partes">%1$s y %2$s</string>
+    <string name="a11y_tres_partes">%1$s, %2$s y %3$s</string>
+    <string name="a11y_ritmo">%1$s por kilómetro</string>
+    <string name="a11y_ritmo_etiqueta">Ritmo</string>
+    <string name="a11y_desnivel_etiqueta">Desnivel de subida</string>
+    <plurals name="a11y_metros_subida">
+        <item quantity="one">%1$d metro</item>
+        <item quantity="other">%1$d metros</item>
+    </plurals>
+    <plurals name="a11y_kcal">
+        <item quantity="one">%1$d kilocaloría</item>
+        <item quantity="other">%1$d kilocalorías</item>
+    </plurals>
+    <plurals name="a11y_horas">
+        <item quantity="one">%1$d hora</item>
+        <item quantity="other">%1$d horas</item>
+    </plurals>
+    <plurals name="a11y_minutos">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="other">%1$d minutos</item>
+    </plurals>
+    <plurals name="a11y_segundos">
+        <item quantity="one">%1$d segundo</item>
+        <item quantity="other">%1$d segundos</item>
+    </plurals>
 </resources>

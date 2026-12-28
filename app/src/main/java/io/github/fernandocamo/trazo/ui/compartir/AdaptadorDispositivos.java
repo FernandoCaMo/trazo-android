@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
+import io.github.fernandocamo.trazo.ui.comun.Accesibilidad;
 import io.github.fernandocamo.trazo.R;
 import io.github.fernandocamo.trazo.databinding.ItemDispositivoBinding;
 import io.github.fernandocamo.trazo.inalambrico.BluetoothCompartir.Dispositivo;
@@ -67,6 +68,7 @@ public class AdaptadorDispositivos extends ListAdapter<Dispositivo, AdaptadorDis
         fila.b.getRoot().setOnClickListener(v -> {
             if (activo) alElegir.elegir(d);
         });
+        Accesibilidad.accionPulsar(fila.b.getRoot(), R.string.a11y_accion_enviar);
     }
 
     static class FilaDispositivo extends RecyclerView.ViewHolder {

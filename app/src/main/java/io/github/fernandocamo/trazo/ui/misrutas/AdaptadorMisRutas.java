@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
+import io.github.fernandocamo.trazo.ui.comun.Accesibilidad;
 import io.github.fernandocamo.trazo.R;
 import io.github.fernandocamo.trazo.databinding.ItemMiRutaBinding;
 import io.github.fernandocamo.trazo.domain.Ruta;
@@ -53,6 +54,7 @@ public class AdaptadorMisRutas extends ListAdapter<Ruta, AdaptadorMisRutas.Tarje
         tarjeta.enlazar(ruta);
         tarjeta.b.getRoot().setOnClickListener(v -> alPulsar.opciones(ruta, tarjeta.b.botonOpciones));
         tarjeta.b.botonOpciones.setOnClickListener(v -> alPulsar.opciones(ruta, tarjeta.b.botonOpciones));
+        Accesibilidad.accionPulsar(tarjeta.b.getRoot(), R.string.a11y_accion_opciones);
     }
 
     static class TarjetaMiRuta extends RecyclerView.ViewHolder {

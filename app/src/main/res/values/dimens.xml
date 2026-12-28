@@ -8,4 +8,6 @@
     <dimen name="espacio_boton_flotante">88dp</dimen>
     <!-- RNF-05: cifras legibles en exterior (≥ 28 sp) -->
     <dimen name="texto_cifra_grabacion">32sp</dimen>
+    <!-- Tamaños máximos del autoajuste (fase 7): con la letra grande del sistema la cifra se encoge en vez de cortarse. -->
+    <dimen name="texto_valor_ficha">16sp</dimen>
 </resources>

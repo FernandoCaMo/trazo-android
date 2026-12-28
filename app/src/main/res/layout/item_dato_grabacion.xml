@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Cifra de la grabación: ≥ 28 sp para leerla en exterior (RNF-05). TalkBack lo lee como un único elemento. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="0dp"
     android:layout_height="wrap_content"
@@ -12,18 +13,23 @@
 
     <TextView
         android:id="@+id/valor"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:fontFeatureSettings="tnum"
+        android:gravity="center_horizontal"
         android:maxLines="1"
         android:textAppearance="?attr/textAppearanceHeadlineMedium"
         android:textSize="@dimen/texto_cifra_grabacion"
+        app:autoSizeMaxTextSize="@dimen/texto_cifra_grabacion"
+        app:autoSizeMinTextSize="12sp"
+        app:autoSizeTextType="uniform"
         tools:text="3,42 km" />
 
     <TextView
         android:id="@+id/etiqueta"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
         android:textAppearance="?attr/textAppearanceLabelLarge"
         android:textColor="?attr/colorOnSurfaceVariant"
         tools:text="Distancia" />

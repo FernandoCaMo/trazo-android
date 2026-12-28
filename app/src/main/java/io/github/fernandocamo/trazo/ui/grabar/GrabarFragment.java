@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.Resources;
 import android.location.Location;
 import android.net.Uri;
 import android.os.Bundle;
@@ -43,6 +44,7 @@ import io.github.fernandocamo.trazo.sensores.Podometro;
 import io.github.fernandocamo.trazo.ui.comun.MapaNocturno;
 import io.github.fernandocamo.trazo.servicio.GrabacionEnCurso;
 import io.github.fernandocamo.trazo.servicio.UbicacionActual;
+import io.github.fernandocamo.trazo.ui.comun.Accesibilidad;
 import io.github.fernandocamo.trazo.ui.comun.Avisos;
 import io.github.fernandocamo.trazo.ui.comun.BotonMiPosicion;
 import io.github.fernandocamo.trazo.ui.comun.Formatos;
@@ -96,6 +98,9 @@ public class GrabarFragment extends Fragment {
         binding.datoRitmo.etiqueta.setText(R.string.grabar_ritmo);
         binding.datoDesnivel.etiqueta.setText(R.string.grabar_desnivel);
         binding.datoPasos.etiqueta.setText(R.string.grabar_pasos);
+        Accesibilidad.columnasSegunLetra(2, binding.datoDistancia.getRoot(), binding.datoTiempo.getRoot(),
+                binding.datoCalorias.getRoot(), binding.datoRitmo.getRoot(), binding.datoDesnivel.getRoot(),
+                binding.datoPasos.getRoot());
         prepararMapa();
 
         binding.botonIniciar.setOnClickListener(v -> pedirPermisosEIniciar());
@@ -242,6 +247,25 @@ public class GrabarFragment extends Fragment {
         long kcal = p == null || p.getPesoKg() == null ? -1
                 : CalculosRuta.caloriasKcal(p.getPesoKg(), e.getDistanciaM(), e.getDesnivelPosM());
         binding.datoCalorias.valor.setText(kcal < 0 ? getString(R.string.sin_dato) : getString(R.string.formato_kcal, kcal));
+        describirEstadisticas(c, e, fuente, kcal);
+    }
+
+    /** RNF-06: TalkBack lee cada cifra como una frase («Tiempo: 12 minutos y 5 segundos»), no «0:12:05» ni «—». */
+    private void describirEstadisticas(Context c, EstadisticasGrabacion e, Podometro.Fuente fuente, long kcal) {
+        Resources r = getResources();
+        int subida = (int) Math.round(e.getDesnivelPosM());
+        Accesibilidad.dato(binding.datoDistancia.getRoot(), getString(R.string.grabar_distancia),
+                Formatos.distanciaGrabacion(c, e.getDistanciaM()));
+        Accesibilidad.dato(binding.datoTiempo.getRoot(), getString(R.string.grabar_tiempo),
+                Accesibilidad.cronometro(c, e.getDuracionMs()));
+        Accesibilidad.dato(binding.datoRitmo.getRoot(), getString(R.string.a11y_ritmo_etiqueta),
+                Accesibilidad.ritmo(c, e.getDistanciaM(), e.getDuracionMs()));
+        Accesibilidad.dato(binding.datoDesnivel.getRoot(), getString(R.string.a11y_desnivel_etiqueta),
+                r.getQuantityString(R.plurals.a11y_metros_subida, subida, subida));
+        Accesibilidad.dato(binding.datoPasos.getRoot(), binding.datoPasos.etiqueta.getText().toString(),
+                fuente == Podometro.Fuente.NINGUNA ? Accesibilidad.sinDatos(c) : Formatos.pasos(c, e.getPasos()));
+        Accesibilidad.dato(binding.datoCalorias.getRoot(), getString(R.string.grabar_calorias),
+                kcal < 0 ? Accesibilidad.sinDatos(c) : r.getQuantityString(R.plurals.a11y_kcal, (int) kcal, (int) kcal));
     }
 
     // ---------------------------------------------------------------- Permisos e inicio

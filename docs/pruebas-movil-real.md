@@ -27,6 +27,8 @@ conectado. Los fallos se arreglan en la rama `fix-pruebas-reales`.
 | 13 · Abrir una ruta con una etiqueta NFC | | | |
 | 14 · Escribir una etiqueta NFC | | | |
 | 15 · Bloquear una etiqueta | | | |
+| 16 · Recorrido con TalkBack | | | |
+| 17 · Versión de producción (R8) instalada | | | |
 
 Ejemplo: `| 10 · Enviar una ruta por Bluetooth (A → B) | A: Pixel 6, Android 15 · B: Redmi Note 11, Android 13 | ✔ | Pidió vincular la primera vez |`
 
@@ -240,3 +242,44 @@ Usa una etiqueta que no te importe perder. Activa «Bloquear la etiqueta al escr
 escríbela. Comprueba: «Etiqueta escrita…»; al intentar escribirla otra vez, «Esta etiqueta está
 bloqueada y no se puede escribir»; sigue abriendo la ruta al leerla. Si la etiqueta no admite
 bloqueo, sale «Etiqueta escrita, pero esta etiqueta no se puede bloquear».
+
+## 16. Recorrido con TalkBack (RNF-06) — fase 7
+
+En el emulador se revisó lo que lee TalkBack en cada pantalla, pero los gestos de TalkBack no se
+pueden simular con fiabilidad. Activa TalkBack (**Ajustes → Accesibilidad → TalkBack**; atajo: mantener
+pulsadas las dos teclas de volumen 3 s) y recorre la app **solo con gestos**: deslizar a la derecha o a
+la izquierda pasa al elemento siguiente o al anterior, y doble toque activa el elemento.
+
+Comprueba en cada pestaña:
+
+- **Explorar**: cada tarjeta se lee entera («Cañón del río Bailón. Zuheros, Córdoba. Dificultad
+  Moderada…») y al final dice «toca dos veces para abrir la ficha». En **Filtros**, el control de
+  **Distancia** se puede enfocar y se mueve con deslizar arriba o abajo (o con las teclas de volumen).
+  En el emulador ese control salía como «no visible» para la accesibilidad: anota si en tu móvil
+  TalkBack lo salta.
+- **Ficha**: «Distancia: 3,9 km», «Duración: 1 hora y 15 minutos», «Dificultad: Fácil»; cada hora de
+  la previsión se lee como una frase.
+- **Grabar**: inicia una grabación y recorre las cifras: «Tiempo: 2 minutos y 5 segundos», «Ritmo: sin
+  datos» al principio. Al pausar, TalkBack anuncia «En pausa». Botón SOS y su diálogo.
+- **Volver al inicio**: la flecha se lee como «El inicio está a … m, hacia el …».
+- **Mis rutas**: cada ruta dice «toca dos veces para ver las opciones» y abre el menú.
+- **Compartir**: los estados («Buscando móviles cercanos…», «Esperando una ruta…») se anuncian solos.
+- **Perfil**: cada campo dice su nombre y su ayuda.
+
+Anota cualquier elemento que TalkBack lea en inglés, que no diga nada o que no se pueda activar.
+
+## 17. Versión de producción (R8) instalada (RNF-11) — fase 7
+
+R8 quita y renombra código, y lo que se usa por reflexión puede romperse **solo** en la versión de
+producción. En el emulador se probó todo lo que no necesita hardware real. Aquí se repiten las
+funciones de hardware con la release:
+
+1. Crea la clave y `keystore.properties` como explica el README («Versión de producción») y genera
+   el APK con `./gradlew assembleRelease` (`app/build/outputs/apk/release/app-release.apk`).
+2. **Desinstala** antes la versión de depuración: la firma es distinta y Android no deja instalar
+   una encima de la otra (se borran las rutas guardadas).
+3. Instala `app-release.apk` como en la sección 0b y repite, en corto, las pruebas 1 (grabar unos
+   minutos), 2 (pasos), 10 (Bluetooth entre dos móviles; los dos con la misma versión) y 13 (NFC).
+4. Si algo se cierra, con el cable puesto busca en Logcat `FATAL EXCEPTION`: los nombres saldrán
+   ofuscados (`a.b.c`). Pásame la traza junto con `app/build/outputs/mapping/release/mapping.txt`
+   de esa misma compilación para traducirla.

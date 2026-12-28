@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
+import io.github.fernandocamo.trazo.ui.comun.Accesibilidad;
 import io.github.fernandocamo.trazo.R;
 import io.github.fernandocamo.trazo.databinding.ItemRutaCatalogoBinding;
 import io.github.fernandocamo.trazo.domain.RutaCatalogo;
@@ -85,6 +86,7 @@ public class AdaptadorRutasCatalogo extends ListAdapter<RutaCatalogo, AdaptadorR
             b.getRoot().setContentDescription(r.isFavorita()
                     ? descripcion + " " + c.getString(R.string.desc_favorita) : descripcion);
             b.getRoot().setOnClickListener(v -> alPulsar.alPulsar(r));
+            Accesibilidad.accionPulsar(b.getRoot(), R.string.a11y_accion_abrir_ficha);
         }
     }
 }

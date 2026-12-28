@@ -1,5 +1,41 @@
 # Progreso de Trazo
 
+## 2026-12-28 · Fase 7 · Accesibilidad, README y versión de producción con R8
+- Hecho:
+  - **TalkBack en todas las pantallas**: se revisó lo que lee en Explorar, Filtros, Ficha, Grabar (parada, grabando y en pausa), Volver al inicio, Mis rutas y su menú, diálogos, Enviar y Recibir por Bluetooth, y Perfil. Arreglado:
+    - Las cifras de la grabación se leían tal cual («0:01:09», «--:--», «—», «Ritmo (min/km)»). Ahora se leen como frases: «Tiempo: 1 minuto y 9 segundos», «Ritmo: 2 minutos y 11 segundos por kilómetro», «Calorías: sin datos».
+    - Los datos de la ficha se leen juntos: «Distancia: 3,9 km», «Duración: 1 hora y 15 minutos», «Dificultad: Fácil».
+    - Las tarjetas dicen qué hace el doble toque: «abrir la ficha», «ver las opciones», «enviarle la ruta».
+    - Las ayudas de «Recibir por Bluetooth» y del permiso de ubicación tenían «→» y «⋮»: ahora están escritas con palabras.
+  - **Letra grande del sistema** (probado al 200 %): en la ficha se cortaban «Distancia» y «1 h 15 min», y en la grabación «0:00:0» y «Pasos (es/timados)». A partir del 130 % los datos pasan a dos columnas y las cifras se autoajustan en una línea.
+  - **Ruta no encontrada**: un enlace o etiqueta de una ruta que no está en el catálogo mostraba datos vacíos y «Previsión no disponible sin conexión». Ahora solo sale el aviso, con el título «Ruta no encontrada».
+  - **README** con 10 capturas nuevas (claro y oscuro), cómo compilar y probar, la versión de producción, la arquitectura y una sección **«Dónde está cada criterio de la rúbrica»**: reglas de oro, criterio de cada fase y requisitos por bloque, con los archivos de cada uno. Incluye la política de privacidad (RL-07).
+  - **Versión de producción con R8**: `isMinifyEnabled` e `isShrinkResources` en `release`. La firma se lee de `keystore.properties` (fuera de git); sin él, sale un APK sin firmar. El APK baja de 11,2 MB a 3,0 MB.
+  - **Release comprobada instalada** en el emulador (firmada con la clave de depuración, fuera del proyecto). Se probó todo lo que depende de reflexión o del sistema:
+    - Catálogo descargado y ficha con trazado y previsión.
+    - Previsión desde la caché en modo avión.
+    - Favorita.
+    - Grabación con el servicio en primer plano y la brújula.
+    - Exportar GPX e importarlo; importar un GPX sin altitudes rellena el desnivel con la API de elevación.
+    - Enviar el GPX con otra app (FileProvider).
+    - Búsqueda Bluetooth.
+    - Enlaces `trazo://ruta/…` válido e inexistente.
+    - Perfil y SOS (abre Mensajes con el número).
+    - Resultado: ningún cierre, sin errores de clases ni de Gson en Logcat.
+- Archivos clave: `ui/comun/Accesibilidad.java` (nuevo), `ui/grabar/GrabarFragment.java`, `ui/ficha/FichaRutaFragment.java`, los tres adaptadores, `res/layout/item_dato_ficha.xml`, `item_dato_grabacion.xml`, `res/values/strings.xml`, `app/build.gradle.kts`, `app/proguard-rules.pro`, `.gitignore`, `README.md`, `docs/capturas/readme/`, `docs/decisiones.md`, `docs/pruebas-movil-real.md` (pruebas 16 y 17).
+- Cómo probarlo:
+  - `./gradlew lint test`: 0 errores. Pruebas: 97 unitarias y 32 instrumentadas, sin fallos.
+  - Activar TalkBack y recorrer la app (prueba 16).
+  - En Ajustes, poner la letra al máximo y abrir una ficha y Grabar: los datos salen en dos columnas, sin cortes.
+  - `./gradlew assembleRelease` con `keystore.properties` (README) e instalar el APK (prueba 17).
+- Pendiente / dudas:
+  - **Los resultados de las pruebas en móviles reales (1–15) siguen sin llegar.** Esta fase se empezó a petición de Fernando antes de tenerlos. Los fallos que salgan irán en `fix-pruebas-reales`.
+  - **TalkBack con gestos no se pudo probar en el emulador**: no reconoce los gestos simulados con `adb`. Lo que lee se revisó con el árbol de accesibilidad, que es lo que recorre TalkBack. Queda la prueba 16 en un móvil.
+  - **Control de distancia de los filtros** (RangeSlider de Material): en el emulador (Android 17 de prueba) sale como «no visible» para la accesibilidad. No se ha podido confirmar si TalkBack lo salta en un móvil normal (prueba 16). Si lo salta, la alternativa sería sustituirlo por un desplegable de rangos.
+  - **La rúbrica oficial no está en el repositorio.** La sección del README sigue las reglas de oro de CLAUDE.md, los criterios de fase y `docs/requisitos.md`. Si la del profesor tiene otros apartados, pásamela y la adapto.
+  - **Lint tiene 7 avisos (antes 6).** El nuevo es que hay una versión más nueva de `androidx.activity` (1.13.1): ha salido ahora, no viene de un cambio de código. No la he actualizado sin preguntar.
+- Requisitos cubiertos: RNF-06 (TalkBack, letra grande, acciones con nombre), RNF-05 (cifras legibles con letra grande), RNF-07 (claro/oscuro en capturas), RNF-11 (R8 y reducción de recursos), RNF-09 (firma fuera del repositorio), RL-07 (privacidad en el README), RC-20 (enlace de ruta inexistente).
+
 ## 2026-12-15 · Tras la fase 6 · Preparar las pruebas en móviles reales
 - Hecho:
   - PR #7 (fase 6) fusionado en `main`.

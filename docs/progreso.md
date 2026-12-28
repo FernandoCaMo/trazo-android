@@ -1,5 +1,30 @@
 # Progreso de Trazo
 
+## 2026-12-28 · Fase 8 · Vídeo del catálogo en trazo-data y resultado de las pruebas A-01..A-13
+- Hecho:
+  - `trazo-data`: Río Chíllar tiene vídeo de presentación: «Riachuelo en las montañas de Tejeda» (Santamarcanda, CC BY-SA 4.0, Wikimedia Commons), versión de 480p de Commons (VP9, 4,5 MB). `video_licencia`: «Santamarcanda, CC BY-SA 4.0 (Wikimedia Commons). Sierra de Tejeda (mismo parque natural)». README de `trazo-data` con los campos nuevos y el crédito. GitHub Pages ya sirve el `rutas.json` nuevo (comprobado a los 40 s del push).
+  - Corregido: el vídeo de Commons no se reproducía. Tiene el índice al final; para leerlo, ExoPlayer hacía tres peticiones en un segundo, y Commons contestaba 429 (demasiadas peticiones) y 416 sin `Content-Range`. Ahora `VideoFragment` usa `MatroskaExtractor.FLAG_DISABLE_SEEK_FOR_CUES`: una sola petición seguida. En ese vídeo no se puede saltar a mitad (dura 23 s; «Ver otra vez» funciona). El reproductor manda el id y la versión de la app en el User-Agent.
+  - Repetidas las capturas 21–24 con el vídeo real.
+  - `docs/capturas/fase-8/README.md`: tabla con el resultado de A-01 a A-13 (emulador / móvil real). `docs/pruebas-movil-real.md`: la prueba 23 ya apunta a Río Chíllar.
+- Resultado A-01..A-13 (✔ en emulador / pendiente en móvil real):
+  - A-01 ✔ / pendiente foto de 12 Mpx (prueba 19).
+  - A-02 ✔ solo en prueba instrumentada / pendiente HEIF real (prueba 19).
+  - A-03 ✔ / pendiente (prueba 20).
+  - A-04 ✔ guardar en la galería / pendiente compartir con otra app (prueba 20).
+  - A-05 ✔ / pendiente (prueba 21).
+  - A-06 ✔ / pendiente (prueba 21).
+  - A-07 no se puede en el emulador / pendiente llamada y auriculares (prueba 21).
+  - A-08 ✔ conversión y reproducción / pendiente reducción de 1080p a 720p (prueba 22).
+  - A-09 ✔ con el vídeo real de Commons / pendiente (prueba 23).
+  - A-10 ✔ latido de «Grabando» / pendiente flecha y aviso de desvío (prueba 24).
+  - A-11 ✔ 0 fugas / pendiente (prueba 24).
+  - A-12 ✔ / pendiente (prueba 18).
+  - A-13 ✔ borrar una ruta / pendiente «Borrar mis datos» con multimedia (prueba 24).
+- Archivos clave: `ui/multimedia/VideoFragment.java`, `docs/capturas/fase-8/` (21–24 y `README.md`), `docs/decisiones.md`, `docs/pruebas-movil-real.md`; en `trazo-data`: `rutas.json`, `README.md`.
+- Cómo probarlo: `./gradlew lint test` (0 errores, las 7 advertencias de versiones de siempre; 115 unitarias sin fallos) y `./gradlew connectedDebugAndroidTest` (54 instrumentadas sin fallos). En la app: Explorar → deslizar hacia abajo para actualizar → Río Chíllar → «Ver vídeo de presentación».
+- Pendiente / dudas: las pruebas 16 y 18–24 en un móvil real. Commons limita las peticiones por IP: tras muchas pruebas seguidas desde la misma conexión devolvió 429 durante unos minutos. Con una reproducción normal no debería pasar, y si pasa sale el aviso con «Reintentar».
+- Requisitos cubiertos: RM-12, RM-13 (vídeo del catálogo por streaming con licencia), RM-15 (errores del reproductor), criterios e y h de la UD5.
+
 ## 2026-12-28 · Fase 8 · Capturas, dos correcciones y vídeos de Commons
 - Hecho:
   - 25 capturas en `docs/capturas/fase-8/`, con un índice (`README.md`) que dice qué prueba A-xx muestra cada una: grabar con foto y nota, permiso del micrófono (pedido, denegado con nota de texto y explicación), nota grabando y reproduciendo, foto durante la grabación, pantalla «Fotos, notas y vídeos», conversión y reproducción del vídeo, recuerdo con los tres filtros y guardado, portada en Mis rutas, vídeo del catálogo por streaming y sin conexión, LeakCanary sin fugas.

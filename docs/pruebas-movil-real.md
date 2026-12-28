@@ -363,11 +363,13 @@ Para ver los tamaños y tiempos, con el cable puesto filtra Logcat por el tag `T
 
 ## 23. Vídeo del catálogo con y sin red (A-09)
 
-Necesita una ruta de `trazo-data` con `video_url` (todavía no hay ninguna con un vídeo de licencia
-libre comprobada; ver `docs/decisiones.md`). Cuando la haya:
+La ruta con vídeo es **Río Chíllar** (vídeo de Wikimedia Commons, 23 s, 4,5 MB; ver
+`docs/decisiones.md`). Si la app tenía el catálogo de antes, desliza hacia abajo en Explorar para
+actualizarlo.
 
-1. Explorar → esa ruta → «Ver vídeo de presentación»: se ve el indicador de carga y después el
-   vídeo, con la licencia debajo.
+1. Explorar → Río Chíllar → «Ver vídeo de presentación»: se ve el indicador de carga y después el
+   vídeo, con la licencia debajo. En este vídeo la barra no deja saltar a mitad (es lo esperado:
+   se descarga de una vez; ver `docs/decisiones.md`); al terminar, «Ver otra vez» lo repite.
 2. Activa el **modo avión** con la ficha abierta: el botón se desactiva y aparece «El vídeo
    necesita conexión a Internet».
 3. Con el vídeo a medias, quita la red: sigue lo que haya cargado y, al acabarse, sale el aviso sin

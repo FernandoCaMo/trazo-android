@@ -33,6 +33,26 @@ cámara virtual del emulador. La columna «Prueba» remite a los criterios de ac
 | `24-ficha-video-sin-conexion.png` | Modo avión con la ficha abierta: botón desactivado y explicación | A-09 |
 | `25-leakcanary-sin-fugas.png` | LeakCanary tras girar la pantalla y entrar y salir: 0 fugas | A-11 |
 
-Capturas 21–24: ninguna ruta de `trazo-data` tiene todavía vídeo de presentación. Para hacerlas, se
-puso un vídeo de prueba público (*Big Buck Bunny*, Blender Foundation, CC BY 3.0) solo en la base de
-datos del emulador, y se quitó después. Cuando se elija el vídeo real, habrá que repetirlas.
+Capturas 21–24: vídeo de presentación de **Río Chíllar** en `trazo-data` («Riachuelo en las montañas
+de Tejeda», Santamarcanda, CC BY-SA 4.0, Wikimedia Commons), por streaming desde Commons.
+
+## Resultado de las pruebas de aceptación (28/12/2026)
+
+✔ = comprobado en el emulador. «Móvil real» = la parte que falta y la prueba de
+`docs/pruebas-movil-real.md` que la cubre.
+
+| Prueba | Emulador | Móvil real |
+| --- | --- | --- |
+| A-01 Foto con la cámara | ✔ 1440 × 1920 JPEG → 1200 × 1600 WebP (63 KB → 6 KB, 290 ms, en segundo plano). Capturas 07, 09 | Pendiente: foto de 12 Mpx de una cámara real (prueba 19) |
+| A-02 Foto de la galería (HEIF o PNG) | ✔ solo en prueba instrumentada: PNG aceptado y un archivo que no es imagen rechazado con mensaje | Pendiente: HEIF real desde la galería (prueba 19) |
+| A-03 Recuerdo con cada filtro | ✔ 1080 × 1080 con los tres filtros y el texto legible. Capturas 15–17 | Pendiente (prueba 20) |
+| A-04 Compartir y guardar en la galería | ✔ guardar: aparece en Pictures/Trazo. Captura 18 | Pendiente: compartir con otra app (prueba 20) |
+| A-05 Nota de voz con permiso concedido y denegado | ✔ denegado: nota de texto y la ruta sigue; concedido: `.m4a` con posición. Capturas 02–06 | Pendiente (prueba 21) |
+| A-06 Reproducir, pausar y saltar en una nota | ✔ barra y tiempos; al salir se libera (LeakCanary sin fugas). Captura 12 | Pendiente (prueba 21) |
+| A-07 Llamada o auriculares durante una nota | — (el emulador no tiene llamadas ni auriculares de verdad) | Pendiente (prueba 21) |
+| A-08 Vídeo 1080p grabado | ✔ conversión a H.264/AAC y reproducción. Capturas 10, 11, 13, 14. La cámara del emulador ya graba en 720p, así que no se ve la reducción | Pendiente: vídeo 1080p que baje a 720p (prueba 22) |
+| A-09 Vídeo del catálogo con y sin conexión | ✔ streaming de Commons con indicador y licencia; modo avión con la ficha abierta: botón desactivado y explicación. Capturas 21–24 | Pendiente (prueba 23) |
+| A-10 Animaciones activadas y desactivadas | ✔ el latido de «Grabando» con animaciones y sin ellas | Pendiente: giro de la flecha y aviso de desvío, que necesitan caminar (prueba 24) |
+| A-11 Pantallas multimedia y 10 giros | ✔ LeakCanary: 0 fugas. Captura 25 | Pendiente (prueba 24) |
+| A-12 Actualizar desde la base de datos v1 | ✔ instalando encima de la versión de `main` con una ruta guardada: la ruta sigue y se crea la tabla; también en prueba instrumentada | Pendiente (prueba 18) |
+| A-13 Borrar una ruta y «Borrar mis datos» | ✔ borrar una ruta quita su fila y su `.m4a` | Pendiente: «Borrar mis datos» con fotos, notas y vídeos (prueba 24) |

@@ -14,8 +14,14 @@ import androidx.media3.common.MediaItem;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
 import androidx.media3.common.util.UnstableApi;
+import androidx.media3.datasource.DefaultDataSource;
+import androidx.media3.datasource.DefaultHttpDataSource;
 import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
+import androidx.media3.extractor.DefaultExtractorsFactory;
+import androidx.media3.extractor.mkv.MatroskaExtractor;
 
+import io.github.fernandocamo.trazo.BuildConfig;
 import io.github.fernandocamo.trazo.R;
 import io.github.fernandocamo.trazo.data.repo.Registro;
 import io.github.fernandocamo.trazo.databinding.FragmentVideoBinding;
@@ -110,7 +116,9 @@ public class VideoFragment extends Fragment {
         }
         binding.grupoError.setVisibility(View.GONE);
         if (jugador != null) return;
-        ExoPlayer j = new ExoPlayer.Builder(requireContext()).build();
+        ExoPlayer j = new ExoPlayer.Builder(requireContext())
+                .setMediaSourceFactory(new DefaultMediaSourceFactory(fuentes(), extractores()))
+                .build();
         j.addListener(eventos);
         binding.reproductor.setPlayer(j);
         j.setMediaItem(MediaItem.fromUri(requireArguments().getString(ARG_URI, "")));
@@ -119,6 +127,24 @@ public class VideoFragment extends Fragment {
         j.prepare();
         jugador = j;
         Registro.medio("ExoPlayer creado (" + (remoto ? "streaming" : "archivo") + ")");
+    }
+
+    /** Archivos locales y HTTP; por HTTP la app se identifica en el User-Agent, como piden Wikimedia y OSM. */
+    private DefaultDataSource.Factory fuentes() {
+        DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory()
+                .setUserAgent(BuildConfig.APPLICATION_ID + "/" + BuildConfig.VERSION_NAME);
+        return new DefaultDataSource.Factory(requireContext(), http);
+    }
+
+    /**
+     * WebM sin saltar al índice (Cues) del final: el vídeo del catálogo se descarga con una sola
+     * petición seguida. Con el salto, ExoPlayer hacía tres peticiones en un segundo y Wikimedia
+     * Commons respondía 429 (demasiadas peticiones). A cambio, en un WebM con el índice al final no
+     * se puede saltar a mitad del vídeo (los de Trazo son cortos; «Ver otra vez» sí funciona).
+     */
+    private static DefaultExtractorsFactory extractores() {
+        return new DefaultExtractorsFactory()
+                .setMatroskaExtractorFlags(MatroskaExtractor.FLAG_DISABLE_SEEK_FOR_CUES);
     }
 
     private void reintentar() {

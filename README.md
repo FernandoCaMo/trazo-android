@@ -185,7 +185,9 @@ Las desviaciones del diseño, con su motivo, están al final de [docs/decisiones
 - Reproducción y conversión de vídeo: [AndroidX Media3](https://developer.android.com/media/media3) (Apache 2.0).
   Iconos de Material Icons (Apache 2.0). Los sonidos de aviso se generaron para el proyecto.
 - Catálogo de rutas: repositorio [trazo-data](https://github.com/FernandoCaMo/trazo-data) (CC BY 4.0); los trazados
-  vienen de OpenStreetMap.
+  vienen de OpenStreetMap. Vídeo de presentación de Río Chíllar: «Riachuelo en las montañas de Tejeda», de
+  Santamarcanda, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Riachuelo_en_las_monta%C3%B1as_de_Tejeda.webm)
+  (CC BY-SA 4.0); se reproduce desde Commons y la app muestra el autor y la licencia.
 - **Privacidad**: Trazo no tiene cuentas ni servidor propio. El perfil, las rutas y las favoritas se guardan solo en el
   móvil, y «Borrar mis datos» los elimina. La ubicación solo sale del móvil cuando tú pulsas SOS y envías el mensaje, o
   cuando compartes una ruta.

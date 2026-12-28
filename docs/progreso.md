@@ -1,5 +1,18 @@
 # Progreso de Trazo
 
+## 2026-12-28 · Fase 8 · Letras e) y g) de la rúbrica y vídeo de demostración
+- Hecho:
+  - Letras corregidas según la rúbrica oficial: **e)** eventos, tipos de media y excepciones; **g)** reproducir contenidos multimedia. En la tabla a–h del README, en `docs/rubrica-ud5.md` (sin la nota sobre el intercambio) y en la tabla 7.3 de `docs/diseno-ud5.md`, que ahora coincide con la 1.1.
+  - Vídeo de demostración `docs/demo/trazo-multimedia.mp4`: 1 min 35 s, 5,8 MB, 720 × 1560, grabado en el emulador con `adb screenrecord` en una sola toma. Sale el vídeo de Río Chíllar, la foto, la nota de voz, el recuerdo con los tres filtros y las animaciones (latido de «Grabando», micrófono, aviso de desvío, flecha y transiciones). Enlazado en el README con una tabla de minutos y criterios.
+- Archivos clave: `README.md`, `docs/rubrica-ud5.md`, `docs/diseno-ud5.md` (7.3), `docs/demo/trazo-multimedia.mp4`.
+- Cómo probarlo: abrir el vídeo y comparar las letras e) y g) en los tres documentos. No cambia el código, así que no se han repetido las pruebas.
+- Pendiente / dudas:
+  - El vídeo no tiene sonido (`screenrecord` no lo graba): la nota se ve reproducirse, pero no se oye. La cámara y el GPS son los simulados del emulador.
+  - Los comentarios de algunas clases y pruebas, y las entradas antiguas de este archivo, siguen con las letras e) y g) de antes.
+  - Visto al grabar, sin corregir: al volver de «Volver al inicio» a Grabar, el mapa sale muy alejado.
+  - La tabla de resultados de `docs/pruebas-movil-real.md` no se ha tocado: la rellena Fernando.
+- Requisitos cubiertos: criterios e, g y h de la UD5 (documentación).
+
 ## 2026-12-28 · Fase 8 · Vídeo del catálogo en trazo-data y resultado de las pruebas A-01..A-13
 - Hecho:
   - `trazo-data`: Río Chíllar tiene vídeo de presentación: «Riachuelo en las montañas de Tejeda» (Santamarcanda, CC BY-SA 4.0, Wikimedia Commons), versión de 480p de Commons (VP9, 4,5 MB). `video_licencia`: «Santamarcanda, CC BY-SA 4.0 (Wikimedia Commons). Sierra de Tejeda (mismo parque natural)». README de `trazo-data` con los campos nuevos y el crédito. GitHub Pages ya sirve el `rutas.json` nuevo (comprobado a los 40 s del push).

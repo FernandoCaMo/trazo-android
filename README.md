@@ -167,15 +167,29 @@ requisitos de [docs/requisitos.md](docs/requisitos.md). Las rutas de código son
 Diseño completo en [docs/diseno-ud5.md](docs/diseno-ud5.md) y rúbrica en [docs/rubrica-ud5.md](docs/rubrica-ud5.md).
 Las desviaciones del diseño, con su motivo, están al final de [docs/decisiones.md](docs/decisiones.md).
 
+**Vídeo de demostración** (1 min 35 s, 5,8 MB, sin sonido): [docs/demo/trazo-multimedia.mp4](docs/demo/trazo-multimedia.mp4).
+Grabado en el emulador, con GPS y cámara simulados:
+
+| Minuto | Qué se ve | Criterios |
+| --- | --- | --- |
+| 0:10 | Vídeo de Río Chíllar por streaming (Santamarcanda, CC BY-SA 4.0, Wikimedia Commons) | e, g |
+| 0:30 | Grabar siguiendo la ruta: «Grabando» late | f |
+| 0:37 | Foto con la cámara | b, c |
+| 0:46 | Nota de voz, con el micrófono animado | b, f |
+| 0:51 | Aviso de desvío, que entra desde arriba | f |
+| 1:00 | Flecha de «Volver al inicio», que gira | f |
+| 1:19 | Foto y nota en el mapa de la ruta; se escucha la nota | g |
+| 1:23 | Recuerdo con los filtros Original, Blanco y negro y Cálido, guardado en la galería | c, d |
+
 | Criterio | Qué se pide | Dónde está |
 | --- | --- | --- |
 | a | Analizar entornos, librerías y códecs | [diseno-ud5.md, apartado 2](docs/diseno-ud5.md#2-análisis-de-entornos-librerías-y-códecs-criterio-a); versiones en `gradle/libs.versions.toml` (Media3 1.11.2, LeakCanary 2.14) |
 | b | Capturar, procesar y guardar contenido multimedia | Cámara y galería en `ui/multimedia/RutaMultimediaFragment.java` y `ui/grabar/GrabarFragment.java` (`TakePicture`, `PickVisualMedia`, `CaptureVideo`); audio en `multimedia/GrabadoraNotas.java`; archivos en `multimedia/AlmacenMultimedia.java`; registro en `data/local/MultimediaDao.java` y la tabla `multimedia` (BD v2, `data/local/TrazoDBHelper.java`); `data/repo/MultimediaRepositorio.java` |
 | c | Convertir formatos | Fotos a WebP (Android 11+) o JPEG, lado mayor 1.600 px: `multimedia/ProcesadorFotos.java`, `FormatoFoto.java`, `CalculosImagen.java`. Vídeo a H.264/AAC 720p: `multimedia/ConversorVideo.java` (Media3 Transformer). Audio AAC en MPEG-4 (`.m4a`) |
 | d | Procesar imágenes | Muestreo, giro EXIF y escalado: `multimedia/ProcesadorFotos.java`; recorte cuadrado, filtros con `ColorMatrix` y marca de agua: `multimedia/Recuerdo.java`, `Filtro.java`; compartir y galería (MediaStore): `multimedia/GaleriaRecuerdos.java`, `ui/multimedia/RecuerdoFragment.java` |
-| e | Reproducir audio y vídeo | Notas con `MediaPlayer`, foco de audio y auriculares: `multimedia/ReproductorNotas.java`, `ui/multimedia/AdaptadorNotas.java`. Vídeo local y por streaming con ExoPlayer: `ui/multimedia/VideoFragment.java`. Sonidos con `SoundPool`: `multimedia/Sonidos.java` (desde `servicio/GrabacionService.java`) |
+| e | Eventos, tipos de media y excepciones | Tipos MIME: `domain/TipoMedio.java`; fallos con motivo y mensaje claro: `multimedia/FalloMedio.java`; eventos de `MediaPlayer`, `MediaRecorder`, ExoPlayer y Transformer en las clases de `multimedia/` y `ui/multimedia/` |
 | f | Animaciones | `ui/comun/Animaciones.java` (latido, aviso que entra desde arriba, giro de la flecha por el camino corto), `res/drawable/avd_microfono_grabando.xml` (vector animado), `res/anim/` (transiciones de `nav_graph.xml`); sin animar si el sistema las desactiva |
-| g | Eventos, tipos de medio y excepciones | Tipos MIME: `domain/TipoMedio.java`; fallos con motivo y mensaje claro: `multimedia/FalloMedio.java`; eventos de `MediaPlayer`, `MediaRecorder`, ExoPlayer y Transformer en las clases de `multimedia/` y `ui/multimedia/` |
+| g | Reproducir contenidos multimedia | Notas con `MediaPlayer`, foco de audio y auriculares: `multimedia/ReproductorNotas.java`, `ui/multimedia/AdaptadorNotas.java`. Vídeo local y por streaming con ExoPlayer: `ui/multimedia/VideoFragment.java`. Sonidos con `SoundPool`: `multimedia/Sonidos.java` (desde `servicio/GrabacionService.java`) |
 | h | Depurar, documentar y aceptar | StrictMode en `MainActivity.java` (solo debug), LeakCanary (`debugImplementation`), logs `TrazoMedia` en `data/repo/Registro.java`; pruebas `src/test/…/multimedia/` y `src/androidTest/…/multimedia/`, `MigracionV2Test.java`, `MultimediaDaoTest.java`; aceptación A-01…A-13 en `docs/pruebas-movil-real.md` (pruebas 18–24) y en `docs/progreso.md` |
 
 ## Datos, licencias y privacidad

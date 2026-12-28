@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.text.DateFormat;
 import java.util.Date;
+import java.util.List;
 import java.util.Objects;
 
 import io.github.fernandocamo.trazo.R;
@@ -54,6 +55,15 @@ public class AdaptadorFotos extends ListAdapter<Multimedia, AdaptadorFotos.Tarje
         if (Objects.equals(portada, uri)) return;
         portada = uri;
         notifyItemRangeChanged(0, getItemCount());
+    }
+
+    /**
+     * La etiqueta de TalkBack dice «Foto 1 de N»: si cambia el número de fotos, DiffUtil no vuelve
+     * a pintar las que no han cambiado y se quedarían con el total viejo.
+     */
+    @Override
+    public void onCurrentListChanged(@NonNull List<Multimedia> anterior, @NonNull List<Multimedia> actual) {
+        if (anterior.size() != actual.size()) notifyItemRangeChanged(0, actual.size());
     }
 
     @NonNull

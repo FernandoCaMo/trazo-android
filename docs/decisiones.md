@@ -163,3 +163,6 @@ Referencia: `docs/diseno-ud5.md`. El documento no se ha cambiado; lo que no enca
 - **LeakCanary pide el permiso de notificaciones en debug**: es su forma de avisar de una fuga. Solo pasa en la versión de depuración; la de producción no lo incluye.
 - **Duración hablada de notas y vídeos sin «0 minutos»**: «4 segundos», «1 minuto y 5 segundos» (`Accesibilidad.duracionClip`). El cronómetro de la grabación sigue como estaba.
 - **Al terminar o fallar un vídeo se ocultan los controles del reproductor** y el aviso va sobre un velo oscuro: el botón «Ver otra vez» quedaba encima de los controles y el texto blanco no se leía sobre un fotograma claro.
+- **El botón del vídeo de la ficha usa el valor del `NetworkCallback`**, no una consulta puntual a `getActiveNetwork()`: al poner el modo avión con la ficha abierta, la consulta aún veía la red que se iba y el botón seguía activo (encontrado al hacer las capturas).
+- **La etiqueta «Foto N de M» se repinta cuando cambia el número de fotos**: DiffUtil no vuelve a pintar las fotos que no cambian y TalkBack decía «Foto 1 de 1» con dos fotos.
+- **Vídeo de presentación del catálogo**: no se sube a `trazo-data` hasta que Fernando elija cuál. Las capturas 21–24 usan un vídeo de prueba puesto solo en la base de datos del emulador.

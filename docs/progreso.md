@@ -1,5 +1,16 @@
 # Progreso de Trazo
 
+## 2026-12-28 · Fase 8 · Capturas, dos correcciones y vídeos de Commons
+- Hecho:
+  - 25 capturas en `docs/capturas/fase-8/`, con un índice (`README.md`) que dice qué prueba A-xx muestra cada una: grabar con foto y nota, permiso del micrófono (pedido, denegado con nota de texto y explicación), nota grabando y reproduciendo, foto durante la grabación, pantalla «Fotos, notas y vídeos», conversión y reproducción del vídeo, recuerdo con los tres filtros y guardado, portada en Mis rutas, vídeo del catálogo por streaming y sin conexión, LeakCanary sin fugas.
+  - Corregido: con la ficha abierta, al quitar la red el botón «Ver vídeo de presentación» seguía activo (usaba una consulta puntual en vez del valor del `NetworkCallback`). Comprobado en el emulador: se desactiva con su explicación y vuelve a activarse al volver la red.
+  - Corregido: TalkBack decía «Foto 1 de 1» en la primera foto después de añadir la segunda (`AdaptadorFotos.onCurrentListChanged`).
+  - Búsqueda en Wikimedia Commons de vídeos de senderos de Andalucía con CC BY o CC BY-SA (resultado en el informe; no se ha subido nada a `trazo-data`).
+- Archivos clave: `ui/ficha/FichaRutaFragment.java`, `ui/multimedia/AdaptadorFotos.java`, `docs/capturas/fase-8/`, `docs/decisiones.md`.
+- Cómo probarlo: `./gradlew lint test` (0 errores, las 7 advertencias de versiones de siempre; 115 pruebas unitarias sin fallos). En el emulador: abrir una ficha con vídeo y poner el modo avión sin salir de ella.
+- Pendiente / dudas: elegir el vídeo del catálogo; con él habrá que repetir las capturas 21–24, que ahora usan un vídeo de prueba puesto solo en el emulador. Las instrumentadas no se han vuelto a pasar porque los cambios son solo de interfaz (borran los datos del emulador).
+- Requisitos cubiertos: RM-13 (vídeo sin conexión), RNF-06 (etiqueta de las fotos), criterio h (capturas de la entrega).
+
 ## 2026-12-28 · Fase 8 · Multimedia (UD5): fotos, notas de voz, vídeo, recuerdo y animaciones
 - Hecho (según `docs/diseno-ud5.md`; lo que no encaja con el diseño va en `docs/decisiones.md`, sección «Fase 8»):
   - **Fotos de la ruta** (RM-01 a RM-04, criterios b, c y d): nueva pantalla «Fotos, notas y vídeos» en el menú ⋮ de cada ruta de Mis rutas (mapa con dónde se hizo cada cosa, fotos, notas, vídeos). «Hacer foto» con la cámara del sistema (sin permiso `CAMERA`) y «De la galería» con el selector de fotos. Cada foto se comprueba por tipo MIME, se decodifica con muestreo, se endereza según el EXIF, se reduce a 1.600 px y se guarda en **WebP** (Android 11+) o JPEG, calidad 80. Una foto puede ser la **portada** de la ruta y sale en su tarjeta de Mis rutas. También se puede hacer foto **durante la grabación** (pestaña Grabar), con la posición actual.

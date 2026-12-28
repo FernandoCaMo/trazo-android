@@ -44,7 +44,6 @@ import io.github.fernandocamo.trazo.ui.comun.BotonMiPosicion;
 import io.github.fernandocamo.trazo.ui.comun.Titulo;
 import io.github.fernandocamo.trazo.ui.compartir.EscribirEtiquetaFragment;
 import io.github.fernandocamo.trazo.ui.comun.MapaNocturno;
-import io.github.fernandocamo.trazo.inalambrico.Conectividad;
 import io.github.fernandocamo.trazo.ui.comun.Accesibilidad;
 import io.github.fernandocamo.trazo.ui.multimedia.VideoFragment;
 import io.github.fernandocamo.trazo.ui.comun.Formatos;
@@ -65,6 +64,8 @@ public class FichaRutaFragment extends Fragment {
     private Polyline lineaTrazado;
     @Nullable private Marker marcadorInicio;
     @Nullable private RutaCatalogo rutaMostrada;
+    /** Último valor del NetworkCallback (Conectividad), para el botón del vídeo. */
+    private boolean hayRed;
     private List<GeoPoint> puntosTrazado = Collections.emptyList();
 
     @Override
@@ -114,7 +115,10 @@ public class FichaRutaFragment extends Fragment {
 
         binding.botonSeguir.setOnClickListener(v -> seguirRuta());
         binding.botonVideo.setOnClickListener(v -> verVideo());
-        viewModel.getHayRed().observe(getViewLifecycleOwner(), red -> mostrarBotonVideo());
+        viewModel.getHayRed().observe(getViewLifecycleOwner(), red -> {
+            hayRed = Boolean.TRUE.equals(red);
+            mostrarBotonVideo();
+        });
         binding.botonFavorita.setEnabled(false); // hasta saber si ya es favorita
         binding.botonFavorita.setOnClickListener(v -> viewModel.cambiarFavorita());
 
@@ -243,7 +247,9 @@ public class FichaRutaFragment extends Fragment {
     private void mostrarBotonVideo() {
         RutaCatalogo r = rutaMostrada;
         boolean conVideo = r != null && r.getVideoUrl() != null;
-        boolean red = Conectividad.getInstancia(requireContext()).hayRed();
+        // El valor que trae el NetworkCallback, no una consulta puntual: justo al perder la red
+        // getActiveNetwork() aún puede devolver la red que se está yendo.
+        boolean red = hayRed;
         binding.botonVideo.setVisibility(conVideo ? View.VISIBLE : View.GONE);
         binding.botonVideo.setEnabled(red);
         binding.textoVideoSinRed.setVisibility(conVideo && !red ? View.VISIBLE : View.GONE);

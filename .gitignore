@@ -10,6 +10,8 @@
 /app/build/
 *.keystore
 *.jks
+# Contraseñas de la clave de firma de producción (nunca al repositorio)
+/keystore.properties
 
 # APK de depuración para instalar en móviles de prueba (se genera, no se sube)
 /docs/apk/

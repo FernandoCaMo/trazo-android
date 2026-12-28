@@ -1,5 +1,14 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
+}
+
+// Firma de producción: los datos de la clave van en keystore.properties (fuera de git, ver README).
+// Si no existe, assembleRelease genera un APK sin firmar.
+val propiedadesFirma = Properties().apply {
+    val archivo = rootProject.file("keystore.properties")
+    if (archivo.exists()) archivo.inputStream().use { load(it) }
 }
 
 android {
@@ -17,9 +26,23 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (!propiedadesFirma.isEmpty) {
+            create("produccion") {
+                storeFile = rootProject.file(propiedadesFirma.getProperty("storeFile"))
+                storePassword = propiedadesFirma.getProperty("storePassword")
+                keyAlias = propiedadesFirma.getProperty("keyAlias")
+                keyPassword = propiedadesFirma.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false // R8 se activa en la fase 7
+            // RNF-11: R8 reduce, optimiza y ofusca el código; shrinkResources quita los recursos que no se usan.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            if (!propiedadesFirma.isEmpty) signingConfig = signingConfigs.getByName("produccion")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

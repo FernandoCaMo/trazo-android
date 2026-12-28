@@ -104,6 +104,14 @@ public final class RutaDao {
         return helper.getWritableDatabase().update(Rutas.TABLA, v, POR_ID, new String[]{String.valueOf(id)}) == 1;
     }
 
+    /** RM-04: foto de portada ({@code null} para quitarla). */
+    public boolean actualizarFoto(long id, @Nullable String fotoUri) {
+        ContentValues v = new ContentValues();
+        if (fotoUri == null) v.putNull(Rutas.FOTO_URI);
+        else v.put(Rutas.FOTO_URI, fotoUri);
+        return helper.getWritableDatabase().update(Rutas.TABLA, v, POR_ID, new String[]{String.valueOf(id)}) == 1;
+    }
+
     /** Borra la ruta; sus puntos se borran solos (ON DELETE CASCADE, RP-11). */
     public boolean borrar(long id) {
         return helper.getWritableDatabase().delete(Rutas.TABLA, POR_ID, new String[]{String.valueOf(id)}) == 1;
@@ -125,12 +133,14 @@ public final class RutaDao {
         v.put(Rutas.DESNIVEL_NEG_M, r.getDesnivelNegM());
         v.put(Rutas.PASOS, r.getPasos());
         v.put(Rutas.NOTAS, r.getNotas());
+        v.put(Rutas.FOTO_URI, r.getFotoUri());
         return v;
     }
 
     private static Ruta leer(Cursor c) {
         int notas = c.getColumnIndexOrThrow(Rutas.NOTAS);
         int idRemoto = c.getColumnIndexOrThrow(Rutas.ID_REMOTO);
+        int foto = c.getColumnIndexOrThrow(Rutas.FOTO_URI);
         return new Ruta(
                 c.getLong(c.getColumnIndexOrThrow(Rutas.ID)),
                 c.getString(c.getColumnIndexOrThrow(Rutas.NOMBRE)),
@@ -142,6 +152,7 @@ public final class RutaDao {
                 c.getDouble(c.getColumnIndexOrThrow(Rutas.DESNIVEL_POS_M)),
                 c.getDouble(c.getColumnIndexOrThrow(Rutas.DESNIVEL_NEG_M)),
                 c.getInt(c.getColumnIndexOrThrow(Rutas.PASOS)),
-                c.isNull(notas) ? null : c.getString(notas));
+                c.isNull(notas) ? null : c.getString(notas),
+                c.isNull(foto) ? null : c.getString(foto));
     }
 }

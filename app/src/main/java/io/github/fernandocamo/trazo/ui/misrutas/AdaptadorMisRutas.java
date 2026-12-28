@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
+import io.github.fernandocamo.trazo.multimedia.Miniaturas;
 import io.github.fernandocamo.trazo.ui.comun.Accesibilidad;
 import io.github.fernandocamo.trazo.R;
 import io.github.fernandocamo.trazo.databinding.ItemMiRutaBinding;
@@ -87,6 +88,12 @@ public class AdaptadorMisRutas extends ListAdapter<Ruta, AdaptadorMisRutas.Tarje
             b.textoNotas.setVisibility(conNotas ? View.VISIBLE : View.GONE);
             b.textoNotas.setText(r.getNotas());
             b.botonOpciones.setContentDescription(c.getString(R.string.mis_rutas_opciones, r.getNombre()));
+            // RM-04: la portada se decodifica reducida y fuera del hilo principal.
+            b.imagenPortada.setVisibility(r.getFotoUri() == null ? View.GONE : View.VISIBLE);
+            if (r.getFotoUri() != null) {
+                Miniaturas.getInstancia(c).cargar(b.imagenPortada, r.getFotoUri(), false,
+                        c.getResources().getDisplayMetrics().widthPixels / 2);
+            }
 
             String descripcion = c.getString(R.string.desc_tarjeta_mi_ruta,
                     r.getNombre(), origen, fecha, distancia, duracion, desnivel);

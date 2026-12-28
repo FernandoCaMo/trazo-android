@@ -80,6 +80,13 @@ dependencies {
     // Mapa y ubicación
     implementation(libs.osmdroid)
     implementation(libs.play.services.location)
+    // Multimedia (fase 8): vídeo local y en streaming, controles y conversión a 720p H.264
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.ui)
+    implementation(libs.media3.transformer)
+    implementation(libs.media3.effect)
+    // Fugas de memoria de reproductores, Bitmap y fragments (solo en debug, RM-18)
+    debugImplementation(libs.leakcanary)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

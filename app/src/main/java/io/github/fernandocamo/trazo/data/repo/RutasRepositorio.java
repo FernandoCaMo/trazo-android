@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import io.github.fernandocamo.trazo.data.local.EjecutorBD;
+import io.github.fernandocamo.trazo.data.local.MultimediaDao;
 import io.github.fernandocamo.trazo.data.local.PuntoDao;
 import io.github.fernandocamo.trazo.data.local.RutaDao;
 import io.github.fernandocamo.trazo.data.local.TrazoDBHelper;
@@ -38,6 +39,7 @@ import io.github.fernandocamo.trazo.domain.Origen;
 import io.github.fernandocamo.trazo.domain.Punto;
 import io.github.fernandocamo.trazo.domain.Ruta;
 import io.github.fernandocamo.trazo.inalambrico.Conectividad;
+import io.github.fernandocamo.trazo.multimedia.AlmacenMultimedia;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -52,6 +54,8 @@ public final class RutasRepositorio {
 
     private final RutaDao rutaDao;
     private final PuntoDao puntoDao;
+    private final MultimediaDao multimediaDao;
+    private final AlmacenMultimedia almacen;
     private final ContentResolver resolver;
     /** Carpeta de la caché para los GPX que se comparten con otras apps (FileProvider). */
     private final File carpetaCompartir;
@@ -63,6 +67,8 @@ public final class RutasRepositorio {
         TrazoDBHelper helper = TrazoDBHelper.getInstancia(app);
         rutaDao = new RutaDao(helper);
         puntoDao = new PuntoDao(helper);
+        multimediaDao = new MultimediaDao(helper);
+        almacen = AlmacenMultimedia.getInstancia(app);
         resolver = app.getContentResolver();
         carpetaCompartir = new File(app.getCacheDir(), "compartir");
         conectividad = Conectividad.getInstancia(app);
@@ -90,15 +96,50 @@ public final class RutasRepositorio {
         enSegundoPlano("guardar las notas", resultado, () -> rutaDao.actualizarNotas(id, notas));
     }
 
+    public void obtener(long id, Resultado<Ruta> resultado) {
+        enSegundoPlano("leer la ruta", resultado, () -> rutaDao.obtener(id));
+    }
+
+    /** El track de una ruta propia, para el mapa de su pantalla de fotos y notas. */
+    public void puntos(long id, Resultado<List<Punto>> resultado) {
+        enSegundoPlano("leer el track", resultado, () -> puntoDao.listarPorRuta(id));
+    }
+
+    /**
+     * Nota de texto al final de las notas de la ruta: la alternativa a la nota de voz si se
+     * deniega el micrófono (RPM-09).
+     */
+    public void anadirNota(long id, String texto, Resultado<Boolean> resultado) {
+        enSegundoPlano("añadir la nota", resultado, () -> {
+            Ruta r = rutaDao.obtener(id);
+            if (r == null) return false;
+            String previas = r.getNotas();
+            return rutaDao.actualizarNotas(id, previas == null || previas.trim().isEmpty()
+                    ? texto : previas + "\n" + texto);
+        });
+    }
+
+    /** Borra la ruta y, con ella, sus fotos, notas de voz y vídeos (filas en cascada y archivos, RM-19). */
     public void borrar(long id, Resultado<Boolean> resultado) {
-        enSegundoPlano("borrar la ruta", resultado, () -> rutaDao.borrar(id));
+        enSegundoPlano("borrar la ruta", resultado, () -> borrarConArchivos(id));
     }
 
     public void borrarTodas(Resultado<Integer> resultado) {
-        enSegundoPlano("borrar todas las rutas", resultado, rutaDao::borrarTodas);
+        enSegundoPlano("borrar todas las rutas", resultado, () -> {
+            int borradas = rutaDao.borrarTodas();
+            almacen.borrarTodo();
+            return borradas;
+        });
     }
 
-    /** Guarda una grabación con su track (los puntos van en lotes de 10, RP-03). Devuelve el id. */
+    /** En el hilo de la BD: las URIs se leen antes de que la cascada borre las filas. */
+    private boolean borrarConArchivos(long id) {
+        List<String> uris = multimediaDao.urisDeRuta(id);
+        boolean borrada = rutaDao.borrar(id);
+        if (borrada) almacen.borrar(uris);
+        return borrada;
+    }
+
     /**
      * Grabación que se guarda por lotes mientras dura (RP-03): si el sistema cierra la app a mitad
      * de ruta, lo grabado hasta el último lote ya está en la BD (RP-04). Todas las operaciones van
@@ -107,6 +148,9 @@ public final class RutasRepositorio {
     public static final class GrabacionAbierta {
         private volatile long id = Ruta.SIN_ID;
         private int siguienteOrden;
+
+        /** Id de la ruta en la BD, o {@link Ruta#SIN_ID} si todavía no se ha creado (fotos y notas, fase 8). */
+        public long getId() { return id; }
     }
 
     public GrabacionAbierta abrirGrabacion(String nombre, @Nullable String idRutaSeguida, long inicio) {
@@ -139,7 +183,7 @@ public final class RutasRepositorio {
             if (g.id == Ruta.SIN_ID) throw new IllegalStateException("La grabación no se llegó a crear");
             guardarEnHiloBD(g, copia, totales);
             if (puntoDao.contar(g.id) < 2) {
-                rutaDao.borrar(g.id);
+                borrarConArchivos(g.id); // si se hizo una foto o una nota, se va con la ruta descartada
                 return Ruta.SIN_ID;
             }
             return g.id;

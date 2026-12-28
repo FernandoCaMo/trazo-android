@@ -27,7 +27,7 @@ public class TrazoDBHelperTest {
     }
 
     @Test
-    public void creaLasCincoTablasYLosIndicesConLasClavesForaneasActivas() {
+    public void creaLasSeisTablasYLosIndicesConLasClavesForaneasActivas() {
         TrazoDBHelper helper = BdEnMemoria.crear();
         try {
             SQLiteDatabase db = helper.getReadableDatabase();
@@ -35,8 +35,8 @@ public class TrazoDBHelperTest {
             try (Cursor c = db.rawQuery("SELECT name FROM sqlite_master WHERE type IN ('table','index')", null)) {
                 while (c.moveToNext()) objetos.add(c.getString(0));
             }
-            for (String nombre : new String[]{"rutas", "puntos", "catalogo", "favoritos", "meteo_cache",
-                    "idx_puntos_ruta", "idx_catalogo_provincia"}) {
+            for (String nombre : new String[]{"rutas", "puntos", "catalogo", "favoritos", "meteo_cache", "multimedia",
+                    "idx_puntos_ruta", "idx_catalogo_provincia", "idx_multimedia_ruta"}) {
                 assertTrue("Falta " + nombre, objetos.contains(nombre));
             }
             try (Cursor c = db.rawQuery("PRAGMA foreign_keys", null)) {

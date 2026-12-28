@@ -8,6 +8,7 @@ import io.github.fernandocamo.trazo.data.local.DatosUsuarioDao;
 import io.github.fernandocamo.trazo.data.local.EjecutorBD;
 import io.github.fernandocamo.trazo.data.local.TrazoDBHelper;
 import io.github.fernandocamo.trazo.domain.Perfil;
+import io.github.fernandocamo.trazo.multimedia.AlmacenMultimedia;
 
 /**
  * Perfil local en SharedPreferences (RF-19, RP-13). Son pocos datos y sin relaciones: no
@@ -25,8 +26,12 @@ public final class PerfilRepositorio {
 
     private final SharedPreferences preferencias;
     private final DatosUsuarioDao datosUsuarioDao;
+    private final MultimediaRepositorio multimedia;
+    private final AlmacenMultimedia almacen;
 
     private PerfilRepositorio(Context app) {
+        multimedia = MultimediaRepositorio.getInstancia(app);
+        almacen = AlmacenMultimedia.getInstancia(app);
         preferencias = app.getSharedPreferences(ARCHIVO, Context.MODE_PRIVATE);
         datosUsuarioDao = new DatosUsuarioDao(TrazoDBHelper.getInstancia(app));
     }
@@ -69,12 +74,16 @@ public final class PerfilRepositorio {
      * «Borrar mis datos» (RF-19, RP-13, RL-02): perfil, rutas propias (con sus puntos, en
      * cascada), favoritos y caché del tiempo (guarda las coordenadas de las rutas consultadas).
      * Las tablas se vacían en una transacción: o todo o nada. El catálogo es público y se conserva.
+     * Fase 8 (RM-19): también las fotos, notas de voz y vídeos (sus filas caen en cascada con las
+     * rutas; los archivos se borran después).
      */
     @SuppressLint("ApplySharedPref") // commit() a propósito: ya estamos fuera del hilo principal
     public void borrarTodo(Resultado<Void> resultado) {
         EjecutorBD.ejecutar(() -> {
             try {
                 datosUsuarioDao.borrarTodo();
+                multimedia.alBorrarTodo();
+                almacen.borrarTodo();
                 preferencias.edit().clear().commit(); // ya estamos en segundo plano: commit confirma la escritura
                 resultado.exito(null);
             } catch (RuntimeException e) {

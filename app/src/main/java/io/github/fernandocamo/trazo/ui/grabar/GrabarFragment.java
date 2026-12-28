@@ -1,20 +1,26 @@
 package io.github.fernandocamo.trazo.ui.grabar;
 
+import android.animation.ObjectAnimator;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
+import android.graphics.drawable.Animatable;
 import android.location.Location;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.InputType;
 import android.text.format.DateFormat;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.content.res.AppCompatResources;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
@@ -31,6 +37,7 @@ import java.util.Date;
 import java.util.List;
 
 import io.github.fernandocamo.trazo.R;
+import io.github.fernandocamo.trazo.databinding.DialogoTextoBinding;
 import io.github.fernandocamo.trazo.databinding.FragmentGrabarBinding;
 import io.github.fernandocamo.trazo.domain.CalculosRuta;
 import io.github.fernandocamo.trazo.domain.EstadisticasGrabacion;
@@ -39,12 +46,14 @@ import io.github.fernandocamo.trazo.domain.MensajeSos;
 import io.github.fernandocamo.trazo.domain.Perfil;
 import io.github.fernandocamo.trazo.domain.Punto;
 import io.github.fernandocamo.trazo.domain.Ruta;
+import io.github.fernandocamo.trazo.multimedia.GrabadoraNotas;
 import io.github.fernandocamo.trazo.permisos.GestorPermisos;
 import io.github.fernandocamo.trazo.sensores.Podometro;
 import io.github.fernandocamo.trazo.ui.comun.MapaNocturno;
 import io.github.fernandocamo.trazo.servicio.GrabacionEnCurso;
 import io.github.fernandocamo.trazo.servicio.UbicacionActual;
 import io.github.fernandocamo.trazo.ui.comun.Accesibilidad;
+import io.github.fernandocamo.trazo.ui.comun.Animaciones;
 import io.github.fernandocamo.trazo.ui.comun.Avisos;
 import io.github.fernandocamo.trazo.ui.comun.BotonMiPosicion;
 import io.github.fernandocamo.trazo.ui.comun.Formatos;
@@ -69,6 +78,13 @@ public class GrabarFragment extends Fragment {
     private Polyline lineaSeguida;
     @Nullable private CancellationTokenSource cancelarSos;
     @Nullable private EstadisticasGrabacion ultimasEstadisticas;
+    /** RM-16: «Grabando» late mientras se graba. */
+    @Nullable private ObjectAnimator latido;
+    private static final String ESTADO_CAPTURA = "captura";
+
+    /** RM-01: la cámara del sistema escribe la foto en nuestra URI (Trazo no declara CAMERA, RPM-10). */
+    private final ActivityResultLauncher<Uri> camara = registerForActivityResult(
+            new ActivityResultContracts.TakePicture(), ok -> viewModel.alHacerFoto(Boolean.TRUE.equals(ok)));
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -87,6 +103,7 @@ public class GrabarFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         viewModel = new ViewModelProvider(this).get(GrabarViewModel.class);
+        if (savedInstanceState != null) viewModel.restaurarCaptura(savedInstanceState.getParcelable(ESTADO_CAPTURA));
         Bundle args = getArguments();
         if (savedInstanceState == null && args != null && args.getString(ARG_ID_RUTA_SEGUIDA) != null) {
             viewModel.seguirRuta(args.getString(ARG_ID_RUTA_SEGUIDA));
@@ -112,6 +129,18 @@ public class GrabarFragment extends Fragment {
         binding.botonVolverInicio.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.action_grabar_a_brujula));
         viewModel.getFuentePasos().observe(getViewLifecycleOwner(), f -> mostrarEstadisticas());
+        binding.botonFotoRuta.setOnClickListener(v -> viewModel.pedirFoto());
+        viewModel.getFotoLista().observe(getViewLifecycleOwner(), e -> {
+            Uri uri = e.consumir();
+            if (uri != null) hacerFoto(uri);
+        });
+        binding.botonNotaVoz.setOnClickListener(v -> alternarNota());
+        viewModel.getGrabandoNota().observe(getViewLifecycleOwner(), this::mostrarNota);
+        viewModel.getTiempoNota().observe(getViewLifecycleOwner(), ms -> mostrarNota(viewModel.getGrabandoNota().getValue()));
+        viewModel.getAviso().observe(getViewLifecycleOwner(), e -> {
+            Integer texto = e.consumir();
+            if (texto != null) Avisos.mostrar(this, texto);
+        });
 
         viewModel.getEstado().observe(getViewLifecycleOwner(), this::mostrarEstado);
         viewModel.getEstadisticas().observe(getViewLifecycleOwner(), e -> {
@@ -120,8 +149,11 @@ public class GrabarFragment extends Fragment {
         });
         viewModel.getPerfil().observe(getViewLifecycleOwner(), p -> mostrarEstadisticas());
         viewModel.getTrack().observe(getViewLifecycleOwner(), this::mostrarTrack);
-        viewModel.getFueraDeRuta().observe(getViewLifecycleOwner(), fuera ->
-                binding.textoFueraDeRuta.setVisibility(Boolean.TRUE.equals(fuera) ? View.VISIBLE : View.GONE));
+        // RM-16: el aviso de desvío entra deslizando y sale al volver a la ruta.
+        viewModel.getFueraDeRuta().observe(getViewLifecycleOwner(), fuera -> {
+            if (Boolean.TRUE.equals(fuera)) Animaciones.entrarDesdeArriba(binding.textoFueraDeRuta);
+            else Animaciones.salirHaciaArriba(binding.textoFueraDeRuta);
+        });
         viewModel.getRutaSeguida().observe(getViewLifecycleOwner(), ruta -> {
             binding.tarjetaSiguiendo.setVisibility(ruta == null ? View.GONE : View.VISIBLE);
             if (ruta != null) binding.textoSiguiendo.setText(getString(R.string.grabar_siguiendo, ruta.getNombre()));
@@ -215,6 +247,14 @@ public class GrabarFragment extends Fragment {
         }
         binding.textoEstado.setText(texto);
         Formatos.pintarEtiqueta(binding.textoEstado, fondo, colorTexto);
+        binding.grupoMultimedia.setVisibility(parada ? View.GONE : View.VISIBLE);
+        // RM-16: late mientras se graba; se para al pausar o finalizar.
+        if (estado == EstadoGrabacion.GRABANDO) {
+            if (latido == null) latido = Animaciones.latir(binding.textoEstado);
+        } else {
+            Animaciones.pararLatido(latido, binding.textoEstado);
+            latido = null;
+        }
         actualizarTarjetaPermiso();
         actualizarTextoMapa();
         actualizarVolverInicio();
@@ -349,6 +389,69 @@ public class GrabarFragment extends Fragment {
                 .show();
     }
 
+    // ---------------------------------------------------------------- Foto y nota de voz (fase 8)
+
+    private void hacerFoto(Uri destino) {
+        try {
+            camara.launch(destino);
+        } catch (ActivityNotFoundException e) {
+            viewModel.alHacerFoto(false);
+            Avisos.mostrar(this, R.string.multimedia_sin_camara);
+        }
+    }
+
+    /** RPM-09: el micrófono se pide la primera vez que se pulsa; si se deniega, nota de texto. */
+    private void alternarNota() {
+        if (Boolean.TRUE.equals(viewModel.getGrabandoNota().getValue())) {
+            viewModel.pararNota();
+            return;
+        }
+        permisos.pedirMicrofono(R.string.permiso_microfono_explicacion, r -> {
+            if (binding == null) return;
+            if (r == GestorPermisos.Respuesta.CONCEDIDO) viewModel.empezarNota();
+            else ofrecerNotaTexto(r == GestorPermisos.Respuesta.DENEGADO_PERMANENTE);
+        });
+    }
+
+    private void ofrecerNotaTexto(boolean permanente) {
+        DialogoTextoBinding d = DialogoTextoBinding.inflate(getLayoutInflater());
+        d.campo.setHint(R.string.nota_texto_pista);
+        d.texto.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        d.texto.setMinLines(2);
+        MaterialAlertDialogBuilder dialogo = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.nota_texto_titulo)
+                .setMessage(R.string.permiso_microfono_denegado)
+                .setView(d.getRoot())
+                .setNegativeButton(R.string.cancelar, null)
+                .setPositiveButton(R.string.guardar, (x, b) -> viewModel.guardarNotaTexto(
+                        d.texto.getText() == null ? "" : d.texto.getText().toString()));
+        if (permanente) dialogo.setNeutralButton(R.string.abrir_ajustes, (x, b) -> permisos.abrirAjustesApp());
+        dialogo.show();
+    }
+
+    private void mostrarNota(@Nullable Boolean grabando) {
+        if (binding == null) return;
+        boolean si = Boolean.TRUE.equals(grabando);
+        if (si) {
+            long ms = viewModel.getTiempoNota().getValue() == null ? 0 : viewModel.getTiempoNota().getValue();
+            String tiempo = Formatos.minutosSegundos(ms) + " / " + Formatos.minutosSegundos(GrabadoraNotas.DURACION_MAXIMA_MS);
+            binding.botonNotaVoz.setText(getString(R.string.grabar_parar_nota, tiempo));
+            binding.botonNotaVoz.setContentDescription(getString(R.string.a11y_parar_nota,
+                    Accesibilidad.duracionClip(requireContext(), ms)));
+            if (!(binding.botonNotaVoz.getIcon() instanceof Animatable)) {
+                // RM-16: el micrófono pasa a «grabando» con ondas (AnimatedVectorDrawable).
+                binding.botonNotaVoz.setIcon(AppCompatResources.getDrawable(requireContext(), R.drawable.avd_microfono_grabando));
+                Animaciones.vector(binding.botonNotaVoz.getIcon(), true);
+            }
+        } else {
+            binding.botonNotaVoz.setText(R.string.grabar_nota_voz);
+            binding.botonNotaVoz.setContentDescription(null);
+            Animaciones.vector(binding.botonNotaVoz.getIcon(), false);
+            binding.botonNotaVoz.setIconResource(R.drawable.ic_microfono);
+        }
+    }
+
     // ---------------------------------------------------------------- SOS (RF-20)
 
     private void confirmarSos() {
@@ -459,6 +562,21 @@ public class GrabarFragment extends Fragment {
         viewModel.recargarPerfil();
     }
 
+    /** RM-18: al salir de la pantalla la nota se para y se guarda (en segundo plano el micrófono se silencia). */
+    @Override
+    public void onStop() {
+        if (!requireActivity().isChangingConfigurations()) viewModel.pararNota();
+        super.onStop();
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle estado) {
+        super.onSaveInstanceState(estado);
+        if (viewModel != null && viewModel.getCapturaPendiente() != null) {
+            estado.putParcelable(ESTADO_CAPTURA, viewModel.getCapturaPendiente());
+        }
+    }
+
     @Override
     public void onPause() {
         mapaNocturno.pausar();
@@ -469,6 +587,8 @@ public class GrabarFragment extends Fragment {
     @Override
     public void onDestroyView() {
         if (cancelarSos != null) cancelarSos.cancel();
+        Animaciones.pararLatido(latido, binding.textoEstado);
+        latido = null;
         miPosicion.liberar();
         binding.mapa.mapaOsm.onDetach();
         super.onDestroyView();

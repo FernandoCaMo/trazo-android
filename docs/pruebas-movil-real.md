@@ -29,6 +29,13 @@ conectado. Los fallos se arreglan en la rama `fix-pruebas-reales`.
 | 15 · Bloquear una etiqueta | | | |
 | 16 · Recorrido con TalkBack | | | |
 | 17 · Versión de producción (R8) instalada | | | |
+| 18 · Actualizar desde la versión anterior (A-12) | | | |
+| 19 · Fotos con la cámara y la galería (A-01, A-02) | | | |
+| 20 · Recuerdo: filtros, compartir y galería (A-03, A-04) | | | |
+| 21 · Notas de voz: permiso, llamada y auriculares (A-05 a A-07) | | | |
+| 22 · Vídeo grabado y convertido a 720p (A-08) | | | |
+| 23 · Vídeo del catálogo con y sin red (A-09) | | | |
+| 24 · Animaciones, fugas y borrado (A-10, A-11, A-13) | | | |
 
 Ejemplo: `| 10 · Enviar una ruta por Bluetooth (A → B) | A: Pixel 6, Android 15 · B: Redmi Note 11, Android 13 | ✔ | Pidió vincular la primera vez |`
 
@@ -283,3 +290,101 @@ funciones de hardware con la release:
 4. Si algo se cierra, con el cable puesto busca en Logcat `FATAL EXCEPTION`: los nombres saldrán
    ofuscados (`a.b.c`). Pásame la traza junto con `app/build/outputs/mapping/release/mapping.txt`
    de esa misma compilación para traducirla.
+
+---
+
+# Fase 8 · Multimedia (UD5)
+
+Pruebas de aceptación A-01 a A-13 de `docs/diseno-ud5.md` (apartado 7.4). En el emulador ya se
+comprobaron con la cámara virtual, el micrófono del ordenador y un vídeo de prueba; aquí se repiten
+con lo que el emulador no tiene: una cámara de verdad (12 Mpx o más, HEIF), llamadas, auriculares y
+vídeo 1080p. Si puedes, haz al menos una prueba en un móvil con **Android 10 o anterior** (ahí la
+foto se guarda en JPEG y, en Android 9 o anterior, guardar en la galería pide permiso).
+
+Para ver los tamaños y tiempos, con el cable puesto filtra Logcat por el tag `TrazoMedia`.
+
+## 18. Actualizar desde la versión anterior (A-12)
+
+1. Antes de instalar esta versión, con la app de `main` (fase 7) instalada y alguna ruta guardada.
+2. Instala esta versión **encima**, sin desinstalar (Android Studio ▶, o `adb install -r`).
+3. **Esperado**: las rutas siguen, con sus puntos y notas; en el menú ⋮ de cada una aparece
+   «Fotos, notas y vídeos». En el emulador se hizo con una BD de la v1: la ruta siguió y se creó
+   la tabla `multimedia`.
+
+## 19. Fotos con la cámara y la galería (A-01, A-02)
+
+1. Mis rutas → ⋮ de una ruta → «Fotos, notas y vídeos» → «Hacer foto». Haz la foto con la cámara
+   del móvil y acepta.
+2. **Esperado**: aparece la miniatura sin que la pantalla se quede congelada. En Logcat:
+   `Foto image/jpeg 4000x3000 (… B) -> image/webp 1600x1200 (… B)` (JPEG en Android 10 o anterior),
+   con el lado mayor en 1.600 y bastante menos peso.
+3. Haz una foto en **vertical**: la miniatura sale derecha (giro EXIF aplicado).
+4. «De la galería»: elige una foto **HEIF/HEIC** (si tu cámara las hace) y una captura de pantalla
+   (PNG). Las dos se añaden.
+5. Toca una foto → «Usar como portada». Vuelve a Mis rutas: la tarjeta lleva la foto arriba.
+6. Durante una grabación (pestaña Grabar → Iniciar), pulsa «Foto»: se guarda en esa ruta con la
+   posición, y sale en el mapa de «Fotos, notas y vídeos» al terminar.
+
+## 20. Recuerdo: filtros, compartir y galería (A-03, A-04)
+
+1. En «Fotos, notas y vídeos» → «Crear recuerdo». Cambia entre Original, Blanco y negro y Cálido.
+2. **Esperado**: la vista previa cambia enseguida; abajo, el nombre de la ruta, la distancia, el
+   desnivel y la fecha se leen bien sobre la banda oscura.
+3. «Compartir» → elige WhatsApp, Telegram o el correo: llega una imagen cuadrada de 1.080 px.
+4. «Guardar en la galería»: aparece en Fotos (Google Fotos o la galería del móvil), carpeta **Trazo**.
+   En Android 9 o anterior pide antes el permiso de almacenamiento; si lo deniegas, sale el aviso y
+   «Compartir» sigue funcionando.
+
+## 21. Notas de voz: permiso, llamada y auriculares (A-05 a A-07)
+
+1. Grabar → Iniciar → «Nota de voz». La primera vez, Android pide el micrófono: **deniégalo**.
+   **Esperado**: la ruta se sigue grabando y se ofrece escribir una nota de texto, que se guarda
+   con la hora en las notas de la ruta.
+2. Vuelve a pulsar «Nota de voz»: sale la explicación de Trazo; «Continuar» y concede el permiso.
+   El botón pasa a «Parar 0:03 / 2:00» con el micrófono animado. Habla unos segundos y pulsa Parar.
+3. Finaliza la ruta → «Fotos, notas y vídeos»: la nota está en la lista y en el mapa. Escúchala,
+   **pausa** y **arrastra la barra**: el tiempo coincide con lo que se oye.
+4. **Llamada** (A-07): con una nota sonando, llama al móvil desde otro. **Esperado**: la nota se
+   pausa. Cuelga: no vuelve a sonar sola (se reanuda con el botón).
+5. **Auriculares** (A-07): escucha una nota con auriculares con cable o Bluetooth y desconéctalos.
+   **Esperado**: se pausa y no sale por el altavoz.
+6. Sal de la pantalla con una nota sonando: deja de sonar.
+
+## 22. Vídeo grabado y convertido a 720p (A-08)
+
+1. En la cámara del móvil, pon la calidad de vídeo en **1080p** (o 4K).
+2. «Fotos, notas y vídeos» → «Grabar vídeo» → graba 10–20 s y acepta.
+3. **Esperado**: «Reduciendo el vídeo…» y, al terminar, «Vídeo guardado». En Logcat:
+   `Convirtiendo vídeo 1080x1920 a 720p` y
+   `Vídeo convertido: … video/avc/audio/mp4a-latm, … B`, con menos bytes que el original.
+   En la lista: «Vídeo 1 · 0:15 · 720 × 1280 · … MB».
+4. Mientras convierte, sal de la pantalla y vuelve: la conversión sigue y el vídeo aparece.
+5. Toca el vídeo: se reproduce en vertical; al acabar, «Fin del vídeo» y «Ver otra vez».
+
+## 23. Vídeo del catálogo con y sin red (A-09)
+
+Necesita una ruta de `trazo-data` con `video_url` (todavía no hay ninguna con un vídeo de licencia
+libre comprobada; ver `docs/decisiones.md`). Cuando la haya:
+
+1. Explorar → esa ruta → «Ver vídeo de presentación»: se ve el indicador de carga y después el
+   vídeo, con la licencia debajo.
+2. Activa el **modo avión** con la ficha abierta: el botón se desactiva y aparece «El vídeo
+   necesita conexión a Internet».
+3. Con el vídeo a medias, quita la red: sigue lo que haya cargado y, al acabarse, sale el aviso sin
+   conexión con «Reintentar»; la app no se cierra.
+
+## 24. Animaciones, fugas y borrado (A-10, A-11, A-13)
+
+1. **Con animaciones** (lo normal): al iniciar la grabación, la etiqueta «Grabando» late; la flecha
+   de «Volver al inicio» gira por el camino corto (no da la vuelta entera al pasar por el norte);
+   el aviso «Te has salido de la ruta» entra desde arriba; las pantallas se deslizan al cambiar.
+2. Ajustes → Accesibilidad → **Quitar animaciones** (o Opciones de desarrollador → escalas a 0).
+   Repite: todo aparece en su sitio, sin moverse.
+3. **Fugas** (versión de depuración): abre y cierra «Fotos, notas y vídeos», «Crear recuerdo» y
+   un vídeo, y gira el móvil unas 10 veces. Si LeakCanary encuentra algo, saca una notificación
+   («1 retained object…»): haz captura del informe de su app «Leaks».
+4. **Borrar**: borra una ruta con fotos, una nota y un vídeo; luego Perfil → «Borrar mis datos».
+   **Esperado**: desaparecen de la app; las fotos guardadas en la galería como recuerdo se quedan
+   (son del usuario). Con el cable: `adb shell run-as io.github.fernandocamo.trazo ls files/multimedia`
+   no lista nada.
+

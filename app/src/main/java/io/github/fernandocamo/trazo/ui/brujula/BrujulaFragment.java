@@ -16,6 +16,7 @@ import io.github.fernandocamo.trazo.databinding.FragmentBrujulaBinding;
 import io.github.fernandocamo.trazo.domain.EstadoGrabacion;
 import io.github.fernandocamo.trazo.domain.Orientacion;
 import io.github.fernandocamo.trazo.sensores.Brujula;
+import io.github.fernandocamo.trazo.ui.comun.Animaciones;
 import io.github.fernandocamo.trazo.ui.comun.Formatos;
 
 /**
@@ -33,6 +34,7 @@ public class BrujulaFragment extends Fragment implements Brujula.Oyente {
     private static final double GIRO_VUELTA = 150;
 
     private FragmentBrujulaBinding binding;
+    private Animaciones.Giro giroFlecha;
     private BrujulaViewModel viewModel;
     private Brujula brujula;
     private boolean hayBrujula;
@@ -51,6 +53,7 @@ public class BrujulaFragment extends Fragment implements Brujula.Oyente {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        giroFlecha = new Animaciones.Giro(binding.imagenFlecha);
         cardinales = getResources().getStringArray(R.array.puntos_cardinales);
         hayBrujula = Brujula.disponible(requireContext());
         brujula = new Brujula(requireContext(), this);
@@ -137,7 +140,7 @@ public class BrujulaFragment extends Fragment implements Brujula.Oyente {
         if (binding == null || d == null || !d.conPosicion || azimutMagnetico == null) return;
         double azimutReal = azimutMagnetico + d.declinacion;
         double flecha = Orientacion.anguloFlecha(d.rumbo, azimutReal);
-        binding.imagenFlecha.setRotation((float) flecha);
+        giroFlecha.girarA((float) flecha); // RM-16: giro suave por el camino más corto
 
         double giro = Orientacion.giro(flecha);
         String texto;
@@ -160,6 +163,7 @@ public class BrujulaFragment extends Fragment implements Brujula.Oyente {
 
     @Override
     public void onDestroyView() {
+        if (giroFlecha != null) giroFlecha.cancelar();
         super.onDestroyView();
         binding = null;
     }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RM-16 (criterio f): transición entre pantallas, desplazamiento corto y fundido. Si el sistema
+     tiene las animaciones desactivadas, la escala de transición es 0 y no se anima (RM-17). -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="@integer/duracion_transicion"
+    android:interpolator="@android:interpolator/decelerate_cubic">
+    <translate android:fromXDelta="8%p" android:toXDelta="0" />
+    <alpha android:fromAlpha="0" android:toAlpha="1" />
+</set>

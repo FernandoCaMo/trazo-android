@@ -44,7 +44,9 @@ import io.github.fernandocamo.trazo.ui.comun.BotonMiPosicion;
 import io.github.fernandocamo.trazo.ui.comun.Titulo;
 import io.github.fernandocamo.trazo.ui.compartir.EscribirEtiquetaFragment;
 import io.github.fernandocamo.trazo.ui.comun.MapaNocturno;
+import io.github.fernandocamo.trazo.inalambrico.Conectividad;
 import io.github.fernandocamo.trazo.ui.comun.Accesibilidad;
+import io.github.fernandocamo.trazo.ui.multimedia.VideoFragment;
 import io.github.fernandocamo.trazo.ui.comun.Formatos;
 import io.github.fernandocamo.trazo.ui.comun.Mapas;
 import io.github.fernandocamo.trazo.ui.grabar.GrabarFragment;
@@ -111,6 +113,8 @@ public class FichaRutaFragment extends Fragment {
         viewModel.getTrazado().observe(getViewLifecycleOwner(), this::mostrarTrazado);
 
         binding.botonSeguir.setOnClickListener(v -> seguirRuta());
+        binding.botonVideo.setOnClickListener(v -> verVideo());
+        viewModel.getHayRed().observe(getViewLifecycleOwner(), red -> mostrarBotonVideo());
         binding.botonFavorita.setEnabled(false); // hasta saber si ya es favorita
         binding.botonFavorita.setOnClickListener(v -> viewModel.cambiarFavorita());
 
@@ -232,6 +236,28 @@ public class FichaRutaFragment extends Fragment {
                 Formatos.tipo(c, r.isCircular()));
         Accesibilidad.dato(binding.etiquetaDificultad, getString(R.string.filtros_dificultad),
                 binding.etiquetaDificultad.getText().toString());
+        mostrarBotonVideo();
+    }
+
+    /** CU-13 1a: sin conexión el botón se desactiva y se explica que el vídeo necesita Internet. */
+    private void mostrarBotonVideo() {
+        RutaCatalogo r = rutaMostrada;
+        boolean conVideo = r != null && r.getVideoUrl() != null;
+        boolean red = Conectividad.getInstancia(requireContext()).hayRed();
+        binding.botonVideo.setVisibility(conVideo ? View.VISIBLE : View.GONE);
+        binding.botonVideo.setEnabled(red);
+        binding.textoVideoSinRed.setVisibility(conVideo && !red ? View.VISIBLE : View.GONE);
+    }
+
+    private void verVideo() {
+        RutaCatalogo r = rutaMostrada;
+        if (r == null || r.getVideoUrl() == null) return;
+        Bundle args = new Bundle();
+        args.putString(VideoFragment.ARG_URI, r.getVideoUrl());
+        args.putString(VideoFragment.ARG_TITULO, r.getNombre());
+        args.putString(VideoFragment.ARG_LICENCIA, r.getVideoLicencia());
+        args.putBoolean(VideoFragment.ARG_REMOTO, true);
+        NavHostFragment.findNavController(this).navigate(R.id.action_ficha_a_video, args);
     }
 
     /**

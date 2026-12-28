@@ -17,6 +17,13 @@ Proyecto del módulo PMDM (Programación Multimedia y Dispositivos Móviles) de 
 <img src="docs/capturas/readme/09-explorar-oscuro.png" width="160" alt="Explorar con el tema oscuro">
 <img src="docs/capturas/readme/10-ficha-oscuro.png" width="160" alt="Ficha con el tema oscuro">
 </p>
+<p>
+<img src="docs/capturas/readme/11-fotos-de-la-ruta.png" width="160" alt="Fotos, notas y vídeos de una ruta">
+<img src="docs/capturas/readme/12-nota-de-voz.png" width="160" alt="Escuchando una nota de voz, con su lugar en el mapa">
+<img src="docs/capturas/readme/13-recuerdo.png" width="160" alt="Recuerdo con el filtro blanco y negro y los datos de la ruta">
+<img src="docs/capturas/readme/14-grabar-nota.png" width="160" alt="Grabando una nota de voz durante la ruta">
+<img src="docs/capturas/readme/15-video.png" width="160" alt="Vídeo de la ruta en el reproductor">
+</p>
 
 ## Qué hace
 
@@ -29,6 +36,9 @@ Proyecto del módulo PMDM (Programación Multimedia y Dispositivos Móviles) de 
 - **Mis rutas**: renombrar, notas, borrar, exportar e importar GPX.
 - **Compartir sin Internet**: enviar una ruta a otro móvil por **Bluetooth clásico (RFCOMM)** y abrir rutas con
   **etiquetas NFC** (`trazo://ruta/{id}`).
+- **Multimedia** (fase 8): fotos de la ruta con la cámara o la galería (reducidas y en WebP), notas de voz durante la
+  grabación, vídeos cortos convertidos a 720p, un **recuerdo** cuadrado con filtro y los datos de la ruta para compartir
+  o guardar en la galería, el vídeo de presentación de las rutas del catálogo, sonidos de aviso y animaciones.
 - **Accesibilidad**: TalkBack en todas las pantallas, letra grande del sistema, botones de 48 dp, temas claro y oscuro.
 
 ## Compilar y probar
@@ -37,14 +47,17 @@ Hace falta Android Studio (trae el JDK 17). Desde la carpeta del proyecto:
 
 ```bash
 ./gradlew assembleDebug                 # APK de depuración en app/build/outputs/apk/debug/
-./gradlew test                          # 97 pruebas unitarias (dominio, red, Bluetooth, GPX)
-./gradlew connectedDebugAndroidTest     # 32 pruebas instrumentadas de la base de datos (emulador o móvil)
+./gradlew test                          # 115 pruebas unitarias (dominio, red, Bluetooth, GPX, imagen)
+./gradlew connectedDebugAndroidTest     # 54 pruebas instrumentadas: BD, migración a v2 y multimedia (emulador o móvil)
 ./gradlew lint                          # informe en app/build/reports/
 ```
 
 `connectedDebugAndroidTest` desinstala la app al terminar: después, `./gradlew installDebug`.
-Las pruebas que el emulador no puede hacer (Bluetooth entre dos móviles, NFC, sensores reales, TalkBack con gestos)
-están en [docs/pruebas-movil-real.md](docs/pruebas-movil-real.md).
+La versión de depuración trae **LeakCanary** (avisa de fugas de memoria con una notificación) y **StrictMode**
+(avisa en Logcat, tag `StrictMode`, de disco o red en el hilo principal). Los tamaños y tiempos de las fotos y los
+vídeos salen en Logcat con el tag `TrazoMedia`.
+Las pruebas que el emulador no puede hacer (Bluetooth entre dos móviles, NFC, sensores reales, TalkBack con gestos,
+cámara y vídeo 1080p de verdad) están en [docs/pruebas-movil-real.md](docs/pruebas-movil-real.md).
 
 ### Versión de producción (R8)
 
@@ -81,11 +94,12 @@ Fragment → ViewModel (`LiveData`) → Repositorio → DAO (SQLite con `SQLiteO
 
 ```
 io.github.fernandocamo.trazo
-├─ ui/            explorar/ ficha/ grabar/ brujula/ misrutas/ compartir/ perfil/ comun/
+├─ ui/            explorar/ ficha/ grabar/ brujula/ misrutas/ compartir/ perfil/ multimedia/ comun/
 ├─ data/local/    TrazoDBHelper, Contrato, DAOs, EjecutorBD
 ├─ data/remote/   ClienteHttp, CatalogoApi, MeteoApi, ElevacionApi, dto/
 ├─ data/repo/     RutasRepositorio, CatalogoRepositorio, MeteoRepositorio, PerfilRepositorio
 ├─ domain/        modelos y lógica pura con pruebas unitarias (CalculosRuta, Gpx, MaquinaCompartir…)
+├─ multimedia/    ProcesadorFotos, Recuerdo, Filtro, GrabadoraNotas, ReproductorNotas, ConversorVideo, Sonidos…
 ├─ servicio/      GrabacionService (primer plano, tipo location), Notificaciones
 ├─ sensores/      Podometro, Brujula, SensorLuz, Barometro
 ├─ inalambrico/   BluetoothCompartir, MaquinaCompartir, ProtocoloRuta, NfcEtiquetas, Conectividad
@@ -128,6 +142,7 @@ requisitos de [docs/requisitos.md](docs/requisitos.md). Las rutas de código son
 | 5 | Listeners liberados y alternativa sin sensor | `sensores/*.java`, `domain/DetectorPasos.java` (pasos con acelerómetro); pruebas 5–9 |
 | 6 | Ruta entre 2 móviles y etiqueta NFC | `inalambrico/BluetoothCompartir.java`, `MaquinaCompartir.java`, `NfcEtiquetas.java`; pruebas 10–15 |
 | 7 | `./gradlew lint test` sin errores y release con R8 | `app/build.gradle.kts` (bloque `release`), `app/proguard-rules.pro` |
+| 8 | Multimedia: pruebas de aceptación A-01 a A-13 | Tabla «UD5 · Multimedia» de abajo; pruebas 18–24 de `docs/pruebas-movil-real.md` |
 
 ### Requisitos por bloque
 
@@ -147,12 +162,33 @@ requisitos de [docs/requisitos.md](docs/requisitos.md). Las rutas de código son
 | No funcionales | RNF-01 a RNF-11 | `res/dimen` (cifras ≥ 28 sp, 48 dp), `layout-land/`, `values-night/`, pruebas en `src/test` y `src/androidTest`, R8 en `app/build.gradle.kts` |
 | Legales | RL-01 a RL-07 | Atribuciones OSM y Open-Meteo en el mapa y la ficha, «Borrar mis datos» en Perfil, aviso del 112 en SOS, privacidad (abajo) |
 
+### UD5 · Multimedia (criterios a–h)
+
+Diseño completo en [docs/diseno-ud5.md](docs/diseno-ud5.md) y rúbrica en [docs/rubrica-ud5.md](docs/rubrica-ud5.md).
+Las desviaciones del diseño, con su motivo, están al final de [docs/decisiones.md](docs/decisiones.md).
+
+| Criterio | Qué se pide | Dónde está |
+| --- | --- | --- |
+| a | Analizar entornos, librerías y códecs | [diseno-ud5.md, apartado 2](docs/diseno-ud5.md#2-análisis-de-entornos-librerías-y-códecs-criterio-a); versiones en `gradle/libs.versions.toml` (Media3 1.11.2, LeakCanary 2.14) |
+| b | Capturar, procesar y guardar contenido multimedia | Cámara y galería en `ui/multimedia/RutaMultimediaFragment.java` y `ui/grabar/GrabarFragment.java` (`TakePicture`, `PickVisualMedia`, `CaptureVideo`); audio en `multimedia/GrabadoraNotas.java`; archivos en `multimedia/AlmacenMultimedia.java`; registro en `data/local/MultimediaDao.java` y la tabla `multimedia` (BD v2, `data/local/TrazoDBHelper.java`); `data/repo/MultimediaRepositorio.java` |
+| c | Convertir formatos | Fotos a WebP (Android 11+) o JPEG, lado mayor 1.600 px: `multimedia/ProcesadorFotos.java`, `FormatoFoto.java`, `CalculosImagen.java`. Vídeo a H.264/AAC 720p: `multimedia/ConversorVideo.java` (Media3 Transformer). Audio AAC en MPEG-4 (`.m4a`) |
+| d | Procesar imágenes | Muestreo, giro EXIF y escalado: `multimedia/ProcesadorFotos.java`; recorte cuadrado, filtros con `ColorMatrix` y marca de agua: `multimedia/Recuerdo.java`, `Filtro.java`; compartir y galería (MediaStore): `multimedia/GaleriaRecuerdos.java`, `ui/multimedia/RecuerdoFragment.java` |
+| e | Reproducir audio y vídeo | Notas con `MediaPlayer`, foco de audio y auriculares: `multimedia/ReproductorNotas.java`, `ui/multimedia/AdaptadorNotas.java`. Vídeo local y por streaming con ExoPlayer: `ui/multimedia/VideoFragment.java`. Sonidos con `SoundPool`: `multimedia/Sonidos.java` (desde `servicio/GrabacionService.java`) |
+| f | Animaciones | `ui/comun/Animaciones.java` (latido, aviso que entra desde arriba, giro de la flecha por el camino corto), `res/drawable/avd_microfono_grabando.xml` (vector animado), `res/anim/` (transiciones de `nav_graph.xml`); sin animar si el sistema las desactiva |
+| g | Eventos, tipos de medio y excepciones | Tipos MIME: `domain/TipoMedio.java`; fallos con motivo y mensaje claro: `multimedia/FalloMedio.java`; eventos de `MediaPlayer`, `MediaRecorder`, ExoPlayer y Transformer en las clases de `multimedia/` y `ui/multimedia/` |
+| h | Depurar, documentar y aceptar | StrictMode en `MainActivity.java` (solo debug), LeakCanary (`debugImplementation`), logs `TrazoMedia` en `data/repo/Registro.java`; pruebas `src/test/…/multimedia/` y `src/androidTest/…/multimedia/`, `MigracionV2Test.java`, `MultimediaDaoTest.java`; aceptación A-01…A-13 en `docs/pruebas-movil-real.md` (pruebas 18–24) y en `docs/progreso.md` |
+
 ## Datos, licencias y privacidad
 
 - Mapas: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), con OSMDroid.
 - Previsión y elevación: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
+- Reproducción y conversión de vídeo: [AndroidX Media3](https://developer.android.com/media/media3) (Apache 2.0).
+  Iconos de Material Icons (Apache 2.0). Los sonidos de aviso se generaron para el proyecto.
 - Catálogo de rutas: repositorio [trazo-data](https://github.com/FernandoCaMo/trazo-data) (CC BY 4.0); los trazados
   vienen de OpenStreetMap.
 - **Privacidad**: Trazo no tiene cuentas ni servidor propio. El perfil, las rutas y las favoritas se guardan solo en el
   móvil, y «Borrar mis datos» los elimina. La ubicación solo sale del móvil cuando tú pulsas SOS y envías el mensaje, o
   cuando compartes una ruta.
+- Las **fotos, notas de voz y vídeos** se guardan en la carpeta privada de la app y se borran con la ruta o con
+  «Borrar mis datos». El micrófono solo se usa mientras grabas una nota. Un recuerdo solo sale del móvil si tú lo
+  compartes, y solo va a la galería si pulsas «Guardar en la galería» (ahí ya es tuyo y no lo borra Trazo).

@@ -171,4 +171,22 @@ public class MapeadorTest {
         assertNull(Mapeador.aAltitudes(gson.fromJson("{\"error\":true}", ElevacionDto.class), 1));
         assertNull(Mapeador.aAltitudes(null, 1));
     }
+
+    /** Fase 8 (RM-13): el vídeo de presentación es opcional y solo se acepta por HTTPS, con su licencia. */
+    @Test
+    public void elVideoDePresentacionSoloSeAceptaPorHttps() {
+        String conVideo = RUTA_BUENA.replace("\"gpx_url\":null", "\"gpx_url\":null,"
+                + "\"video_url\":\"https://fernandocamo.github.io/trazo-data/video/cahorros.mp4\","
+                + "\"video_licencia\":\" CC BY 4.0 \"");
+        RutaCatalogo r = rutas(conVideo).get(0);
+        assertEquals("https://fernandocamo.github.io/trazo-data/video/cahorros.mp4", r.getVideoUrl());
+        assertEquals("CC BY 4.0", r.getVideoLicencia());
+
+        RutaCatalogo enClaro = rutas(conVideo.replace("https://", "http://")).get(0);
+        assertNull(enClaro.getVideoUrl());
+        assertNull(enClaro.getVideoLicencia()); // sin vídeo no se muestra una licencia suelta
+
+        RutaCatalogo sinVideo = rutas(RUTA_BUENA).get(0);
+        assertNull(sinVideo.getVideoUrl());
+    }
 }

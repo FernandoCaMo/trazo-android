@@ -7,9 +7,11 @@ import androidx.lifecycle.MutableLiveData;
 import java.util.Collections;
 import java.util.List;
 
+import io.github.fernandocamo.trazo.data.repo.RutasRepositorio;
 import io.github.fernandocamo.trazo.domain.EstadisticasGrabacion;
 import io.github.fernandocamo.trazo.domain.EstadoGrabacion;
 import io.github.fernandocamo.trazo.domain.Punto;
+import io.github.fernandocamo.trazo.domain.Ruta;
 import io.github.fernandocamo.trazo.sensores.Podometro;
 import io.github.fernandocamo.trazo.ui.comun.Evento;
 
@@ -36,6 +38,8 @@ public final class GrabacionEnCurso {
     /** Ruta que se sigue (RF-08): la fija la pantalla antes de iniciar y la lee el servicio. */
     private volatile List<Punto> trazadoSeguido = Collections.emptyList();
     @Nullable private volatile String idRutaSeguida;
+    /** Grabación abierta en la BD (fase 8): las fotos y notas de voz se guardan en esta ruta. */
+    @Nullable volatile RutasRepositorio.GrabacionAbierta grabacion;
 
     private GrabacionEnCurso() { }
 
@@ -50,6 +54,22 @@ public final class GrabacionEnCurso {
 
     public boolean enCurso() {
         return estado.getValue() != EstadoGrabacion.PARADA;
+    }
+
+    /**
+     * Id de la ruta que se está grabando, o {@link Ruta#SIN_ID} si no hay grabación o aún no se
+     * ha creado su fila (ocurre solo en el primer instante).
+     */
+    public long getIdRutaEnCurso() {
+        RutasRepositorio.GrabacionAbierta g = grabacion;
+        return g == null || !enCurso() ? Ruta.SIN_ID : g.getId();
+    }
+
+    /** Último punto válido de la grabación, o {@code null}: dónde se hace una foto o una nota (RM-01, RM-08). */
+    @Nullable
+    public Punto getUltimoPunto() {
+        List<Punto> t = track.getValue();
+        return t == null || t.isEmpty() ? null : t.get(t.size() - 1);
     }
 
     /** Solo se puede cambiar la ruta seguida mientras no se graba. */

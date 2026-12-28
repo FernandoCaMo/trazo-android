@@ -136,7 +136,7 @@
     <string name="mis_rutas_nombre_vacio">Escribe un nombre.</string>
     <string name="mis_rutas_notas_titulo">Notas de la ruta</string>
     <string name="mis_rutas_borrar_titulo">¿Borrar «%1$s»?</string>
-    <string name="mis_rutas_borrar_mensaje">Se borrarán la ruta y todos sus puntos. No se puede deshacer.</string>
+    <string name="mis_rutas_borrar_mensaje">Se borrarán la ruta, todos sus puntos y sus fotos, notas de voz y vídeos. No se puede deshacer.</string>
     <string name="mis_rutas_borrada">Ruta borrada</string>
     <string name="mis_rutas_renombrada">Nombre cambiado</string>
     <string name="mis_rutas_notas_guardadas">Notas guardadas</string>
@@ -165,7 +165,7 @@
     <string name="perfil_privacidad_texto">Tu perfil y tus rutas se guardan solo en este móvil.</string>
     <string name="perfil_borrar_datos">Borrar mis datos</string>
     <string name="perfil_borrar_titulo">¿Borrar tus datos?</string>
-    <string name="perfil_borrar_mensaje">Se borrarán tu perfil, tu contacto de emergencia, tus rutas, tus favoritas y el tiempo guardado. No se puede deshacer.</string>
+    <string name="perfil_borrar_mensaje">Se borrarán tu perfil, tu contacto de emergencia, tus rutas con sus fotos, notas de voz y vídeos, tus favoritas y el tiempo guardado. No se puede deshacer.</string>
     <string name="perfil_borrar_confirmar">Borrar</string>
     <string name="perfil_datos_borrados">Datos borrados</string>
 
@@ -399,4 +399,112 @@
         <item quantity="one">%1$d segundo</item>
         <item quantity="other">%1$d segundos</item>
     </plurals>
+
+    <!-- ============================================================ Fase 8 · Multimedia (UD5) -->
+    <!-- Mis rutas → Fotos, notas y vídeos (CU-10, CU-11, CU-13) -->
+    <string name="mis_rutas_multimedia">Fotos, notas y vídeos</string>
+    <string name="multimedia_portada">Foto de portada de la ruta</string>
+    <string name="multimedia_hacer_foto">Hacer foto</string>
+    <string name="multimedia_de_la_galeria">De la galería</string>
+    <string name="multimedia_grabar_video">Grabar vídeo</string>
+    <string name="multimedia_crear_recuerdo">Crear recuerdo</string>
+    <string name="multimedia_fotos">Fotos</string>
+    <string name="multimedia_notas">Notas de voz</string>
+    <string name="multimedia_videos">Vídeos</string>
+    <string name="multimedia_sin_fotos">Todavía no hay fotos. Haz una o añádela desde la galería.</string>
+    <string name="multimedia_sin_notas">Las notas de voz se graban durante la ruta, en la pestaña Grabar.</string>
+    <string name="multimedia_sin_videos">Todavía no hay vídeos.</string>
+    <string name="multimedia_sin_track">Esta ruta no tiene trazado</string>
+    <string name="multimedia_procesando_foto">Guardando la foto…</string>
+    <string name="multimedia_convirtiendo_video">Reduciendo el vídeo para que ocupe menos. Puede tardar un poco; puedes seguir usando la app.</string>
+    <string name="multimedia_foto_guardada">Foto guardada</string>
+    <string name="multimedia_video_guardado">Vídeo guardado</string>
+    <string name="multimedia_foto_cancelada">No se ha hecho la foto</string>
+    <string name="multimedia_video_cancelado">No se ha grabado el vídeo</string>
+    <string name="multimedia_sin_camara">No hay ninguna app de cámara en este móvil</string>
+    <string name="multimedia_recuerdo_sin_fotos">Para crear un recuerdo, haz o añade primero una foto</string>
+    <string name="multimedia_es_portada">Portada</string>
+    <string name="multimedia_usar_portada">Usar como portada</string>
+    <string name="multimedia_quitar_portada">Quitar de portada</string>
+    <string name="multimedia_portada_puesta">Portada cambiada</string>
+    <string name="multimedia_portada_quitada">La ruta ya no tiene portada</string>
+    <string name="multimedia_borrar_foto">¿Borrar la foto?</string>
+    <string name="multimedia_borrar_nota">¿Borrar la nota de voz?</string>
+    <string name="multimedia_borrar_video">¿Borrar el vídeo?</string>
+    <string name="multimedia_borrar_mensaje">Se borrará del móvil. No se puede deshacer.</string>
+    <string name="multimedia_borrado">Borrado</string>
+    <string name="multimedia_nota">Nota %1$d · %2$s</string>
+    <string name="multimedia_nota_con_posicion">Nota %1$d · %2$s · en el mapa</string>
+    <string name="multimedia_video">Vídeo %1$d · %2$s · %3$s · %4$s</string>
+    <string name="multimedia_resolucion">%1$d × %2$d</string>
+    <string name="multimedia_marcador_foto">Foto</string>
+    <string name="multimedia_marcador_nota">Nota de voz</string>
+    <plurals name="a11y_mapa_multimedia">
+        <item quantity="one">Mapa del trazado con %d foto o nota en el lugar donde se hizo</item>
+        <item quantity="other">Mapa del trazado con %d fotos o notas en el lugar donde se hicieron</item>
+    </plurals>
+    <string name="a11y_foto">Foto %1$d de %2$d, hecha a las %3$s</string>
+    <string name="a11y_reproducir_nota">Escuchar la nota %1$d</string>
+    <string name="a11y_pausar_nota">Pausar la nota %1$d</string>
+    <string name="a11y_borrar_nota">Borrar la nota %1$d</string>
+    <string name="a11y_progreso_nota">Progreso de la nota %1$d</string>
+    <string name="a11y_tiempo_de">%1$s de %2$s</string>
+    <string name="a11y_video">Vídeo %1$d, dura %2$s, ocupa %3$s</string>
+    <string name="a11y_borrar_video">Borrar el vídeo %1$d</string>
+    <string name="a11y_accion_reproducir">escuchar</string>
+    <string name="a11y_accion_pausar">pausar</string>
+    <string name="a11y_accion_ver_video">ver el vídeo</string>
+
+    <!-- Grabar: foto y nota de voz durante la ruta (RM-01, RM-08, RPM-09) -->
+    <string name="grabar_foto">Foto</string>
+    <string name="grabar_nota_voz">Nota de voz</string>
+    <string name="grabar_parar_nota">Parar %1$s</string>
+    <string name="a11y_parar_nota">Parar la nota de voz. Llevas %1$s</string>
+    <string name="grabar_multimedia_espera" tools:ignore="Typos">Espera un momento a que empiece la grabación</string>
+    <string name="nota_guardada">Nota de voz guardada en la ruta</string>
+    <string name="nota_demasiado_corta">La nota era demasiado corta y no se ha guardado</string>
+    <string name="nota_error">No se ha podido grabar la nota. Si otra app está usando el micrófono, ciérrala y vuelve a probar.</string>
+    <string name="nota_no_reproducible">No se puede reproducir esta nota. Puede que el archivo esté dañado: puedes borrarla.</string>
+    <string name="nota_texto_titulo">Nota de texto</string>
+    <string name="nota_texto_pista">Qué quieres apuntar</string>
+    <string name="nota_texto_con_hora">[%1$s] %2$s</string>
+    <string name="nota_texto_guardada">Nota guardada en las notas de la ruta</string>
+    <string name="permiso_microfono_titulo">Micrófono para las notas de voz</string>
+    <string name="permiso_microfono_explicacion">Trazo usa el micrófono solo mientras grabas una nota de voz, para guardarla en la ruta junto al lugar donde la grabaste. La nota se queda en tu móvil.</string>
+    <string name="permiso_microfono_denegado">Sin el micrófono no se pueden grabar notas de voz, pero la ruta se sigue grabando. Puedes escribir la nota:</string>
+
+    <!-- Recuerdo (CU-12, RM-05 a RM-07, RPM-11) -->
+    <string name="recuerdo_titulo">Crear recuerdo</string>
+    <string name="recuerdo_filtro">Filtro</string>
+    <string name="recuerdo_filtro_original">Original</string>
+    <string name="recuerdo_filtro_blanco_negro">Blanco y negro</string>
+    <string name="recuerdo_filtro_calido">Cálido</string>
+    <string name="recuerdo_resumen">%1$s · %2$s · %3$s</string>
+    <string name="recuerdo_compartir">Compartir</string>
+    <string name="recuerdo_compartir_con">Compartir el recuerdo con</string>
+    <string name="recuerdo_guardar_galeria">Guardar en la galería</string>
+    <string name="recuerdo_guardado">Recuerdo guardado en la galería, en la carpeta Trazo</string>
+    <string name="recuerdo_sin_app">No hay ninguna app con la que compartir la imagen</string>
+    <string name="a11y_recuerdo">Vista previa del recuerdo con el filtro %1$s, el nombre de la ruta, la distancia, el desnivel y la fecha</string>
+    <string name="permiso_galeria_titulo">Guardar en la galería</string>
+    <string name="permiso_galeria_explicacion">En esta versión de Android, Trazo necesita permiso para guardar el recuerdo en la galería. Solo guarda la imagen que tú eliges.</string>
+    <string name="permiso_galeria_denegado">Sin el permiso no se puede guardar en la galería, pero puedes compartir el recuerdo con cualquier app</string>
+
+    <!-- Vídeo (CU-13, RM-12, RM-13) -->
+    <string name="ficha_ver_video">Ver vídeo de presentación</string>
+    <string name="ficha_video_sin_red">El vídeo necesita conexión a Internet</string>
+    <string name="video_cargando">Cargando el vídeo</string>
+    <string name="video_licencia">Vídeo: %1$s</string>
+    <string name="video_sin_conexion">No hay conexión a Internet. El vídeo se verá cuando vuelvas a tener cobertura.</string>
+    <string name="video_no_reproducible">Este vídeo no se puede reproducir en este móvil</string>
+    <string name="video_no_convertido">Este vídeo no se ha podido convertir. Prueba a grabar uno más corto.</string>
+    <string name="video_terminado">Fin del vídeo</string>
+    <string name="video_ver_otra_vez">Ver otra vez</string>
+
+    <!-- Errores multimedia (RM-14, RM-15): claros y sin códigos -->
+    <string name="medio_formato_no_soportado">Este formato no se puede abrir en este móvil</string>
+    <string name="medio_sin_espacio">No queda espacio en el móvil. Libera algo de espacio y vuelve a probar.</string>
+    <string name="medio_sin_memoria">La foto es demasiado grande para este móvil</string>
+    <string name="medio_ruta_no_existe">La ruta ya no existe</string>
+    <string name="medio_error">No se ha podido guardar. Vuelve a probar.</string>
 </resources>

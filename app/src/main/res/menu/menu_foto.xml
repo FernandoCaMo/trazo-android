@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/accion_recuerdo" android:title="@string/multimedia_crear_recuerdo" />
+    <item android:id="@+id/accion_portada" android:title="@string/multimedia_usar_portada" />
+    <item android:id="@+id/accion_borrar_foto" android:title="@string/mis_rutas_borrar" />
+</menu>

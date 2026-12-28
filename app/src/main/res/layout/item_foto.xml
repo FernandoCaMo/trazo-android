@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Miniatura de una foto. Al pulsarla: crear recuerdo, usar como portada o borrar. -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.Material3.CardView.Filled"
+    android:layout_width="104dp"
+    android:layout_height="104dp"
+    android:layout_marginEnd="@dimen/separacion"
+    android:layout_marginVertical="4dp"
+    android:clickable="true"
+    android:focusable="true">
+
+    <ImageView
+        android:id="@+id/imagen"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop" />
+
+    <TextView
+        android:id="@+id/etiqueta_portada"
+        style="@style/Trazo.Etiqueta"
+        android:layout_gravity="bottom|start"
+        android:layout_margin="4dp"
+        android:backgroundTint="?attr/colorPrimaryContainer"
+        android:importantForAccessibility="no"
+        android:text="@string/multimedia_es_portada"
+        android:textColor="?attr/colorOnPrimaryContainer"
+        android:visibility="gone" />
+</com.google.android.material.card.MaterialCardView>

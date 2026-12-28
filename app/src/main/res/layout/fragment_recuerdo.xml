@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Crear recuerdo (CU-12): vista previa cuadrada con la marca de agua, filtros y acciones. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/margen_pantalla">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <io.github.fernandocamo.trazo.ui.multimedia.ImagenCuadrada
+                android:id="@+id/vista_previa"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?attr/colorSurfaceContainerHighest"
+                android:scaleType="fitCenter" />
+
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/cargando"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:indeterminate="true" />
+        </FrameLayout>
+
+        <TextView
+            style="@style/Trazo.TituloSeccion"
+            android:text="@string/recuerdo_filtro" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/grupo_filtros"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/filtro_original"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="@string/recuerdo_filtro_original" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/filtro_blanco_negro"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/recuerdo_filtro_blanco_negro" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/filtro_calido"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/recuerdo_filtro_calido" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/boton_compartir"
+            style="@style/Widget.Material3.Button.Icon"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/boton_grande"
+            android:layout_marginTop="24dp"
+            android:enabled="false"
+            android:text="@string/recuerdo_compartir"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            app:icon="@drawable/ic_compartir" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/boton_guardar"
+            style="@style/Widget.Material3.Button.OutlinedButton.Icon"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/separacion"
+            android:enabled="false"
+            android:minHeight="@dimen/tactil_minimo"
+            android:text="@string/recuerdo_guardar_galeria"
+            app:icon="@drawable/ic_guardar"
+            tools:enabled="true" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

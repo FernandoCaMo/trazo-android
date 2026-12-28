@@ -16,6 +16,7 @@ import io.github.fernandocamo.trazo.R;
 import io.github.fernandocamo.trazo.domain.CalculosRuta;
 import io.github.fernandocamo.trazo.domain.Dificultad;
 import io.github.fernandocamo.trazo.domain.Origen;
+import io.github.fernandocamo.trazo.domain.Ruta;
 import io.github.fernandocamo.trazo.domain.RutaCatalogo;
 
 /** Convierte datos del dominio en textos de la interfaz, siempre a partir de strings.xml. */
@@ -52,6 +53,18 @@ public final class Formatos {
 
     public static String duracionMs(Context c, long ms) {
         return duracionMin(c, (int) Math.round(ms / 60_000.0));
+    }
+
+    /** Marca de agua del recuerdo (RM-05): «7,5 km · +350 m · 14/12/2026». */
+    public static String resumenRecuerdo(Context c, Ruta r) {
+        return c.getString(R.string.recuerdo_resumen, distanciaKm(c, r.getDistanciaM() / 1000.0),
+                desnivelPositivo(c, r.getDesnivelPosM()), fecha(r.getFechaInicio()));
+    }
+
+    /** Tiempo de una nota de voz o un vídeo, m:ss (RM-09). */
+    public static String minutosSegundos(long ms) {
+        long s = Math.max(0, ms) / 1000;
+        return String.format(Locale.ROOT, "%d:%02d", s / 60, s % 60);
     }
 
     /** Cronómetro h:mm:ss. Las cifras no dependen del idioma. */
